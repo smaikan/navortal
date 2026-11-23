@@ -8,7 +8,16 @@ import { useToast } from "../../components/ui/toast";
 import { useSession } from "../auth/provider";
 import { isOffline, offlineWrite } from "../tasks/model";
 import type { NewTaskFields } from "../tasks/picker";
-import { readDay, readDayItem, readResult, readSchedule, type Day, type DayItem, type Schedule } from "./model";
+import {
+  readDay,
+  readDayItem,
+  readDayItems,
+  readResult,
+  readSchedule,
+  type Day,
+  type DayItem,
+  type Schedule,
+} from "./model";
 import type { DayOverview } from "./overview-model";
 import type { Glance } from "./glance";
 import { patchGlance, removeEntry, replaceRows, restoreEntry, setEntryDone, type RemovedRow } from "./optimistic";
@@ -59,6 +68,7 @@ export function useDayActions(date: string, zone: string) {
     Promise.all(
       [
         "day-overview",
+        "day-overview-page",
         "plan-day",
         "plan-blocks",
         "day-items",
@@ -71,6 +81,8 @@ export function useDayActions(date: string, zone: string) {
         "collection-workload",
         "analytics",
         "task-picker",
+        "matrix",
+        "matrix-candidates",
         "plan-glance",
         "calendar-day",
         "calendar-range",
@@ -129,6 +141,29 @@ export function useDayActions(date: string, zone: string) {
     for (const key of [...dayKeys, glanceKey])
       void client.cancelQueries({ queryKey: key, predicate: query => query.state.data !== undefined });
   };
+  // Önceki kuyruk işlemi üst/alt görevlerin sürümünü de değiştirmiş olabilir.
+  // Sırada bekleyen kutu, eski ekrandaki sürüm yerine güncel satırla yazılır.
+  async function latestEntry(entry: Entry): Promise<Entry> {
+    if (entry.kind === "block")
+      return {
+        kind: "block",
+        block: readSchedule(await session.api.read("/api/schedules/{id}", { path: { id: entry.block.id } })),
+      };
+    const cached = dayKeys
+      .flatMap(key => client.getQueriesData<DayOverview>({ queryKey: key }))
+      .map(([, data]) => data?.untimed)
+      .find(page => page?.items.some(item => item.id === entry.item.id));
+    const page = readDayItems(
+      await session.api.read("/api/daily-plans/{date}/items", {
+        path: { date: entry.item.localDate },
+        query: { Offset: Number(cached?.offset ?? 0), Limit: 100 },
+      }),
+      entry.item.localDate,
+    );
+    const item = page.items.find(item => item.id === entry.item.id);
+    if (!item) throw new ApiError("http", "Plan öğesi değişmiş. Güncel planı kontrol et.", 409, "version_conflict");
+    return { kind: "item", item: readDayItem(item, entry.item.localDate) };
+  }
   /** Satırı listeden hemen çıkarır; hata olursa geri koyacak işlevi döndürür. */
   function removeNow(id: string) {
     holdRefetch();
@@ -218,14 +253,27 @@ export function useDayActions(date: string, zone: string) {
       }
       // Satır, ekranda gördüğü durumun tersini ister; önbellek henüz çizilmediyse bile yön doğru kalır.
       const done = wantDone ?? !(entry.kind === "item" ? entry.item.completedAt : entry.block.completedAt);
+      const queued = waiting.current > 0;
       holdRefetch();
       setFailure(null);
       patchDay(old => setEntryDone(old, id, done, new Date().toISOString()), done ? 1 : -1);
       return enqueue(async () => {
         try {
           // Aynı satıra art arda basıldıysa önceki yanıtın güncel sürümü kullanılır.
-          const version =
-            versions.current.get(id) ?? (entry.kind === "item" ? entry.item.version : entry.block.version);
+          const latest = queued ? await latestEntry(entry) : entry;
+          const cached = dayKeys
+            .flatMap(key => client.getQueriesData<DayOverview>({ queryKey: key }))
+            .flatMap<DayItem | Schedule>(([, overview]) =>
+              entry.kind === "item" ? (overview?.untimed.items ?? []) : (overview?.timed.items ?? []),
+            )
+            .find(row => row.id === id);
+          const version = queued
+            ? latest.kind === "item"
+              ? latest.item.version
+              : latest.block.version
+            : (versions.current.get(id) ??
+              cached?.version ??
+              (entry.kind === "item" ? entry.item.version : entry.block.version));
           const options = { path: { id }, body: { version, completeTask: true } };
           if (entry.kind === "item") {
             const item = readDayItem(

@@ -1,5 +1,6 @@
 using Adhd.Domain.Planning;
 using Adhd.Domain.Tasks;
+using Adhd.Application.Tasks;
 using Adhd.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,6 +8,35 @@ namespace Adhd.Infrastructure.Planning;
 
 internal static class PlanningLifecycle
 {
+    internal static async Task ReopenCompletedEntries(PlannerDbContext db, Guid userId, IReadOnlyCollection<TaskItem> tasks,
+        IReadOnlyDictionary<Guid, TaskView> before, DateTimeOffset now, CancellationToken ct)
+    {
+        var ids = tasks.Where(x => before[x.Id].State == TaskState.Completed && x.State is TaskState.Pending or TaskState.InProgress or TaskState.Paused)
+            .Select(x => x.Id).ToArray();
+        if (ids.Length == 0) return;
+        var items = await db.DayItems.Where(x => x.UserId == userId && ids.Contains(x.TaskId)
+            && x.State == DayItemState.Planned && x.CompletedAt != null).ToArrayAsync(ct);
+        var blocks = await db.TaskSchedules.Where(x => x.UserId == userId && x.TaskId.HasValue && ids.Contains(x.TaskId.Value)
+            && x.State == ScheduleState.Planned && x.CompletedAt != null).ToArrayAsync(ct);
+        if (items.Length == 0 && blocks.Length == 0) return;
+        var dates = items.Select(x => x.LocalDate).Distinct().ToArray();
+        var plans = await db.DailyPlans.Where(x => x.UserId == userId && dates.Contains(x.LocalDate)).ToDictionaryAsync(x => x.LocalDate, ct);
+        var dayChanges = new List<DayDelta>(); var changes = new List<PlanDelta>();
+        foreach (var item in items)
+        {
+            var snapshot = RevisionWriter.Snapshot(item);
+            item.CompletedAt = null; item.Version++; item.UpdatedAt = now;
+            dayChanges.Add(new(item, snapshot, "DayItemReopened", plans[item.LocalDate].Id));
+        }
+        foreach (var block in blocks)
+        {
+            var snapshot = RevisionWriter.View(block);
+            block.CompletedAt = null; block.Version++;
+            changes.Add(new(block, snapshot, "Reopened"));
+        }
+        _ = await RevisionWriter.Write(db, userId, changes, now, "TaskState", "Görev yeniden açıldı", Guid.CreateVersion7(), false, ct, dayDeltas: dayChanges);
+    }
+
     internal static async Task CloseFuture(PlannerDbContext db, Guid userId, IReadOnlyCollection<TaskItem> tasks, DateTimeOffset now, CancellationToken ct)
     {
         var ids = tasks.Where(x => x.ArchivedAt is not null || x.DirectWorkCompleted || x.State is TaskState.Completed or TaskState.Deferred or TaskState.Canceled or TaskState.Skipped).Select(x => x.Id).ToArray();

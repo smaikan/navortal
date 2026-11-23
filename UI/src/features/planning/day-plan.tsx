@@ -116,9 +116,9 @@ export function PlanRow({
   const [step, setStep] = useState<"first" | "important" | null>(null);
   const busy = actions.pending === key;
   const failure = actions.failure?.id === key ? actions.failure.text : "";
-  // Tıklanan durum anında gösterilir; sorgu verisi (facts.done) değişince kendiliğinden ona geçilir.
-  const [shown, setShown] = useState<{ from: boolean; value: boolean } | null>(null);
-  const done = shown && shown.from === facts.done ? shown.value : facts.done;
+  // Yalnız istek sürerken yerel durum gösterilir; tamamlanınca sunucu önbelleği belirler.
+  const [shown, setShown] = useState<{ value: boolean } | null>(null);
+  const done = shown?.value ?? facts.done;
   const pop = useDonePop(done);
   const block = entry.kind === "block" ? entry.block : null;
   const work = !block || block.kind === "Work";
@@ -152,9 +152,10 @@ export function PlanRow({
             aria-label={`${facts.title} plan öğesi bitti`}
             onChange={() => {
               // Kutu ve çizgi anında değişir; sunucu yanıtı beklenmez. Hata olursa eski haline döner.
-              setShown({ from: facts.done, value: !done });
-              void actions.toggle(entry, !done).then(ok => {
-                if (!ok) setShown(null);
+              const change = { value: !done };
+              setShown(change);
+              void actions.toggle(entry, change.value).then(() => {
+                setShown(latest => (latest === change ? null : latest));
               });
             }}
           />

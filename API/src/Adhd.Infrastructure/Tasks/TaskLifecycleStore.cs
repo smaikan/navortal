@@ -22,6 +22,7 @@ public sealed class TaskLifecycleStore(PlannerDbContext db, IPreferencesStore pr
         foreach (var id in taskIds) TaskLifecycle.Apply(nodes, id, action, null, now);
         var closed = await Adhd.Infrastructure.Work.WorkLifecycle.CloseForTasks(db, userId, nodes, now, ct);
         if (LifecycleAccess.Record(db, nodes, before, now, "StateChanged") == 0 && closed == 0) return;
+        await Adhd.Infrastructure.Planning.PlanningLifecycle.ReopenCompletedEntries(db, userId, nodes, before, now, ct);
         await Adhd.Infrastructure.Planning.PlanningLifecycle.CloseFuture(db, userId, nodes, now, ct);
         await db.SaveChangesAsync(ct);
     }
@@ -51,6 +52,7 @@ public sealed class TaskLifecycleStore(PlannerDbContext db, IPreferencesStore pr
         var reason = string.IsNullOrWhiteSpace(command.Reason) ? null : command.Reason.Trim();
         var completions = await CompletionSnapshots.Capture(db, userId, nodes, before, state.PlanningVersion, now, ct);
         if (LifecycleAccess.Record(db, nodes, before, now, "StateChanged", dataForTask: task => new { reason, initiatingTaskId = taskId, completionSnapshot = completions.GetValueOrDefault(task.Id) }) == 0 && closed == 0) return TaskStore.View(selected);
+        await Adhd.Infrastructure.Planning.PlanningLifecycle.ReopenCompletedEntries(db, userId, nodes, before, now, ct);
         await Adhd.Infrastructure.Planning.PlanningLifecycle.CloseFuture(db, userId, nodes, now, ct);
         if (ownTransaction) state.PlanningVersion++; state.UpdatedAt = now;
         await db.SaveChangesAsync(ct); if (tx is not null) await tx.CommitAsync(ct); return TaskStore.View(selected);
