@@ -159,9 +159,6 @@ export function readPreferences(p: Preferences): Preferences {
 }
 export type Filter = "all" | "unread" | Notification["state"];
 export const isUnread = (n: Pick<Notification, "state" | "readAt">) => n.state === "Ready" && n.readAt === null;
-/** Toplu okuma makbuzu eski liste yanıtından üstündür. Sonradan gelenler okunmamış kalır. */
-export const isUnreadAfter = (n: Pick<Notification, "state" | "readAt" | "readyAt">, readAt: string | null) =>
-  isUnread(n) && (!readAt || !n.readyAt || Temporal.Instant.compare(n.readyAt, readAt) > 0);
 export const filterPage = (items: Notification[], filter: Filter) =>
   items.filter(n => filter === "all" || (filter === "unread" ? isUnread(n) : n.state === filter));
 /** Gelen kutusu, açık sekme ve push için aynı kimlik. Erteleme aynı kaydın yeni teslimidir. */
@@ -188,3 +185,14 @@ export function failure(e: unknown) {
 }
 export const mustReconcile = (e: unknown) =>
   e instanceof ApiError && (e.outcomeUnknown || e.kind === "protocol" || e.status === 409 || e.status === 404);
+
+/** Onay yalnız aynı teslim turundaki eski sürümü örter; yeni ertelemeyi okunmuş göstermez. */
+export function confirmedRead(n: Notification, receipts: Notification[]) {
+  const receipt = receipts.find(
+    r => r.id === n.id && Number(r.snoozeCount) === Number(n.snoozeCount) && BigInt(r.version) >= BigInt(n.version),
+  );
+  return receipt ?? n;
+}
+/** ReadyAt ilk hazırlamada sabit kalır; ertelemede yeni teslim zamanı NotBefore'dur. */
+export const inboxTime = (n: Pick<Notification, "snoozeCount" | "notBefore" | "readyAt" | "occurredAt">) =>
+  (Number(n.snoozeCount) > 0 ? n.notBefore : null) ?? n.readyAt ?? n.occurredAt;

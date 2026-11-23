@@ -1,8 +1,8 @@
 {
-  "openApiOperations": 234,
-  "concreteOperations": 239,
-  "schemas": 324,
-  "sourceSha256": "e0885f13b2c65121726fb9ec2d8a07226e58bf4484c8546d52f08de9a82254fc",
+  "openApiOperations": 235,
+  "concreteOperations": 240,
+  "schemas": 327,
+  "sourceSha256": "411adffe7468feb720bc449e96a6ea8f8e2fb0c997790583f3003c78c2d32b33",
   "operations": [
     {
       "method": "GET",
@@ -2579,6 +2579,17 @@
       "method": "POST",
       "openApiPath": "/api/notifications/read-all",
       "path": "/api/notifications/read-all",
+      "authRequired": true,
+      "idempotencyKeyRequired": false,
+      "maxKeyLength": null,
+      "bodyVersionFields": [],
+      "retryPolicy": "no-automatic-write-retry",
+      "contract": "frontend-api/notifications.md"
+    },
+    {
+      "method": "POST",
+      "openApiPath": "/api/notifications/read-visible",
+      "path": "/api/notifications/read-visible",
       "authRequired": true,
       "idempotencyKeyRequired": false,
       "maxKeyLength": null,

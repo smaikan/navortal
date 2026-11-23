@@ -6,7 +6,8 @@ import {
   failure,
   filterPage,
   isUnread,
-  isUnreadAfter,
+  confirmedRead,
+  inboxTime,
   mustReconcile,
   readNotification,
   readPage,
@@ -57,15 +58,19 @@ const settings: Settings = {
   quietEnd: null,
 };
 describe("notification facts and page-scoped counts", () => {
-  it("does not restore new indicators from a stale list after an acknowledged read, including microsecond boundaries", () => {
-    expect(isUnreadAfter(n, null)).toBe(true);
-    expect(isUnreadAfter(n, at)).toBe(false);
-    expect(isUnreadAfter(n, "2026-10-23T09:00:00.123457Z")).toBe(false);
-    expect(isUnreadAfter(n, "2026-10-23T09:00:00.123455Z")).toBe(true);
-    expect(isUnreadAfter({ ...n, readAt: at }, null)).toBe(false);
-    expect(isUnreadAfter({ ...n, state: "Pending" }, null)).toBe(false);
+  it("only overlays a confirmed read for the same ID, delivery round and older version", () => {
+    const receipt = { ...n, readAt: at, version: "9007199254740994" };
+    expect(isUnread(confirmedRead(n, [receipt]))).toBe(false);
+    expect(confirmedRead({ ...n, id: other }, [receipt]).readAt).toBeNull();
+    expect(confirmedRead({ ...n, snoozeCount: 1 }, [receipt]).readAt).toBeNull();
+    expect(confirmedRead({ ...n, version: "9007199254740995" }, [receipt]).readAt).toBeNull();
     expect(n.readAt).toBeNull();
-    expect(n.version).toBe("9007199254740993");
+  });
+  it("groups and labels by delivery time, including a new snooze round", () => {
+    const later = "2026-10-24T09:00:00Z";
+    expect(inboxTime({ ...n, readyAt: later })).toBe(later);
+    expect(inboxTime({ ...n, snoozeCount: 1, notBefore: later })).toBe(later);
+    expect(inboxTime({ ...n, readyAt: null, notBefore: null })).toBe(at);
   });
   it("keeps microseconds and precise versions; snooze keeps identity while Pending is not an unread ready alert", () => {
     expect(readNotification(n).version).toBe(n.version);

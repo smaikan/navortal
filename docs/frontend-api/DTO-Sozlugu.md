@@ -1476,6 +1476,13 @@ Değerler: `Pending`, `Obsolete`, `Ready`, `Suppressed`, `Expired`.
 | `settings` | [NotificationSettings](DTO-Sozlugu.md#notificationsettings) | evet | — | Preset veya bildirim ayarlarının tam snapshotı; bunlar farklı tiplerdir. |
 | `version` | integer\|string (int64) | evet | pattern="^-?(?:0\|[1-9]\\d*)$" | Eşzamanlılık sürümü; yazmada aynen gönderilir, farklıysa 409. |
 
+## NotificationReadTarget
+
+| Alan | Tip / null | Required | Şema sınırı / default | Anlam |
+| --- | --- | --- | --- | --- |
+| `id` | string (uuid) | evet | — | Görüntülenen owner bildirim kaydının kimliği; bilinmeyen/yabancı kimlikte bütün komut404 ile iptal edilir. |
+| `snoozeCount` | integer\|string (int32) | evet | pattern="^-?(?:0\|[1-9]\\d*)$" | Görüntülenen teslim turu; geç gelen komut farklı bir erteleme turunu okuyamaz. |
+
 ## NotificationReceiptStage
 
 Değerler: `Displayed`, `Opened`.
@@ -1816,6 +1823,19 @@ Değerler: `Single`, `Subtree`.
 | --- | --- | --- | --- | --- |
 | `versions` | [DayReadVersions](DTO-Sozlugu.md#dayreadversions) | evet | — | Bu yanıtla aynı PostgreSQL snapshot/owner transaction sınırındaki planning, notes ve specialDays sayaçları. |
 | `serverNow` | string (date-time) | evet | — | Bu okumanın backend zaman referansı; sürüm eşitliğinin yanında kısa tazelik bütçesiyle kullanılır, aktif süreyi dondurmak için kullanılamaz. |
+
+## ReadVisibleNotifications
+
+| Alan | Tip / null | Required | Şema sınırı / default | Anlam |
+| --- | --- | --- | --- | --- |
+| `items` | [NotificationReadTarget](DTO-Sozlugu.md#notificationreadtarget)[] | evet | — | Yüklenen sayfanın ilk görüntüsünden 1–100 benzersiz bildirim kimliği ve teslim turu. |
+
+## ReadVisibleNotificationsResult
+
+| Alan | Tip / null | Required | Şema sınırı / default | Anlam |
+| --- | --- | --- | --- | --- |
+| `items` | [NotificationView](DTO-Sozlugu.md#notificationview)[] | evet | — | Aynı teslim turunda okunduğu doğrulanan bildirimler; eski listeyi yalnız aynı kimlik/tur ve eski sürüm için örter. |
+| `summary` | [NotificationInboxSummary](DTO-Sozlugu.md#notificationinboxsummary) | evet | — | Okuma ile aynı transaction içindeki owner gelen kutusu okunmamış sayısı ve sunucu kesim zamanı. |
 
 ## RecordNotificationReceipt
 

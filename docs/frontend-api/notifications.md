@@ -548,7 +548,7 @@ Content-Type: application/json
 
 **Ek entegrasyon kuralı:** UI-R4: özel hatırlatmanın title alanı oluşturulan notification intent içinde snapshot olarak saklanır ve NotificationView.title ile okunur; düzenleme eski bildirimi yeniden adlandırmaz. Önceki kayıtlar null title ile tür etiketine düşer. Hazır/okundu/cihaza teslim ayrı durumlardır.
 
-**Ek entegrasyon kuralı:** Gelen kutusu yalnız Ready bildirimleri listeler. ScheduleStart/ScheduleEnd gönderimleri sürer fakat gelen kutusuna dahil edilmez; teknik intentler veri tabanında korunur. Total bu sorgunun toplamıdır; Pending/Suppressed/Obsolete/Expired kayıtlar sayılmaz. Açılışta read-all ayrı açık komuttur.
+**Ek entegrasyon kuralı:** Gelen kutusu yalnız Ready bildirimleri listeler. ScheduleStart/ScheduleEnd gönderimleri sürer fakat gelen kutusuna dahil edilmez; teknik intentler veri tabanında korunur. Total bu sorgunun toplamıdır; Pending/Suppressed/Obsolete/Expired kayıtlar sayılmaz. Sıra, normalde ReadyAt??OccurredAt; erteleme turunda NotBefore??ReadyAt??OccurredAt azalan, ardından Id azalandır. UI tarih grupları aynı teslim zamanını kullanır. Panel yalnız yüklenen sayfanın ilk görüntüsünü read-visible ile işaretler; sonradan gelenleri veya diğer sayfaları topluca okumaz.
 
 | Parametre | Yer | Zorunlu | Tip / sınır |
 | --- | --- | --- | --- |
@@ -809,7 +809,7 @@ Authorization: Bearer <APPLICATION_JWT>
 
 **Tekrar gönderim:** Idempotency-Key tanımlı değil. Yazımda otomatik retry yok; timeout sonucu belirsizse güncel kaynakları okuyun. Header eklemek duplicate koruması sağlamaz.
 
-**Ek entegrasyon kuralı:** Gelen kutusu açıldığında bir kez çağrılır. Owner lock altında gelen kutusuyla aynı filtredeki Ready/okunmamış kayıtları topluca okur; sürümleri artar. Gelen kutusunda görünmeyen ScheduleStart/ScheduleEnd plan sinyalleri etkilenmez. Pending/başka owner/sonraki Ready kayıtlar değişmez. Belirsiz sonuçta kendiliğinden tekrar yok; açık kullanıcı niyetiyle yeniden gönderilebilir.
+**Ek entegrasyon kuralı:** Tüm gelen kutusunu okuma komutudur; panel açılışında otomatik çağrılmaz. Panel yüklenen sayfa için read-visible kullanır. Owner lock altında gelen kutusuyla aynı filtredeki Ready/okunmamış kayıtları topluca okur; sürümleri artar. Gelen kutusunda görünmeyen ScheduleStart/ScheduleEnd plan sinyalleri etkilenmez. Pending/başka owner/sonraki Ready kayıtlar değişmez. Belirsiz sonuçta kendiliğinden tekrar yok; açık kullanıcı niyetiyle yeniden gönderilebilir.
 
 **Ek entegrasyon kuralı:** UI-R4: özel hatırlatmanın title alanı oluşturulan notification intent içinde snapshot olarak saklanır ve NotificationView.title ile okunur; düzenleme eski bildirimi yeniden adlandırmaz. Önceki kayıtlar null title ile tür etiketine düşer. Hazır/okundu/cihaza teslim ayrı durumlardır.
 
@@ -830,6 +830,58 @@ Authorization: Bearer <APPLICATION_JWT>
 {
   "readCount": 1,
   "readAt": "2026-10-16T06:00:00Z",
+  "summary": {
+    "unreadCount": 1,
+    "asOf": "2026-10-16T06:00:00Z"
+  }
+}
+```
+
+Örnek kaynağı: Şemadan üretilmiş yapısal örnek; bu endpoint için kayıtlı başarılı HTTP örneği bulunmadı. ID/sürüm/koşulları modül akışından tamamlayın.
+
+**Hata yanıtları:** 400 (Alan/domain doğrulama hatası; code/traceId, alan hatalarında errors.), 401 (JWT veya giriş bilgisi gerekli/geçersiz.), 404 (Kaynak yok veya bu kullanıcıya ait değil.), 409 (Sürüm/idempotency/domain çatışması; güncel durumu okuyun.), 503 (Gerekli sağlayıcı/özellik kullanılamıyor.), 500 (Beklenmeyen hata; traceId ile takip edilir.).
+
+## POST /api/notifications/read-visible
+
+**Yetki:** JWT Bearer zorunlu; owner doğrulanmış sub.
+
+**Amaç/koşul:** Beklenen sürümleri en son HTTP yanıtından alın; veri ve plan ilişkilerini istemcide ikinci otorite olarak hesaplamayın. Hata yanıtında code/traceId kullanın.
+
+**Tekrar gönderim:** Idempotency-Key tanımlı değil. Yazımda otomatik retry yok; timeout sonucu belirsizse güncel kaynakları okuyun. Header eklemek duplicate koruması sağlamaz.
+
+**Ek entegrasyon kuralı:** UI-R4: özel hatırlatmanın title alanı oluşturulan notification intent içinde snapshot olarak saklanır ve NotificationView.title ile okunur; düzenleme eski bildirimi yeniden adlandırmaz. Önceki kayıtlar null title ile tür etiketine düşer. Hazır/okundu/cihaza teslim ayrı durumlardır.
+
+**Ek entegrasyon kuralı:** Items: 1–100 benzersiz id ve negatif olmayan snoozeCount. Owner kilidi altında yalnız aynı teslim turundaki Ready gelen kutusu kayıtları okunur; Pending, teknik plan bildirimleri ve gelecekte hazır olacaklar atlanır. Geç gelen eski tur makbuzu yeni ertelemeyi okuyamaz. Bilinmeyen/yabancı kimlikte404 ve atomik iptal. Zaten okunan kayıt sürümü tekrar artırılmaz. Yanıt doğrulanmış Items ve aynı transaction içindeki Summary içerir; UI eski GET sonucunu yalnız aynı kimlik/tur ve eski sürüm için örter. Belirsiz yazı otomatik tekrarlanmaz.
+
+| Request alanı | C# tip karşılığı | Ek annotation |
+| --- | --- | --- |
+| `items` | NotificationReadTarget[] | DTO/modül iş kuralı |
+
+**Request şeması:** [ReadVisibleNotifications](DTO-Sozlugu.md#readvisiblenotifications).
+
+**Örnek request body:**
+
+```json
+{
+  "items": [{ "id": "00000000-0000-0000-0000-000000000001", "snoozeCount": 0 }]
+}
+```
+
+**Örnek HTTP:**
+
+```http
+POST /api/notifications/read-visible
+Accept: application/json
+Authorization: Bearer <APPLICATION_JWT>
+Content-Type: application/json
+```
+
+**Başarılı response:** HTTP 200.
+Şema: [ReadVisibleNotificationsResult](DTO-Sozlugu.md#readvisiblenotificationsresult).
+
+```json
+{
+  "items": [],
   "summary": {
     "unreadCount": 1,
     "asOf": "2026-10-16T06:00:00Z"

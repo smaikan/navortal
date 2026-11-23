@@ -1,6 +1,6 @@
 # Bütün HTTP yolları
 
-234 OpenAPI controller işlemi, focus komutunun altı yolu ayrı gösterildiğinde239 somut işlem. Her satırın modülünde aynı method/path başlığını bulun. Mobil push yalnız oturum çerezi, diğer auth evet uçları mevcut JWT/cookie sözleşmesini kullanır; başka owner kaynakları404. Health/OpenAPI/SignalR taşıma uçları [ana rehberde](../Frontend%20API%20Rehberi.md) ayrıca açıklanır.
+235 OpenAPI controller işlemi, focus komutunun altı yolu ayrı gösterildiğinde240 somut işlem. Her satırın modülünde aynı method/path başlığını bulun. Mobil push yalnız oturum çerezi, diğer auth evet uçları mevcut JWT/cookie sözleşmesini kullanır; başka owner kaynakları404. Health/OpenAPI/SignalR taşıma uçları [ana rehberde](../Frontend%20API%20Rehberi.md) ayrıca açıklanır.
 
 | Method | Yol | Auth | Referans |
 | --- | --- | --- | --- |
@@ -220,6 +220,7 @@
 | PUT | `/api/notifications/preferences` | evet | [Notifications](notifications.md) |
 | GET | `/api/notifications/push-config` | evet | [Notifications](notifications.md) |
 | POST | `/api/notifications/read-all` | evet | [Notifications](notifications.md) |
+| POST | `/api/notifications/read-visible` | evet | [Notifications](notifications.md) |
 | GET | `/api/notifications/reminders` | evet | [Notifications](notifications.md) |
 | POST | `/api/notifications/reminders` | evet | [Notifications](notifications.md) |
 | PUT | `/api/notifications/reminders/{id}` | evet | [Notifications](notifications.md) |

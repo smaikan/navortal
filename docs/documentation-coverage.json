@@ -1,10 +1,10 @@
 {
-  "openApiOperations": 234,
-  "documentedConcreteOperations": 239,
-  "schemas": 324,
+  "openApiOperations": 235,
+  "documentedConcreteOperations": 240,
+  "schemas": 327,
   "httpExampleOperations": 0,
-  "schemaExampleOperations": 239,
-  "openApiSha256": "e0885f13b2c65121726fb9ec2d8a07226e58bf4484c8546d52f08de9a82254fc",
+  "schemaExampleOperations": 240,
+  "openApiSha256": "411adffe7468feb720bc449e96a6ea8f8e2fb0c997790583f3003c78c2d32b33",
   "coverage": [
     {
       "method": "GET",
@@ -2375,6 +2375,17 @@
       "method": "POST",
       "openApiPath": "/api/notifications/read-all",
       "documentedPath": "/api/notifications/read-all",
+      "file": "frontend-api/notifications.md",
+      "successStatus": 200,
+      "exampleSource": "schema",
+      "requestBodyDocumented": true,
+      "responseBodyDocumented": true,
+      "authDocumented": true
+    },
+    {
+      "method": "POST",
+      "openApiPath": "/api/notifications/read-visible",
+      "documentedPath": "/api/notifications/read-visible",
       "file": "frontend-api/notifications.md",
       "successStatus": 200,
       "exampleSource": "schema",

@@ -21,7 +21,8 @@ import { useNotificationCache } from "./cache";
 import {
   deliveryKey,
   failure,
-  isUnreadAfter,
+  isUnread,
+  inboxTime,
   kinds,
   mustReconcile,
   pageSize,
@@ -45,7 +46,7 @@ const kindIcon: Record<keyof typeof kinds, { icon: LucideIcon; tone: string }> =
   SpecialDay: { icon: CalendarHeart, tone: "day" },
 };
 
-/** Panel açılınca mevcut sunucu listesini bir kere işaretliyoruz. Göstergeler doğrulanmış makbuz/readAt değerini izler. Sonradan gelenler, eski GET gelse bile okunmamış kalır. */
+/** Her yüklenen sayfanın mevcut kayıtları bir kez okunur; yeni gelişler okunmamış kalır. */
 export function NotificationPanel({
   id,
   close,
@@ -53,7 +54,6 @@ export function NotificationPanel({
   id: string;
   close: (restoreFocus: boolean, navigating?: boolean) => void;
 }) {
-  const readOnOpen = useReadNotificationsOnOpen();
   const [offset, setOffset] = useState(0),
     [open, setOpen] = useState<string | null>(null);
   const list = useNotifications(offset);
@@ -64,14 +64,15 @@ export function NotificationPanel({
   useEffect(() => heading.current?.focus(), []);
   const data = list.data;
   const zone = prefs.data?.values.timeZoneId ?? "Europe/Istanbul";
-  const items = data?.items ?? [];
-  const newCount = items.filter(n => isUnreadAfter(n, readOnOpen.readAt)).length;
+  const readOnOpen = useReadNotificationsOnOpen(data);
+  const items = readOnOpen.items;
+  const newCount = items.filter(isUnread).length;
   const [now] = useState(() => Date.now());
   const today = dayKey(new Date(now).toISOString(), zone),
     yesterday = dayKey(new Date(now - 86400000).toISOString(), zone);
   const groups = new Map<string, Notification[]>();
   for (const n of items) {
-    const key = dayKey(n.occurredAt, zone);
+    const key = dayKey(inboxTime(n), zone);
     groups.set(key, [...(groups.get(key) ?? []), n]);
   }
   const label = (key: string) =>
@@ -133,7 +134,6 @@ export function NotificationPanel({
                   key={`${n.id}:${n.version}`}
                   n={n}
                   zone={zone}
-                  readAt={readOnOpen.readAt}
                   expanded={open === n.id}
                   toggle={() => setOpen(open === n.id ? null : n.id)}
                   deliveryKey={deliveryKey(state.user!.id, n)}
@@ -180,7 +180,6 @@ export function NotificationPanel({
 function Row({
   n,
   zone,
-  readAt,
   expanded,
   toggle,
   deliveryKey: key,
@@ -188,7 +187,6 @@ function Row({
 }: {
   n: Notification;
   zone: string;
-  readAt: string | null;
   expanded: boolean;
   toggle: () => void;
   deliveryKey: string;
@@ -221,10 +219,10 @@ function Row({
       if (cache.current()) setPending(false);
     }
   }
-  const unread = isUnreadAfter(n, readAt);
+  const unread = isUnread(n);
   const kind = n.title ?? kinds[n.kind as keyof typeof kinds];
   const time = new Intl.DateTimeFormat("tr-TR", { timeZone: zone, hour: "2-digit", minute: "2-digit" }).format(
-    new Date(n.occurredAt),
+    new Date(inboxTime(n)),
   );
   const quiet = !["Pending", "Ready"].includes(n.state);
   const mark = kindIcon[n.kind as keyof typeof kinds] ?? kindIcon.Custom;

@@ -1,4 +1,4 @@
-// Generated from canonical OpenAPI SHA256 e0885f13b2c65121726fb9ec2d8a07226e58bf4484c8546d52f08de9a82254fc. Do not edit.
+// Generated from canonical OpenAPI SHA256 411adffe7468feb720bc449e96a6ea8f8e2fb0c997790583f3003c78c2d32b33. Do not edit.
 export interface paths {
     "/api/analytics/actual": {
         parameters: {
@@ -17116,6 +17116,175 @@ export interface paths {
                         "text/plain": components["schemas"]["ReadAllNotificationsResult"];
                         "application/json": components["schemas"]["ReadAllNotificationsResult"];
                         "text/json": components["schemas"]["ReadAllNotificationsResult"];
+                    };
+                };
+                /** @description Alan/domain doğrulama hatası; code/traceId, alan hatalarında errors. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number | string;
+                            detail?: null | string;
+                            instance?: null | string;
+                            code: string;
+                            traceId: string;
+                            errors?: null | {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description JWT veya giriş bilgisi gerekli/geçersiz. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number | string;
+                            detail?: null | string;
+                            instance?: null | string;
+                            code: string;
+                            traceId: string;
+                            errors?: null | {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Kaynak yok veya bu kullanıcıya ait değil. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number | string;
+                            detail?: null | string;
+                            instance?: null | string;
+                            code: string;
+                            traceId: string;
+                            errors?: null | {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Sürüm/idempotency/domain çatışması; güncel durumu okuyun. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number | string;
+                            detail?: null | string;
+                            instance?: null | string;
+                            code: string;
+                            traceId: string;
+                            errors?: null | {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Beklenmeyen hata; traceId ile takip edilir. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number | string;
+                            detail?: null | string;
+                            instance?: null | string;
+                            code: string;
+                            traceId: string;
+                            errors?: null | {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Gerekli sağlayıcı/özellik kullanılamıyor. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number | string;
+                            detail?: null | string;
+                            instance?: null | string;
+                            code: string;
+                            traceId: string;
+                            errors?: null | {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/read-visible": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReadVisibleNotifications"];
+                    "text/json": components["schemas"]["ReadVisibleNotifications"];
+                    "application/*+json": components["schemas"]["ReadVisibleNotifications"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ReadVisibleNotificationsResult"];
+                        "application/json": components["schemas"]["ReadVisibleNotificationsResult"];
+                        "text/json": components["schemas"]["ReadVisibleNotificationsResult"];
                     };
                 };
                 /** @description Alan/domain doğrulama hatası; code/traceId, alan hatalarında errors. */
@@ -40832,6 +41001,12 @@ export interface components {
             /** Format: int64 */
             version: number | string;
         };
+        NotificationReadTarget: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            snoozeCount: number | string;
+        };
         /** @enum {unknown} */
         NotificationReceiptStage: "Displayed" | "Opened";
         NotificationReceiptView: {
@@ -41211,6 +41386,13 @@ export interface components {
             versions: components["schemas"]["DayReadVersions"];
             /** Format: date-time */
             serverNow: string;
+        };
+        ReadVisibleNotifications: {
+            items: components["schemas"]["NotificationReadTarget"][];
+        };
+        ReadVisibleNotificationsResult: {
+            items: components["schemas"]["NotificationView"][];
+            summary: components["schemas"]["NotificationInboxSummary"];
         };
         RecordNotificationReceipt: {
             /** Format: uuid */

@@ -34,7 +34,8 @@ public sealed partial class NotificationStore(PlannerDbContext db, TimeProvider 
     {
         Page(offset, limit); await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, ct);
         var q = Inbox(user); var total = await q.CountAsync(ct);
-        var rows = await q.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id).Skip(offset).Take(limit).ToArrayAsync(ct); var settings = (await PreferencesAsync(user, ct)).Settings;
+        var rows = await q.OrderByDescending(x => x.SnoozeCount > 0 ? x.NotBefore ?? x.ReadyAt ?? x.OccurredAt : x.ReadyAt ?? x.OccurredAt)
+            .ThenByDescending(x => x.Id).Skip(offset).Take(limit).ToArrayAsync(ct); var settings = (await PreferencesAsync(user, ct)).Settings;
         return new(rows.Select(x => View(x, settings)).ToArray(), offset, limit, total);
     }
     private IQueryable<NotificationIntent> Inbox(Guid user) => db.NotificationIntents.AsNoTracking()
@@ -67,6 +68,25 @@ public sealed partial class NotificationStore(PlannerDbContext db, TimeProvider 
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.ReadAt, now).SetProperty(x => x.Version, x => x.Version + 1), ct);
         var unread = await Inbox(user).CountAsync(x => x.ReadAt == null, ct);
         await tx.CommitAsync(ct); return new(count, now, new(unread, now));
+    }
+    public async Task<ReadVisibleNotificationsResult> ReadVisibleAsync(Guid user, ReadVisibleNotifications command, CancellationToken ct)
+    {
+        if (command.Items is null || command.Items.Length is < 1 or > 100 || command.Items.Any(x => x is null || x.Id == Guid.Empty || x.SnoozeCount < 0)
+            || command.Items.Select(x => x.Id).Distinct().Count() != command.Items.Length) throw Invalid("notification_read_targets_invalid");
+        await using var tx = await db.Database.BeginTransactionAsync(ct); await Lock(user, ct);
+        var ids = command.Items.Select(x => x.Id).ToArray();
+        var rows = await db.NotificationIntents.Where(x => x.UserId == user && ids.Contains(x.Id)).ToArrayAsync(ct);
+        if (rows.Length != ids.Length) throw Missing();
+        var now = clock.GetUtcNow();
+        // A delayed page acknowledgement cannot read a newer snooze round or an unseen arrival.
+        var targets = command.Items.ToDictionary(x => x.Id, x => x.SnoozeCount);
+        var visible = rows.Where(x => x.State == NotificationIntentState.Ready && x.Kind != "ScheduleStart" && x.Kind != "ScheduleEnd"
+            && x.ReadyAt <= now && x.SnoozeCount == targets[x.Id]).ToArray();
+        foreach (var row in visible.Where(x => x.ReadAt is null)) { row.ReadAt = now; row.Version++; }
+        await db.SaveChangesAsync(ct);
+        var unread = await Inbox(user).CountAsync(x => x.ReadAt == null, ct);
+        var settings = (await PreferencesAsync(user, ct)).Settings;
+        await tx.CommitAsync(ct); return new(visible.Select(x => View(x, settings)).ToArray(), new(unread, now));
     }
     private Task<NotificationIntent> Notification(Guid user, Guid id, CancellationToken ct) => FindNotification(user, id, ct);
     private async Task<NotificationIntent> FindNotification(Guid user, Guid id, CancellationToken ct) => await db.NotificationIntents.SingleOrDefaultAsync(x => x.UserId == user && x.Id == id, ct) ?? throw Missing();

@@ -138,11 +138,60 @@ test("reminder UX: repetition is opt-in, requires selected days and survives edi
   expect((await reminders()).find(r => r.id === saved.id)?.repeat).toEqual(saved.repeat);
 });
 
-test("reminder UX: opening inbox reads all existing messages once, future arrivals remain unread", async ({ page }) => {
+test("inbox only reads the loaded page; loading and unseen pages retain their unread count", async ({ page }) => {
+  test.setTimeout(60000);
+  const dueAt = new Date(Date.now() + 10000).toISOString();
+  await Promise.all(
+    Array.from({ length: 27 }, async (_, i) => {
+      const response = await fx.api.post("/api/notifications/reminders", {
+        headers: { "Idempotency-Key": randomUUID() },
+        data: { title: `Sayfa bildirimi ${i}`, dueAt },
+      });
+      expect(response.status()).toBe(201);
+    }),
+  );
+  await expect.poll(async () => (await inbox()).length, { timeout: 25000 }).toBe(27);
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => {
+    release = resolve;
+  });
+  let writes = 0;
+  page.on("request", r => {
+    if (new URL(r.url()).pathname === "/api/notifications/read-visible") writes++;
+  });
+  await page.route("**/api/notifications?*", async route => {
+    await gate;
+    await route.continue();
+  });
+  try {
+    await page.goto("/planning");
+    await expect(page.locator(".bell-count")).toHaveText("9+");
+    await expect(page.getByRole("button", { name: /^Bildirimler/ })).toHaveAttribute(
+      "aria-label",
+      "Bildirimler, 9'dan fazla okunmamış",
+    );
+    await page.getByRole("button", { name: /^Bildirimler/ }).click();
+    const panel = page.getByRole("dialog", { name: "Bildirimler", exact: true });
+    await expect(panel.getByRole("status")).toContainText("Bildirimler okunuyor");
+    expect(writes).toBe(0);
+    expect((await inbox()).filter(n => n.readAt === null)).toHaveLength(27);
+    release();
+    await expect.poll(async () => (await inbox()).filter(n => n.readAt === null).length).toBe(2);
+    await expect(page.locator(".bell-count")).toHaveText("2");
+    await panel.getByRole("button", { name: "Daha eski", exact: true }).click();
+    await expect.poll(async () => (await inbox()).filter(n => n.readAt === null).length).toBe(0);
+    await expect(page.locator(".bell-count")).toHaveCount(0);
+    expect(writes).toBe(2);
+  } finally {
+    release();
+  }
+});
+
+test("reminder UX: opening inbox reads its loaded page once, future arrivals remain unread", async ({ page }) => {
   const previous = await Promise.all([ready("İlk hatırlatma"), ready("İkinci hatırlatma")]);
   let reads = 0;
   page.on("request", r => {
-    if (r.method() === "POST" && new URL(r.url()).pathname === "/api/notifications/read-all") reads++;
+    if (r.method() === "POST" && new URL(r.url()).pathname === "/api/notifications/read-visible") reads++;
   });
   await page.goto("/planning");
   // Sayı okuması hepsini okuma değildir. Yalnız panel açma okur.
@@ -172,11 +221,11 @@ test("notification markers: confirmed reads survive stale inbox responses and re
   let served = 0,
     writes = 0;
   page.on("request", request => {
-    if (request.method() === "POST" && new URL(request.url()).pathname === "/api/notifications/read-all") writes++;
+    if (request.method() === "POST" && new URL(request.url()).pathname === "/api/notifications/read-visible") writes++;
   });
   await page.route("**/api/notifications?*", async route => {
     if (new URL(route.request().url()).searchParams.get("limit") !== "25") return route.continue();
-    await gate;
+    if (served > 0) await gate;
     served++;
     // Makbuzdan sonra gerçek eski görüntüyü döndürüyoruz; geciken GET gibi.
     await route.fulfill({ status: 200, json: stale });
@@ -195,7 +244,8 @@ test("notification markers: confirmed reads survive stale inbox responses and re
     await panel.getByRole("button", { name: "Kapat", exact: true }).click();
     const receipt = page.waitForResponse(
       response =>
-        response.request().method() === "POST" && new URL(response.url()).pathname === "/api/notifications/read-all",
+        response.request().method() === "POST" &&
+        new URL(response.url()).pathname === "/api/notifications/read-visible",
     );
     await page.getByRole("button", { name: /^Bildirimler/ }).click();
     await receipt;
@@ -216,12 +266,12 @@ test("notification markers: confirmed reads survive stale inbox responses and re
   }
 });
 
-test("reminder UX: uncertain read-all is not repeated automatically and can be explicitly reconciled", async ({
+test("reminder UX: uncertain visible-page read is not repeated automatically and can be explicitly reconciled", async ({
   page,
 }) => {
   await ready("Okundu kontrolü");
   let writes = 0;
-  await page.route("**/api/notifications/read-all", async route => {
+  await page.route("**/api/notifications/read-visible", async route => {
     writes++;
     await route.fetch();
     await route.abort("failed");
@@ -233,7 +283,7 @@ test("reminder UX: uncertain read-all is not repeated automatically and can be e
   await expect(panel.getByRole("alert")).toContainText("okundu durumu doğrulanamadı");
   expect(writes).toBe(1);
   expect((await inbox())[0].readAt).not.toBeNull();
-  await page.unroute("**/api/notifications/read-all");
+  await page.unroute("**/api/notifications/read-visible");
   await panel.getByRole("button", { name: "Okundu olarak işaretlemeyi tekrar dene" }).click();
   await expect(panel.getByRole("alert")).toHaveCount(0);
 });

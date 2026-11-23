@@ -19,6 +19,9 @@ public sealed record SnoozeNotification(long Version, int? Seconds = null);
 public sealed record CustomReminderCommand(string Title, DateTimeOffset DueAt, Guid? TaskId = null, long? Version = null, ReminderRepeat? Repeat = null);
 public sealed record CustomReminderView(Guid Id, string Title, DateTimeOffset DueAt, Guid? TaskId, bool Canceled, long Version, ReminderRepeat? Repeat = null);
 public sealed record ReadAllNotificationsResult(int ReadCount, DateTimeOffset ReadAt, NotificationInboxSummary Summary);
+public sealed record NotificationReadTarget(Guid Id, int SnoozeCount);
+public sealed record ReadVisibleNotifications(NotificationReadTarget[] Items);
+public sealed record ReadVisibleNotificationsResult(NotificationView[] Items, NotificationInboxSummary Summary);
 public sealed record RecordNotificationReceipt(Guid ExpectedUserId, int SnoozeCount, NotificationReceiptStage Stage);
 public sealed record NotificationDeliveryStatus(int SnoozeCount, DateTimeOffset? PreparedAt, DateTimeOffset? ProviderAcceptedAt,
     DateTimeOffset? ClientDisplayedAt, DateTimeOffset? ClientOpenedAt, DateTimeOffset? ReadAt);
@@ -38,6 +41,7 @@ public interface INotificationStore
     Task<NotificationView> SnoozeAsync(Guid user, Guid id, SnoozeNotification command, CancellationToken ct);
     Task<NotificationView> ReadAsync(Guid user, Guid id, long version, CancellationToken ct);
     Task<ReadAllNotificationsResult> ReadAllAsync(Guid user, CancellationToken ct);
+    Task<ReadVisibleNotificationsResult> ReadVisibleAsync(Guid user, ReadVisibleNotifications command, CancellationToken ct);
     Task<CustomReminderView[]> RemindersAsync(Guid user, int offset, int limit, CancellationToken ct, bool activeOnly = false);
     Task<CustomReminderView> SaveReminderAsync(Guid user, Guid? id, CustomReminderCommand command, string key, CancellationToken ct);
     Task<CustomReminderView> CancelReminderAsync(Guid user, Guid id, long version, CancellationToken ct);

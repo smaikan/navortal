@@ -98,7 +98,7 @@ async function fixture(page: Page, authenticated = true, native = false) {
       return route.fulfill({ json: next });
     }
     if (path === "/api/notifications/summary") return route.fulfill({ json: { unreadCount: 0, asOf: at } });
-    if (path === "/api/notifications/read-all") {
+    if (path === "/api/notifications/read-visible") {
       state.allReads++;
       return route.fulfill({ status: 500, json: { code: "unexpected_read_all" } });
     }

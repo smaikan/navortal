@@ -105,8 +105,10 @@ public sealed class ReminderRepeatTests
         var alerts = await TaskScenario.Read<NotificationAlertPage>(await s.User.Client.GetAsync("/api/notifications/alerts"));
         Assert.Contains(alerts.Items, n => n.Kind == "ScheduleStart");
         var read = await TaskScenario.Read<ReadAllNotificationsResult>(await s.User.Client.PostAsync("/api/notifications/read-all", null));
-        Assert.Equal(2, read.ReadCount);
-        await using var db = s.Context(); Assert.All(await db.NotificationIntents.Where(n => n.UserId == s.User.UserId && n.State == NotificationIntentState.Ready).ToArrayAsync(), n => Assert.NotNull(n.ReadAt));
+        Assert.Equal(1, read.ReadCount);
+        await using var db = s.Context();
+        Assert.All(await db.NotificationIntents.Where(n => n.UserId == s.User.UserId && n.State == NotificationIntentState.Ready && n.Kind == "Custom").ToArrayAsync(), n => Assert.NotNull(n.ReadAt));
+        Assert.All(await db.NotificationIntents.Where(n => n.UserId == s.User.UserId && n.State == NotificationIntentState.Ready && n.Kind == "ScheduleStart").ToArrayAsync(), n => Assert.Null(n.ReadAt));
         Assert.Null((await db.NotificationIntents.AsNoTracking().SingleAsync(n => n.UserId == other.UserId)).ReadAt);
         s.App.Clock.Now = at.AddMinutes(2); await s.Pump();
         Assert.Contains((await TaskScenario.Read<NotificationPage>(await s.User.Client.GetAsync("/api/notifications"))).Items, n => n.OccurredAt == s.App.Clock.Now && n.ReadAt == null);

@@ -2816,6 +2816,27 @@
     ]
   },
   {
+    "method": "POST",
+    "path": "/api/notifications/read-visible",
+    "controller": "Notifications",
+    "action": "ReadVisible",
+    "authRequired": true,
+    "bodyType": "ReadVisibleNotifications",
+    "fields": [
+      {
+        "name": "items",
+        "type": "NotificationReadTarget[]",
+        "rules": []
+      }
+    ],
+    "success": [
+      {
+        "status": 200,
+        "type": "ReadVisibleNotificationsResult"
+      }
+    ]
+  },
+  {
     "method": "GET",
     "path": "/api/notifications/reminders",
     "controller": "Notifications",

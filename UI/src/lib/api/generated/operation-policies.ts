@@ -167,6 +167,7 @@ export const operationPolicies = {
   "POST /api/notifications/{id}/read": policy0,
   "POST /api/notifications/{id}/snooze": policy0,
   "POST /api/notifications/read-all": policy0,
+  "POST /api/notifications/read-visible": policy0,
   "POST /api/notifications/reminders": policy1,
   "POST /api/notifications/reminders/{id}/cancel": policy0,
   "POST /api/notifications/subscriptions": policy0,

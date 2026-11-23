@@ -1,6 +1,6 @@
 # İşlem bazında tekrar, sürüm ve key politikası
 
-Bu tablo 239 somut işlemi kapsar; kaynak OpenAPI234operationdır. 36 OpenAPI operation key ister (focus altı komut açıldığında41 somut key işlemi). Diğer198operationda header tanımlı değildir. GET sayıları yazım sayısı değildir. Sınırlar, koşullu sürümler ve no-store için [entegrasyon kuralları](Entegrasyon-Kurallari.md). Replay özgün snapshotı döndürebilir; güncel state ayrıca okunur.
+Bu tablo 240 somut işlemi kapsar; kaynak OpenAPI235operationdır. 36 OpenAPI operation key ister (focus altı komut açıldığında41 somut key işlemi). Diğer199operationda header tanımlı değildir. GET sayıları yazım sayısı değildir. Sınırlar, koşullu sürümler ve no-store için [entegrasyon kuralları](Entegrasyon-Kurallari.md). Replay özgün snapshotı döndürebilir; güncel state ayrıca okunur.
 
 | HTTP işlemi | Key / üst sınır | Body sürüm alanları | Tekrar / toparlanma |
 | --- | --- | --- | --- |
@@ -220,6 +220,7 @@ Bu tablo 239 somut işlemi kapsar; kaynak OpenAPI234operationdır. 36 OpenAPI op
 | `PUT /api/notifications/preferences` | Tanımlı değil | `version` | Otomatik yazım retry yok; güncel GET |
 | `GET /api/notifications/push-config` | Tanımlı değil | — | Sınırlı okuma; focus gözlemi ayrı |
 | `POST /api/notifications/read-all` | Tanımlı değil | — | Otomatik yazım retry yok; güncel GET |
+| `POST /api/notifications/read-visible` | Tanımlı değil | — | Otomatik yazım retry yok; güncel GET |
 | `GET /api/notifications/reminders` | Tanımlı değil | — | Sınırlı okuma; focus gözlemi ayrı |
 | `POST /api/notifications/reminders` | Zorunlu / 128 | `version` | Aynı payload/key; sonra güncel GET |
 | `PUT /api/notifications/reminders/{id}` | Zorunlu / 128 | `version` | Aynı payload/key; sonra güncel GET |

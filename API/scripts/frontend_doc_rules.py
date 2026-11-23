@@ -600,7 +600,7 @@ def operation_notes(method, path):
     if method == 'POST' and path == '/api/notes/{id}/restore':
         notes.append('Geri al: silinmiş notu aynı alanlarla geri getirir; version silme yanıtındaki sürümdür. Silinmemiş not için 409 note_not_deleted.')
     if method == 'POST' and path == '/api/notifications/read-all':
-        notes.append('Gelen kutusu açıldığında bir kez çağrılır. Owner lock altında gelen kutusuyla aynı filtredeki Ready/okunmamış kayıtları topluca okur; sürümleri artar. Gelen kutusunda görünmeyen ScheduleStart/ScheduleEnd plan sinyalleri etkilenmez. Pending/başka owner/sonraki Ready kayıtlar değişmez. Belirsiz sonuçta kendiliğinden tekrar yok; açık kullanıcı niyetiyle yeniden gönderilebilir.')
+        notes.append('Tüm gelen kutusunu okuma komutudur; panel açılışında otomatik çağrılmaz. Panel yüklenen sayfa için read-visible kullanır. Owner lock altında gelen kutusuyla aynı filtredeki Ready/okunmamış kayıtları topluca okur; sürümleri artar. Gelen kutusunda görünmeyen ScheduleStart/ScheduleEnd plan sinyalleri etkilenmez. Pending/başka owner/sonraki Ready kayıtlar değişmez. Belirsiz sonuçta kendiliğinden tekrar yok; açık kullanıcı niyetiyle yeniden gönderilebilir.')
     if path == '/api/notifications/reminders' or path == '/api/notifications/reminders/{id}':
         notes.append('repeat null veya verilmemişse tek sefer. Haftalık tekrar seçili günlerde aynı kayıt/sürüm altında yeni intent üretir; ilk uygun gelecek günden başlar. Idempotency tekrarında özgün sonuç döner; düzenleme/iptal eski sürümün intentlerini geçersiz kılar. Sonraki intent sunucuda atomik üretilir; gecikmiş alarm tekrarları atlanır, kullanıcıya geçmiş alarm seli gönderilmez.')
     if method == 'GET' and path in ('/api/tasks', '/api/tasks/children'):
@@ -681,8 +681,10 @@ def operation_notes(method, path):
         notes.append('Bütün values belgesini gönderin. MinimumSplit1..86400/Transition0..86400; Weekly<=70/Exceptions<=366, her istisnada<=24aralık. Empty exceptions.intervals o gün çalışılmayacağını belirtir.')
     if method == 'PUT' and path == '/api/notifications/reminders/{id}':
         notes.append('CustomReminderCommand.version nullable şemaya rağmen update için davranışsal olarak gereklidir; eksik/stale409. DueAt serverNowdan ileri ve en çok bir yıl, title1..200.')
+    if method == 'POST' and path == '/api/notifications/read-visible':
+        notes.append('Items: 1–100 benzersiz id ve negatif olmayan snoozeCount. Owner kilidi altında yalnız aynı teslim turundaki Ready gelen kutusu kayıtları okunur; Pending, teknik plan bildirimleri ve gelecekte hazır olacaklar atlanır. Geç gelen eski tur makbuzu yeni ertelemeyi okuyamaz. Bilinmeyen/yabancı kimlikte404 ve atomik iptal. Zaten okunan kayıt sürümü tekrar artırılmaz. Yanıt doğrulanmış Items ve aynı transaction içindeki Summary içerir; UI eski GET sonucunu yalnız aynı kimlik/tur ve eski sürüm için örter. Belirsiz yazı otomatik tekrarlanmaz.')
     if method == 'GET' and path == '/api/notifications':
-        notes.append('Gelen kutusu yalnız Ready bildirimleri listeler. ScheduleStart/ScheduleEnd gönderimleri sürer fakat gelen kutusuna dahil edilmez; teknik intentler veri tabanında korunur. Total bu sorgunun toplamıdır; Pending/Suppressed/Obsolete/Expired kayıtlar sayılmaz. Açılışta read-all ayrı açık komuttur.')
+        notes.append('Gelen kutusu yalnız Ready bildirimleri listeler. ScheduleStart/ScheduleEnd gönderimleri sürer fakat gelen kutusuna dahil edilmez; teknik intentler veri tabanında korunur. Total bu sorgunun toplamıdır; Pending/Suppressed/Obsolete/Expired kayıtlar sayılmaz. Sıra, normalde ReadyAt??OccurredAt; erteleme turunda NotBefore??ReadyAt??OccurredAt azalan, ardından Id azalandır. UI tarih grupları aynı teslim zamanını kullanır. Panel yalnız yüklenen sayfanın ilk görüntüsünü read-visible ile işaretler; sonradan gelenleri veya diğer sayfaları topluca okumaz.')
     if method == 'GET' and path == '/api/notifications/summary':
         notes.append('Owner kapsamında, gelen kutusuyla aynı Ready/tür filtresinde ReadAt null olan bütün kayıtları sayar; son sayfaya veya 10 kayda bağlı değildir. asOf sunucu okuma zamanıdır. Read-all summary aynı transaction içinde komut sonrası sayıdır; geç kalan GET ile komut makbuzunu ezmeyin, ardından yeni kayıtlar için yenileyin.')
     if path.endswith('/delivery-receipts'):
@@ -724,3 +726,15 @@ SCHEMA_FIELD_NOTES['ResourceTaskTreePage'].update({
     'nodes': 'Üyelik, miras ve açık kaldırma işaretlerine göre görünen görevler ile üst bağlam satırları. Başka bölüme bağlı kardeşler eklenmez.',
     'parents': 'Eski istemciler için küçük üst bağlam alanı; yeni ağaç üst görevleri nodes içinde taşır.',
 })
+
+SCHEMA_FIELD_NOTES['NotificationReadTarget'] = {
+    'id': 'Görüntülenen owner bildirim kaydının kimliği; bilinmeyen/yabancı kimlikte bütün komut404 ile iptal edilir.',
+    'snoozeCount': 'Görüntülenen teslim turu; geç gelen komut farklı bir erteleme turunu okuyamaz.',
+}
+SCHEMA_FIELD_NOTES['ReadVisibleNotifications'] = {
+    'items': 'Yüklenen sayfanın ilk görüntüsünden 1–100 benzersiz bildirim kimliği ve teslim turu.',
+}
+SCHEMA_FIELD_NOTES['ReadVisibleNotificationsResult'] = {
+    'items': 'Aynı teslim turunda okunduğu doğrulanan bildirimler; eski listeyi yalnız aynı kimlik/tur ve eski sürüm için örter.',
+    'summary': 'Okuma ile aynı transaction içindeki owner gelen kutusu okunmamış sayısı ve sunucu kesim zamanı.',
+}

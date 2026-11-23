@@ -23,6 +23,7 @@ public sealed class NotificationsController(INotificationStore store, IOptions<P
     { await store.RecordReceiptAsync(UserId, id, command, ct); return NoContent(); }
     [HttpGet("alerts")] public Task<NotificationAlertPage> Alerts([FromQuery] int limit = 25, [FromQuery] string? cursor = null, CancellationToken ct = default) => store.AlertsAsync(UserId, limit, cursor, ct);
     [HttpPost("read-all")] public Task<ReadAllNotificationsResult> ReadAll(CancellationToken ct) => store.ReadAllAsync(UserId, ct);
+    [HttpPost("read-visible")] public Task<ReadVisibleNotificationsResult> ReadVisible(ReadVisibleNotifications command, CancellationToken ct) => store.ReadVisibleAsync(UserId, command, ct);
     [HttpGet("{id:guid}")] public Task<NotificationView> Get(Guid id, CancellationToken ct) => store.GetAsync(UserId, id, ct);
     [HttpPost("{id:guid}/snooze")] public Task<NotificationView> Snooze(Guid id, SnoozeNotification command, CancellationToken ct) => store.SnoozeAsync(UserId, id, command, ct);
     [HttpPost("{id:guid}/read")] public Task<NotificationView> Read(Guid id, TaskVersionRequest command, CancellationToken ct) => store.ReadAsync(UserId, id, command.Version, ct);
