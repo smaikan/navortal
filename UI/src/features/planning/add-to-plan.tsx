@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useRef } from "react";
 import { Plus } from "lucide-react";
 import { TaskPicker, PickerLabel, pickerRows, useTaskPicker } from "../tasks/picker";
 import type { DayActions } from "./day-actions";
@@ -17,10 +18,26 @@ export function AddToPlan({
   actions: DayActions;
   large?: boolean;
 }) {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const focus = () => {
+      if (window.location.hash !== "#plana-ekle") return;
+      const input = root.current?.querySelector<HTMLInputElement>("#plana-ekle");
+      input?.scrollIntoView({ block: "center" });
+      input?.focus({ preventScroll: true });
+    };
+    const frame = requestAnimationFrame(focus);
+    window.addEventListener("hashchange", focus);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", focus);
+    };
+  }, []);
   const failure = actions.failure?.id.startsWith("add:") ? actions.failure.text : "";
   return (
-    <div className={large ? "r2-add-plan-large" : undefined}>
+    <div ref={root} className={large ? "r2-add-plan-large" : undefined}>
       <TaskPicker
+        inputId="plana-ekle"
         leadingIcon={<Plus size={18} aria-hidden="true" />}
         date={date}
         excluded={planned}

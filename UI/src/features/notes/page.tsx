@@ -1,5 +1,5 @@
 "use client";
-import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, LayoutGrid, Link2, List, Plus, Search, SlidersHorizontal } from "lucide-react";
@@ -179,6 +179,13 @@ function Library({ zone, list }: { zone: string; list: CategoryList }) {
   const bar = active.filter(c => c.showInBar || (view.kind === "category" && view.category.id === c.id));
   const others = active.filter(c => !bar.includes(c));
   const pinned = active.filter(c => c.pinInAll);
+  const [sectionCounts, setSectionCounts] = useState<Record<string, number | undefined>>({});
+  const countSection = useCallback((key: string, count: number | undefined) => {
+    setSectionCounts(previous => (previous[key] === count ? previous : { ...previous, [key]: count }));
+  }, []);
+  const pinnedCounts = pinned.map(c => sectionCounts[JSON.stringify({ categoryId: c.id, search: query || undefined })]);
+  const hasPinnedNotes = pinnedCounts.some(count => count !== undefined && count > 0);
+  const pinnedLoaded = pinnedCounts.every(count => count !== undefined);
   // Telefonda kart ve liste aynı görünüyor; kayıtlı seçim masaüstü için korunur.
   const phone = useSyncExternalStore(watchPhone, isPhone, () => false);
   const common = { mode: phone ? ("List" as const) : mode, zone, categories: list, menu, open };
@@ -313,6 +320,7 @@ function Library({ zone, list }: { zone: string; list: CategoryList }) {
               category={c}
               scope={{ categoryId: c.id, search: query || undefined }}
               hideWhenEmpty
+              onCount={countSection}
               empty={null}
               {...common}
             />
@@ -320,7 +328,7 @@ function Library({ zone, list }: { zone: string; list: CategoryList }) {
           <NoteSection
             heading="Tüm notlar"
             scope={{ excludePinned: pinned.length > 0, search: query || undefined }}
-            empty={pinned.length && !query ? <p>Başka not yok.</p> : addFirst}
+            empty={!pinnedLoaded ? null : hasPinnedNotes && !query ? <p>Başka not yok.</p> : addFirst}
             {...common}
           />
         </>

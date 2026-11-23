@@ -26,8 +26,8 @@ export default function PublicPage() {
         <h2>Görev ve plan</h2>
         <h3>Görev oluşturdum, neden gün planında yok?</h3>
         <p>
-          Görev tanımı ve gün planı ayrı kayıtlardır. Görevi Bugün ekranından ilgili güne planla. Plansız bir görevin
-          üzerinde çalışmaya da başlayabilirsin.
+          Görev tanımı ve gün planı ayrı kayıtlardır. Görevi Gün Planlama ekranından ilgili güne planla. Plansız bir
+          görevin üzerinde çalışmaya da başlayabilirsin.
         </p>
         <h3>Otomatik plan neden iş yerleştirmiyor?</h3>
         <p>

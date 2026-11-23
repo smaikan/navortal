@@ -16,7 +16,7 @@ const chapters = [
     title: "Görevler ve alt görevler",
     path: "/tasks",
     action: "Görevleri aç",
-    text: "Büyük bir işi alt görevlere ayırabilirsin. Ana görev › Alt görev yolu hangi işi seçtiğini gösterir. Görev ayrıntısında tahmin, öncelik, efor ve ilk adımı düzenle. Tahmin boşsa süre bilinmiyordur; sıfır değildir. Plan öğesinin kutusunu işaretlemek yalnız o günlük öğeyi bitirir. Görevi bitirmek için görev menüsünü kullan.",
+    text: "Büyük bir işi alt görevlere ayırabilirsin. Ana görev › Alt görev yolu hangi işi seçtiğini gösterir. Görev ayrıntısında tahmin, öncelik, efor ve ilk adımı düzenle. Tahmin boşsa süre bilinmiyordur; sıfır değildir. Gün planındaki kutuyu işaretlemek bağlı görevi de tamamlar. Gün planında ana görevin kutusunu işaretlemek alt görevlerini de tamamlar. Görevi yeniden açtığında planındaki tamamlanma durumu da güncellenir.",
   },
   {
     id: "gun",
@@ -51,14 +51,14 @@ const chapters = [
     title: "Aklındakini not et",
     path: "/notes",
     action: "Notları aç",
-    text: "Hızlı alana bir not yazıp kaydet. Tür, tarih veya görev bağı gibi ayrıntılar için Ayrıntılı not ekle'yi kullan. Notlar sayfasında aklına geleni kaydedebilirsin; not almak çalışmayı durdurmaz. İlk adım notu, işe döndüğünde nereden başlayacağını hatırlatır.",
+    text: "Not ekle düğmesinden bir not yazıp kaydet. Açılan formda not türünü ve isteğe bağlı tarih veya görev bağlantısını seçebilirsin. Notlar sayfasında aklına geleni kaydedebilirsin; not almak çalışmayı durdurmaz. İlk adım notu, işe döndüğünde nereden başlayacağını hatırlatır.",
   },
   {
     id: "bildirimler",
     title: "Hatırlatma ve bildirim",
     path: "/reminders",
     action: "Hatırlatmaları aç",
-    text: "Kendine bir başlık, tarih ve saatle hatırlatma bırak. İstersen bir göreve bağla. Oluşan bildirimler sağ üstteki zilde görünür. Hatırlatmanın kaydedilmesi, cihazına teslim edildiği anlamına gelmez. Tarayıcı bildirimi için izin, desteklenen cihaz ve güvenli bağlantı gerekir. Tercihler'den sessiz saatleri ve bildirim türlerini seçebilirsin.",
+    text: "Kendine bir başlık, tarih ve saatle hatırlatma bırak. Oluşan bildirimler sağ üstteki zilde görünür. Hatırlatmanın kaydedilmesi, cihazına teslim edildiği anlamına gelmez. Tarayıcı bildirimi için izin, desteklenen cihaz ve güvenli bağlantı gerekir. Bildirim tercihleri bölümünden sessiz saatleri ve bildirim türlerini seçebilirsin.",
   },
   {
     id: "ertele",

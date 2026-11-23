@@ -110,6 +110,7 @@ export function TaskPicker({
   disabled = false,
   placeholder = "Görev ekle",
   leadingIcon,
+  inputId,
   hierarchical = false,
 }: {
   date?: string;
@@ -122,9 +123,11 @@ export function TaskPicker({
   disabled?: boolean;
   placeholder?: string;
   leadingIcon?: ReactNode;
+  inputId?: string;
 }) {
-  const id = useId(),
-    input = useRef<HTMLInputElement>(null);
+  const generatedId = useId();
+  const id = inputId ?? generatedId;
+  const input = useRef<HTMLInputElement>(null);
   const [text, setText] = useState(""),
     [search, setSearch] = useState(""),
     [expanded, setExpanded] = useState(false),

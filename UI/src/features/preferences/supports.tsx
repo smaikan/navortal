@@ -33,7 +33,7 @@ export const supportLabels: Record<keyof Supports, { label: string; hint: string
   resumeCard: { label: "Nerede kalmıştım?", hint: "Uzun bir aradan sonra son çalıştığın işi gösterir." },
   openTodayAsOneThing: {
     label: "Bugün tek görevle açılsın",
-    hint: "Bugün ekranı listeyi değil şimdiki tek işi gösterir.",
+    hint: "Gün Planlama ekranı listeyi değil şimdiki tek işi gösterir.",
   },
 };
 

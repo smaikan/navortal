@@ -22,7 +22,8 @@ export function FirstSteps() {
         </p>
       )}
       <p className="muted">
-        Görev eklemek takvimine zaman ayırmaz. Bugün ekranında mevcut bir görev seçip manuel plan bloğu ekleyebilirsin.
+        Görev eklemek takvimine zaman ayırmaz. Gün Planlama ekranında mevcut bir görevi güne ekleyebilir, istersen
+        saatini belirleyebilirsin.
       </p>
       <div className="actions">
         <Link className="button" prefetch={false} href="/settings?section=hours">

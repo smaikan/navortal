@@ -7,6 +7,7 @@ import { Surface } from "../ui/surface";
 import { useSession } from "../../features/auth/provider";
 import { queryKeys } from "../../lib/api/query-client";
 import { useTaskPanel } from "./task-panel";
+import { destinations } from "./navigation";
 
 type Command = {
   id: string;
@@ -17,18 +18,11 @@ type Command = {
   run: (trigger: HTMLElement) => void;
 };
 const pages: [string, string][] = [
-  ["Gün Planlama", "/planning"],
-  ["Görevler", "/tasks"],
-  ["Eisenhower Matrisi", "/matrix"],
+  ...destinations.map(({ label, path }): [string, string] => [label, path]),
   ["Biten görevler", "/tasks/completed"],
-  ["Takvim", "/calendar"],
   ["Özel günler", "/reminders/special-days"],
-  ["Pomodoro", "/focus"],
-  ["Havuz", "/pool"],
-  ["Projeler", "/projects"],
-  ["Notlar", "/notes"],
-  ["Rutin", "/recurrences"],
-  ["Hatırlatmalar", "/reminders"],
+  ["Çalışma kayıtları", "/work"],
+  ["Kullanım rehberi", "/guide"],
   ["Ayarlar", "/settings"],
 ];
 const fold = (v: string) =>
@@ -83,7 +77,26 @@ export function CommandPalette({
     const actions: Command[] = [
       { id: "new", group: "Eylemler", label: "Yeni görev", hint: "N", run: t => (close(), quickAdd(t)) },
       { id: "dump", group: "Eylemler", label: "Çoklu görev", run: t => (close(), brainDump(t)) },
-      { id: "add-today", group: "Eylemler", label: "Bugüne görev ekle", run: go("/planning#plana-ekle") },
+      {
+        id: "add-today",
+        group: "Eylemler",
+        label: "Bugüne görev ekle",
+        run: () => {
+          close();
+          const target = document.getElementById("plana-ekle");
+          if (
+            target instanceof HTMLInputElement &&
+            !target.disabled &&
+            !new URLSearchParams(window.location.search).has("date")
+          ) {
+            requestAnimationFrame(() => {
+              if (!target.isConnected) return;
+              target.scrollIntoView({ block: "center" });
+              target.focus({ preventScroll: true });
+            });
+          } else router.push("/planning?gorunum=liste#plana-ekle");
+        },
+      },
       { id: "focus", group: "Eylemler", label: "Pomodoro başlat", run: go("/focus") },
     ];
     const found: Command[] = (tasks.data ?? []).map(task => ({

@@ -25,6 +25,7 @@ export function NoteSection({
   groupByTask = false,
   hideWhenEmpty = false,
   empty,
+  onCount,
 }: {
   heading: string;
   category?: Category | null;
@@ -37,6 +38,7 @@ export function NoteSection({
   groupByTask?: boolean;
   hideWhenEmpty?: boolean;
   empty: React.ReactNode;
+  onCount?: (scopeKey: string, count: number | undefined) => void;
 }) {
   const feed = useNoteFeed(scope);
   const openTask = useTaskPanel();
@@ -54,6 +56,10 @@ export function NoteSection({
   // Bu kapsamda kullanıcının istediği sayfalar. Devam yüklenirken canlı yenileme gelirse
   // o sayfa iptal olabilir; listeyi sessizce kısaltmak yerine tekrar istiyoruz.
   const scopeKey = JSON.stringify(scope);
+  const count = feed.data ? total : undefined;
+  useEffect(() => {
+    onCount?.(scopeKey, count);
+  }, [scopeKey, count, onCount]);
   const [wanted, setWanted] = useState({ scopeKey, pages: 1 });
   const want = wanted.scopeKey === scopeKey ? wanted.pages : 1;
   const loaded = feed.data?.pages.length ?? 0;

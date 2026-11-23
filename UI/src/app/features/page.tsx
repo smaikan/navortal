@@ -21,7 +21,7 @@ export default function PublicPage() {
       <section>
         <h2>Gününü planla</h2>
         <p>
-          Bugün ekranında saatli ve saatsiz plan öğelerini yönet. Çalışma saatlerini belirle; otomatik planlama
+          Gün Planlama ekranında saatli ve saatsiz plan öğelerini yönet. Çalışma saatlerini belirle; otomatik planlama
           önerisinde önce ve sonrayı, sabitleri ve sığmayan işleri inceleyip uygulama kararını ver.
         </p>
       </section>

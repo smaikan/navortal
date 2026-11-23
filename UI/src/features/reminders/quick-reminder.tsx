@@ -2,7 +2,7 @@
 import { useId, useRef, useState } from "react";
 import { Pencil } from "lucide-react";
 import { useSession } from "../auth/provider";
-import { reminderAfter, reminderFailure, reminderFields, readReminder } from "./model";
+import { reminderFailure, reminderFields, readReminder } from "./model";
 import { presetDue, presetLabel } from "./presets";
 import { PresetEditor } from "./preset-editor";
 import { useReminderPresets } from "./use-presets";
@@ -67,11 +67,13 @@ export function QuickReminder({
           value={title}
           placeholder="Ne hatırlatayım?"
           disabled={disabled || pending}
+          aria-describedby={`${id}-enter`}
           onChange={event => setTitle(event.target.value)}
           onKeyDown={event => {
-            if (event.key === "Enter") {
+            if (event.key === "Enter" && !event.nativeEvent.isComposing) {
               event.preventDefault();
-              void add(reminderAfter(10, zone));
+              if (presets[0]) void add(presetDue(presets[0], zone));
+              else setIssue("Önce bir zaman kısayolu ekle veya Hatırlatma ekle düğmesini kullan.");
             }
           }}
         />
@@ -97,6 +99,9 @@ export function QuickReminder({
           </button>
         </div>
       </div>
+      <p id={`${id}-enter`} className="r2-hint">
+        {presets[0] ? `Enter: ${presetLabel(presets[0])}.` : "Kaydetmek için bir zaman kısayolu ekle."}
+      </p>
       {editing && <PresetEditor presets={presets} onSave={save} onClose={() => setEditing(false)} />}
       {issue && (
         <p role="alert" className="field-error">
