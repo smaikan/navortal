@@ -199,7 +199,12 @@ test("special day fields: name edits preserve existing one-off years and annual 
     });
     expect(result.status()).toBe(201);
     await page.goto("/reminders/special-days");
-    await page.getByRole("listitem").filter({ hasText: title }).getByRole("button").click();
+    if (recurrence === "Once") await page.locator("summary").filter({ hasText: "Geçmiş tek seferlik günler" }).click();
+    await page
+      .getByRole("listitem")
+      .filter({ hasText: title })
+      .getByRole("button", { name: `${title} işlemleri`, exact: true })
+      .click();
     await page.getByRole("menuitem", { name: "Düzenle", exact: true }).click();
     const f = form(page, true);
     await f.getByLabel("Ad", { exact: true }).fill(`${title} güncel`);

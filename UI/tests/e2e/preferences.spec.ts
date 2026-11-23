@@ -28,7 +28,9 @@ const values = {
 };
 test.beforeAll(async ({ browser, browserName }, worker) => {
   setup = await apiRequest.newContext({
-    baseURL: ["firefox", "webkit"].includes(worker.project.name) ? "http://127.0.0.1:5181" : "http://127.0.0.1:5180",
+    baseURL:
+      process.env.UI_E2E_SETUP_URL ??
+      (["firefox", "webkit"].includes(worker.project.name) ? "http://127.0.0.1:5181" : "http://127.0.0.1:5180"),
   });
   const response = await registerFixture(setup, "/api/auth/register", {
     data: { email: `preferences-${randomUUID()}@example.test`, password: randomUUID() },

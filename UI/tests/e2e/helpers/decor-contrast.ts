@@ -10,6 +10,7 @@ const reasons = [
   "elmPartiallyObscured",
   "elmPartiallyObscuring",
   "shortTextContent",
+  "pseudoContent",
 ];
 const grounds = ["#dff5f4", "#fafafa", "#f7f9fc", "#f4f2f9", "#ffffff"];
 
@@ -17,7 +18,11 @@ const luminance = (rgb: number[]) => {
   const [r, g, b] = rgb.map(v => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
   return r * 0.2126 + g * 0.7152 + b * 0.0722;
 };
-const hex = (value: string) => [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16));
+const hex = (value: string) => {
+  expect(value).toMatch(/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i);
+  const full = value.length === 4 ? `#${[...value.slice(1)].map(c => c + c).join("")}` : value;
+  return [1, 3, 5].map(i => parseInt(full.slice(i, i + 2), 16));
+};
 
 export async function expectDecorOnly(page: Page, incomplete: AxeResults["incomplete"]) {
   for (const finding of incomplete) {
@@ -30,6 +35,15 @@ export async function expectDecorOnly(page: Page, incomplete: AxeResults["incomp
       ).toBe(true);
       const selector = node.target[0];
       if (typeof selector !== "string") throw new Error("Unexpected shadow target");
+      if (key.includes("pseudoContent")) {
+        const decoration = await page.locator(selector).evaluate(el => {
+          const panel = el.closest("footer")?.firstElementChild;
+          if (!panel) return false;
+          const style = getComputedStyle(panel, "::before");
+          return style.content === '""' && style.position === "absolute" && parseFloat(style.height) <= 3;
+        });
+        expect(decoration, `${selector}: known empty footer accent only`).toBe(true);
+      }
       const seen = await page
         .locator(selector)
         .first()
@@ -38,12 +52,31 @@ export async function expectDecorOnly(page: Page, incomplete: AxeResults["incomp
           let node: Element | null = el;
           while (node) {
             const style = getComputedStyle(node);
-            if (style.backgroundImage !== "none") return { color: getComputedStyle(el).color, solid: null };
+            if (style.backgroundImage !== "none")
+              return {
+                color: getComputedStyle(el).color,
+                solid: null,
+                footer: !!el.closest("footer"),
+                surface: getComputedStyle(document.documentElement).getPropertyValue("--surface").trim(),
+                amber: getComputedStyle(document.documentElement).getPropertyValue("--amber-soft").trim(),
+              };
             if (!style.backgroundColor.startsWith("rgba("))
-              return { color: getComputedStyle(el).color, solid: style.backgroundColor };
+              return {
+                color: getComputedStyle(el).color,
+                solid: style.backgroundColor,
+                footer: false,
+                surface: "",
+                amber: "",
+              };
             node = node.parentElement;
           }
-          return { color: getComputedStyle(el).color, solid: null };
+          return {
+            color: getComputedStyle(el).color,
+            solid: null,
+            footer: !!el.closest("footer"),
+            surface: getComputedStyle(document.documentElement).getPropertyValue("--surface").trim(),
+            amber: getComputedStyle(document.documentElement).getPropertyValue("--amber-soft").trim(),
+          };
         });
       const channels = (value: string) =>
         value
@@ -56,7 +89,7 @@ export async function expectDecorOnly(page: Page, incomplete: AxeResults["incomp
         expect((Math.max(text, bg) + 0.05) / (Math.min(text, bg) + 0.05), selector).toBeGreaterThanOrEqual(4.5);
         continue;
       }
-      for (const ground of grounds) {
+      for (const ground of seen.footer ? [seen.surface, seen.amber] : grounds) {
         const bg = luminance(hex(ground));
         const ratio = (Math.max(text, bg) + 0.05) / (Math.min(text, bg) + 0.05);
         expect(ratio, `${selector} on ${ground}`).toBeGreaterThanOrEqual(4.5);

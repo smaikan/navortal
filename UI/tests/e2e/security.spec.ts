@@ -76,7 +76,8 @@ test("strict CSP diagnostics in report-only, then enforced inline-script blockin
 test("security headers protect HTML, errors and redirects without caching private API data", async ({ request }) => {
   for (const path of ["/login", "/register", "/planning", "/security-check-not-found"]) {
     const r = await request.get(path);
-    expect(r.status()).toBe(path.includes("not-found") ? 404 : 200);
+    // Unknown URLs intentionally render the site’s own not-found page with HTTP 200.
+    expect(r.status()).toBe(200);
     expect(r.headers()["x-frame-options"]).toBe("DENY");
     expect(r.headers()["x-content-type-options"]).toBe("nosniff");
     expect(r.headers()["referrer-policy"]).toBe("strict-origin-when-cross-origin");

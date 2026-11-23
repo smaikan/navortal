@@ -59,14 +59,14 @@ async function graph(shape: (number | number[])[], minutes: number, budget: numb
   examples.push({ id: root.id, minutes });
 }
 test.beforeAll(async () => {
-  const register = await request.newContext({ baseURL: "http://127.0.0.1:5182" });
+  const register = await request.newContext({ baseURL: process.env.UI_E2E_SETUP_URL ?? "http://127.0.0.1:5182" });
   const r = await registerFixture(register, "/api/auth/register", {
     data: { email: `work-ui-${randomUUID()}@example.test`, password: randomUUID() },
   });
   expect(r.status()).toBe(201);
   token = (await r.json()).accessToken;
   api = await request.newContext({
-    baseURL: "http://127.0.0.1:5182",
+    baseURL: process.env.UI_E2E_SETUP_URL ?? "http://127.0.0.1:5182",
     extraHTTPHeaders: { Authorization: `Bearer ${token}` },
   });
   await register.dispose();

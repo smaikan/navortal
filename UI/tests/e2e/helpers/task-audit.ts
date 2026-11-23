@@ -21,7 +21,7 @@ export async function auditTask(page: Page, name: string, prefix = "work", theme
   const reviewed: {
     target: unknown;
     reason: string;
-    context: { nativeModal: boolean; ownedPlayerOverlap: boolean };
+    context: { nativeModal: boolean; ownedPlayerOverlap: boolean; taskSeparator: boolean };
     measured: unknown;
     verified: boolean;
   }[] = [];
@@ -35,7 +35,9 @@ export async function auditTask(page: Page, name: string, prefix = "work", theme
     expect(item.id).toBe("color-contrast");
     for (const node of item.nodes) {
       expect(
-        node.any.some(check => ["elmPartiallyObscuring", "elmPartiallyObscured"].includes(check.data?.messageKey)),
+        node.any.some(check =>
+          ["elmPartiallyObscuring", "elmPartiallyObscured", "pseudoContent"].includes(check.data?.messageKey),
+        ),
       ).toBe(true);
       expect(node.target).toHaveLength(1);
       const selector = node.target[0];
@@ -44,7 +46,15 @@ export async function auditTask(page: Page, name: string, prefix = "work", theme
       const context = await element.evaluate(el => {
         const a = el.getBoundingClientRect(),
           b = document.querySelector("#work-player-slot")?.getBoundingClientRect();
+        const row = el.closest(".r2-node > .r2-row");
+        const separator = row && getComputedStyle(row, "::after");
         return {
+          taskSeparator:
+            !!separator &&
+            separator.content === '""' &&
+            separator.position === "absolute" &&
+            parseFloat(separator.height) <= 1 &&
+            separator.pointerEvents === "none",
           nativeModal: !!el.closest("dialog")?.matches(":modal"),
           ownedPlayerOverlap:
             !!b &&
@@ -52,6 +62,8 @@ export async function auditTask(page: Page, name: string, prefix = "work", theme
               (!!el.closest("#main") && a.bottom > b.top && a.top < b.bottom && a.right > b.left && a.left < b.right)),
         };
       });
+      if (node.any.some(check => check.data?.messageKey === "pseudoContent"))
+        expect(context.taskSeparator, `${selector}: known empty one-pixel task separator only`).toBe(true);
       // Kaydırma metni gerçekten göstermeli, sabit oynatıcı yerinde kalır. Alttaki tıklanabilirlik ölçümü de geçmeli.
       if (context.nativeModal) await element.scrollIntoViewIfNeeded();
       else await element.evaluate(el => el.scrollIntoView({ block: "center" }));
@@ -72,10 +84,17 @@ export async function auditTask(page: Page, name: string, prefix = "work", theme
         };
         const front = luminance(fg);
         const back = luminance(bg);
+        // SVG paths and clipped screen-reader labels are not visible text lines.
         const range = document.createRange();
-        range.selectNodeContents(el);
+        const rects: DOMRect[] = [];
+        const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let node = text.nextNode(); node; node = text.nextNode()) {
+          if (!node.textContent?.trim() || node.parentElement?.closest(".sr-only")) continue;
+          range.selectNodeContents(node);
+          rects.push(...range.getClientRects());
+        }
         const clip = el.closest(".surface-body")?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
-        const samples = [...range.getClientRects()]
+        const samples = rects
           .filter(
             rect =>
               rect.height &&
@@ -84,12 +103,24 @@ export async function auditTask(page: Page, name: string, prefix = "work", theme
               rect.bottom <= Math.min(innerHeight, clip.bottom),
           )
           .flatMap(rect =>
-            [rect.left + 1, rect.left + rect.width / 2, rect.right - 1].map(x => {
+            [
+              rect.left + Math.min(1, rect.width / 4),
+              rect.left + rect.width / 2,
+              rect.right - Math.min(1, rect.width / 4),
+            ].map(x => {
               const hit = document.elementFromPoint(x, rect.top + rect.height / 2);
               return hit === el || (hit !== null && el.contains(hit));
             }),
           );
         return {
+          taskPalette: ["--surface", "--surface-2", "--primary-soft", "--hover"].map(token => {
+            const probe = document.createElement("span");
+            probe.style.backgroundColor = `var(${token})`;
+            document.body.append(probe);
+            const color = getComputedStyle(probe).backgroundColor;
+            probe.remove();
+            return color;
+          }),
           foreground: fg,
           background: bg,
           ratio: (Math.max(front, back) + 0.05) / (Math.min(front, back) + 0.05),
@@ -102,7 +133,7 @@ export async function auditTask(page: Page, name: string, prefix = "work", theme
       const entry = {
         target: node.target,
         reason:
-          "Native modal or measured workspace player overlap; actual contrast and visible text-line hit tests; rule remains enabled.",
+          "Known empty task separator, native modal or measured player overlap; actual contrast and visible text-line hit tests; rule remains enabled.",
         context,
         measured,
         verified: false,
@@ -126,9 +157,13 @@ export async function auditTask(page: Page, name: string, prefix = "work", theme
       const allowed = theme === "dark" ? darkPalette : lightPalette;
       // Telefondaki sabit alt menü etiketini axe kısmen örtülü sayar; kontrastı aşağıda yine ölçülür.
       const bottomNav = String(selector).includes(".mobile-navigation");
-      expect(context.nativeModal || context.ownedPlayerOverlap || bottomNav).toBe(true);
+      expect(context.nativeModal || context.ownedPlayerOverlap || bottomNav || context.taskSeparator).toBe(true);
       expect(
-        context.nativeModal ? allowed : [...allowed, theme === "dark" ? "rgb(17, 18, 20)" : "rgb(250, 250, 250)"],
+        context.taskSeparator
+          ? [...allowed, ...measured.taskPalette, theme === "dark" ? "rgb(17, 18, 20)" : "rgb(250, 250, 250)"]
+          : context.nativeModal
+            ? allowed
+            : [...allowed, theme === "dark" ? "rgb(17, 18, 20)" : "rgb(250, 250, 250)"],
       ).toContain(measured.background);
       expect(measured.backgroundImage).toBe("none");
       expect(measured.opacity).toBe("1");
