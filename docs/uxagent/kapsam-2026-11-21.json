@@ -1,0 +1,4920 @@
+{
+  "initialBrowserAuditDate": "2026-11-20",
+  "finalReviewDate": "2026-11-21",
+  "timezone": "Europe/Istanbul",
+  "images": {
+    "navortal-uxagent-ui": "sha256:719d1eadc5f59683529d2f252e7e17979b628af070fa3a39fc98a804f2144c36",
+    "navortal-uxagent-api": "sha256:a95fea8b007cb0b66187c088ee66290a02f9a16751cc9728675624fed9c35fec"
+  },
+  "screenStates": [
+    {
+      "profile": "public",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/how-it-works",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 2.79,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/planning?settings=hours",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 8.06,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/calendar",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.72,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/categories",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 5.08,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/tasks/completed",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 2.57,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/matrix",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 2.67,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/guide",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.18,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/categories?id=01a1f643-58a0-7812-bab1-a08619cf5643",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.89,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/projects",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.69,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/forgot-password",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.34,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/projects",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 5.82,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/reminders/special-days",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.36,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/terms",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.68,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/contact",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.11,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/categories?id=01a1f643-58a0-7812-bab1-a08619cf5643",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 9.34,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/login",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 6.48,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/reminders",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.44,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/focus",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.2,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/tasks",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 7.77,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/reminders/special-days",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 6.61,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/categories",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.25,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/tasks/completed",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 1.42,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/notes",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 5.72,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 11.58,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/reset-password",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 2.81,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/planning?settings=appearance",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 14.31,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/forgot-password",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 2.13,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/planning?settings=hours",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 5.13,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/recurrences",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 10.79,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/projects",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 5.26,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/analytics",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 17.03,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/planning?settings=privacy",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 2.53,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/cookies",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 2.66,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/pool",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.11,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/analytics/plan",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 7.04,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/help",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 22.89,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/calendar",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 2.97,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/reminders/preferences",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 7.27,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/planning?settings=supports",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 5.37,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/analytics",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 5.75,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/planning?settings=account",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 6.26,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/pool",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 5.08,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/planning",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 2.82,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/work",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.22,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/pool",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.76,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/analytics/plan",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 20.54,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/planning?settings=account",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.83,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/categories",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 5.06,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/matrix",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 6.2,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/calendar",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 8.86,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/tasks?taskId=01a1f643-5304-782c-b63f-14878834f1e3",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 6.29,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/help",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.22,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/planning?settings=supports",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.27,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/focus",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.17,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/planning",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 8.9,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/matrix",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.94,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/reminders",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 9.27,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/register",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 2.43,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/planning?settings=notifications",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 5.27,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/guide",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 12.47,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/planning?settings=account",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.73,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/privacy",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.62,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/matrix",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.24,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/planning?settings=supports",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.96,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/terms",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 25.7,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/reminders/preferences",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 10.2,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/tasks/completed",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.39,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/work",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 6.78,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/planning",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.93,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/privacy-notice",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.18,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/notes",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.36,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/reminders/special-days",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.77,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/register",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 6.57,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/tasks",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.23,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/work",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 5.13,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/guide",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 12.62,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/how-it-works",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 9.34,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/categories",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 5.0,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/features",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.7,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/planning?settings=profile",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 29.26,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/recurrences",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.98,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/projects?id=01a1f643-57f1-7ab1-8677-bd361067e707",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 18.4,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/analytics",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 7.35,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/guide",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.89,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/analytics/plan",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 5.14,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/focus",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 7.18,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/planning?settings=privacy",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 8.23,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/reminders/preferences",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.23,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/recurrences",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 6.79,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/work",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 18.48,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/analytics",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 25.31,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/planning?settings=account",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 5.15,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/cookies",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 9.37,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/notes",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 6.22,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/focus",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.09,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/planning?settings=profile",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 6.41,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/tasks",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.05,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/planning?settings=notifications",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.65,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/analytics/plan",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 5.78,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/pool",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.43,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/reminders",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 6.6,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/planning?settings=appearance",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 10.19,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/reset-password",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 5.36,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/tasks?taskId=01a1f643-5304-782c-b63f-14878834f1e3",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 12.14,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/planning",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 13.81,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/reminders/preferences",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 6.85,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/planning?settings=privacy",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.96,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/reminders/special-days",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 9.33,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/planning?settings=appearance",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.79,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/notes",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 12.77,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/reminders",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 7.19,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/planning?settings=appearance",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.26,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/features",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 7.29,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/login",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 2.38,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/tasks/completed",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 17.48,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/projects?id=01a1f643-57f1-7ab1-8677-bd361067e707",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.61,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/planning?settings=notifications",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 23.63,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/planning?settings=privacy",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.7,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/calendar",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 6.31,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/tasks",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 1.7,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/projects",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 3.4,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/planning?settings=hours",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.27,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/planning?settings=supports",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 36.31,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/planning?settings=notifications",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 5.9,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/pool?id=01a1f643-5892-768b-a39d-3fe6789745ed",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.55,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/planning?settings=profile",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 6.79,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/pool?id=01a1f643-5892-768b-a39d-3fe6789745ed",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 5.65,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "empty",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/planning?settings=profile",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.31,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "mobile",
+      "theme": "dark",
+      "route": "/recurrences",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 4.54,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 2.68,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/contact",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 1.53,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/privacy",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 1.52,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "public",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/privacy-notice",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 1.66,
+      "violations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "profile": "populated",
+      "viewport": "desktop",
+      "theme": "light",
+      "route": "/planning?settings=hours",
+      "status": 200,
+      "error": null,
+      "pageErrors": [],
+      "badResponses": [],
+      "seconds": 2.78,
+      "violations": [],
+      "horizontalOverflow": false
+    }
+  ],
+  "reflow": [
+    {
+      "route": "/planning?date=2026-11-20",
+      "viewport": [320, 700],
+      "geometry": {
+        "width": 320,
+        "documentWidth": 320,
+        "horizontalOverflow": false,
+        "h1": ["Gün Planlama"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "İkinci alt görev plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Birinci alt görev plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1202 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1203 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1204 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1201 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1205 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1227 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1225 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1220 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1235 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1224 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1236 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1212 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Sunumu hazırla plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/planning?date=2026-11-20",
+      "viewport": [640, 320],
+      "geometry": {
+        "width": 640,
+        "documentWidth": 640,
+        "horizontalOverflow": false,
+        "h1": ["Gün Planlama"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "İkinci alt görev plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Birinci alt görev plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1202 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1203 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1204 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1201 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1205 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1227 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1225 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1220 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1235 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1224 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1236 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1212 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Sunumu hazırla plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/planning?date=2026-11-20",
+      "viewport": [768, 900],
+      "geometry": {
+        "width": 768,
+        "documentWidth": 768,
+        "horizontalOverflow": false,
+        "h1": ["Gün Planlama"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "İkinci alt görev plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Birinci alt görev plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1202 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1203 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1204 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1201 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1205 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1227 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1225 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1220 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1235 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1224 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1236 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Denetim görevi 1212 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "name": "Sunumu hazırla plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 16,
+            "height": 16
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/planning?date=2026-11-20",
+      "viewport": [1920, 1080],
+      "geometry": {
+        "width": 1920,
+        "documentWidth": 1920,
+        "horizontalOverflow": false,
+        "h1": ["Gün Planlama"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "İkinci alt görev plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 18.390625,
+            "height": 18.390625
+          },
+          {
+            "name": "Birinci alt görev plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 18.390625,
+            "height": 18.390625
+          },
+          {
+            "name": "Denetim görevi 1202 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 18.390625,
+            "height": 18.390625
+          },
+          {
+            "name": "Denetim görevi 1203 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 18.390625,
+            "height": 18.390625
+          },
+          {
+            "name": "Denetim görevi 1204 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 18.390625,
+            "height": 18.390625
+          },
+          {
+            "name": "Denetim görevi 1201 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 18.390625,
+            "height": 18.390625
+          },
+          {
+            "name": "Denetim görevi 1205 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 18.390625,
+            "height": 18.390625
+          },
+          {
+            "name": "Denetim görevi 1227 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 18.390625,
+            "height": 18.390625
+          },
+          {
+            "name": "Denetim görevi 1225 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 18.390625,
+            "height": 18.390625
+          },
+          {
+            "name": "Denetim görevi 1220 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 18.390625,
+            "height": 18.390625
+          },
+          {
+            "name": "Denetim görevi 1235 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 18.390625,
+            "height": 18.390625
+          },
+          {
+            "name": "Denetim görevi 1224 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 18.390625,
+            "height": 18.390625
+          },
+          {
+            "name": "Denetim görevi 1236 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 18.390625,
+            "height": 18.390625
+          },
+          {
+            "name": "Denetim görevi 1212 — hazırlık ve takip plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 18.390625,
+            "height": 18.390625
+          },
+          {
+            "name": "Sunumu hazırla plan öğesi bitti",
+            "tag": "INPUT",
+            "width": 18.390625,
+            "height": 18.390625
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/tasks",
+      "viewport": [320, 700],
+      "geometry": {
+        "width": 320,
+        "documentWidth": 320,
+        "horizontalOverflow": false,
+        "h1": ["Görevler"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": [
+          {
+            "tag": "DIV",
+            "class": "r2-date-pop",
+            "text": "BaşlangıçBitiş"
+          },
+          {
+            "tag": "LABEL",
+            "class": "",
+            "text": "Başlangıç"
+          },
+          {
+            "tag": "SPAN",
+            "class": "temporal-control temporal-date temporal-field",
+            "text": ""
+          },
+          {
+            "tag": "svg",
+            "class": {},
+            "text": ""
+          },
+          {
+            "tag": "rect",
+            "class": {},
+            "text": ""
+          },
+          {
+            "tag": "INPUT",
+            "class": "temporal-input",
+            "text": ""
+          },
+          {
+            "tag": "LABEL",
+            "class": "",
+            "text": "Bitiş"
+          },
+          {
+            "tag": "SPAN",
+            "class": "temporal-control temporal-date temporal-field",
+            "text": ""
+          },
+          {
+            "tag": "svg",
+            "class": {},
+            "text": ""
+          },
+          {
+            "tag": "rect",
+            "class": {},
+            "text": ""
+          },
+          {
+            "tag": "INPUT",
+            "class": "temporal-input",
+            "text": ""
+          }
+        ]
+      }
+    },
+    {
+      "route": "/tasks",
+      "viewport": [640, 320],
+      "geometry": {
+        "width": 640,
+        "documentWidth": 640,
+        "horizontalOverflow": false,
+        "h1": ["Görevler"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/tasks",
+      "viewport": [768, 900],
+      "geometry": {
+        "width": 768,
+        "documentWidth": 768,
+        "horizontalOverflow": false,
+        "h1": ["Görevler"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/tasks",
+      "viewport": [1920, 1080],
+      "geometry": {
+        "width": 1920,
+        "documentWidth": 1920,
+        "horizontalOverflow": false,
+        "h1": ["Görevler"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/calendar",
+      "viewport": [320, 700],
+      "geometry": {
+        "width": 320,
+        "documentWidth": 320,
+        "horizontalOverflow": false,
+        "h1": ["Takvim"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/calendar",
+      "viewport": [640, 320],
+      "geometry": {
+        "width": 640,
+        "documentWidth": 640,
+        "horizontalOverflow": false,
+        "h1": ["Takvim"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/calendar",
+      "viewport": [768, 900],
+      "geometry": {
+        "width": 768,
+        "documentWidth": 768,
+        "horizontalOverflow": false,
+        "h1": ["Takvim"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/calendar",
+      "viewport": [1920, 1080],
+      "geometry": {
+        "width": 1920,
+        "documentWidth": 1920,
+        "horizontalOverflow": false,
+        "h1": ["Takvim"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/focus",
+      "viewport": [320, 700],
+      "geometry": {
+        "width": 320,
+        "documentWidth": 320,
+        "horizontalOverflow": false,
+        "h1": ["Pomodoro"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/focus",
+      "viewport": [640, 320],
+      "geometry": {
+        "width": 640,
+        "documentWidth": 640,
+        "horizontalOverflow": false,
+        "h1": ["Pomodoro"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/focus",
+      "viewport": [768, 900],
+      "geometry": {
+        "width": 768,
+        "documentWidth": 768,
+        "horizontalOverflow": false,
+        "h1": ["Pomodoro"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/focus",
+      "viewport": [1920, 1080],
+      "geometry": {
+        "width": 1920,
+        "documentWidth": 1920,
+        "horizontalOverflow": false,
+        "h1": ["Pomodoro"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/matrix",
+      "viewport": [320, 700],
+      "geometry": {
+        "width": 320,
+        "documentWidth": 320,
+        "horizontalOverflow": false,
+        "h1": ["Eisenhower Matrisi"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/matrix",
+      "viewport": [640, 320],
+      "geometry": {
+        "width": 640,
+        "documentWidth": 640,
+        "horizontalOverflow": false,
+        "h1": ["Eisenhower Matrisi"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/matrix",
+      "viewport": [768, 900],
+      "geometry": {
+        "width": 768,
+        "documentWidth": 768,
+        "horizontalOverflow": false,
+        "h1": ["Eisenhower Matrisi"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/matrix",
+      "viewport": [1920, 1080],
+      "geometry": {
+        "width": 1920,
+        "documentWidth": 1920,
+        "horizontalOverflow": false,
+        "h1": ["Eisenhower Matrisi"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/pool",
+      "viewport": [320, 700],
+      "geometry": {
+        "width": 320,
+        "documentWidth": 320,
+        "horizontalOverflow": false,
+        "h1": ["Havuz"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "",
+            "tag": "INPUT",
+            "width": 13,
+            "height": 13
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/pool",
+      "viewport": [640, 320],
+      "geometry": {
+        "width": 640,
+        "documentWidth": 640,
+        "horizontalOverflow": false,
+        "h1": ["Havuz"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "",
+            "tag": "INPUT",
+            "width": 13,
+            "height": 13
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/pool",
+      "viewport": [768, 900],
+      "geometry": {
+        "width": 768,
+        "documentWidth": 768,
+        "horizontalOverflow": false,
+        "h1": ["Havuz"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "",
+            "tag": "INPUT",
+            "width": 13,
+            "height": 13
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/pool",
+      "viewport": [1920, 1080],
+      "geometry": {
+        "width": 1920,
+        "documentWidth": 1920,
+        "horizontalOverflow": false,
+        "h1": ["Havuz"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "",
+            "tag": "INPUT",
+            "width": 13,
+            "height": 13
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/projects",
+      "viewport": [320, 700],
+      "geometry": {
+        "width": 320,
+        "documentWidth": 320,
+        "horizontalOverflow": false,
+        "h1": ["Projeler"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "",
+            "tag": "INPUT",
+            "width": 13,
+            "height": 13
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/projects",
+      "viewport": [640, 320],
+      "geometry": {
+        "width": 640,
+        "documentWidth": 640,
+        "horizontalOverflow": false,
+        "h1": ["Projeler"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "",
+            "tag": "INPUT",
+            "width": 13,
+            "height": 13
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/projects",
+      "viewport": [768, 900],
+      "geometry": {
+        "width": 768,
+        "documentWidth": 768,
+        "horizontalOverflow": false,
+        "h1": ["Projeler"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "",
+            "tag": "INPUT",
+            "width": 13,
+            "height": 13
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/projects",
+      "viewport": [1920, 1080],
+      "geometry": {
+        "width": 1920,
+        "documentWidth": 1920,
+        "horizontalOverflow": false,
+        "h1": ["Projeler"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "",
+            "tag": "INPUT",
+            "width": 13,
+            "height": 13
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/categories",
+      "viewport": [320, 700],
+      "geometry": {
+        "width": 320,
+        "documentWidth": 320,
+        "horizontalOverflow": false,
+        "h1": ["Kategoriler"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "",
+            "tag": "INPUT",
+            "width": 13,
+            "height": 13
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/categories",
+      "viewport": [640, 320],
+      "geometry": {
+        "width": 640,
+        "documentWidth": 640,
+        "horizontalOverflow": false,
+        "h1": ["Kategoriler"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "",
+            "tag": "INPUT",
+            "width": 13,
+            "height": 13
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/categories",
+      "viewport": [768, 900],
+      "geometry": {
+        "width": 768,
+        "documentWidth": 768,
+        "horizontalOverflow": false,
+        "h1": ["Kategoriler"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "",
+            "tag": "INPUT",
+            "width": 13,
+            "height": 13
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/categories",
+      "viewport": [1920, 1080],
+      "geometry": {
+        "width": 1920,
+        "documentWidth": 1920,
+        "horizontalOverflow": false,
+        "h1": ["Kategoriler"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "",
+            "tag": "INPUT",
+            "width": 13,
+            "height": 13
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/notes",
+      "viewport": [320, 700],
+      "geometry": {
+        "width": 320,
+        "documentWidth": 320,
+        "horizontalOverflow": false,
+        "h1": ["Notlar"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/notes",
+      "viewport": [640, 320],
+      "geometry": {
+        "width": 640,
+        "documentWidth": 640,
+        "horizontalOverflow": false,
+        "h1": ["Notlar"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/notes",
+      "viewport": [768, 900],
+      "geometry": {
+        "width": 768,
+        "documentWidth": 768,
+        "horizontalOverflow": false,
+        "h1": ["Notlar"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/notes",
+      "viewport": [1920, 1080],
+      "geometry": {
+        "width": 1920,
+        "documentWidth": 1920,
+        "horizontalOverflow": false,
+        "h1": ["Notlar"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/recurrences",
+      "viewport": [320, 700],
+      "geometry": {
+        "width": 320,
+        "documentWidth": 320,
+        "horizontalOverflow": false,
+        "h1": ["Rutin"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/recurrences",
+      "viewport": [640, 320],
+      "geometry": {
+        "width": 640,
+        "documentWidth": 640,
+        "horizontalOverflow": false,
+        "h1": ["Rutin"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/recurrences",
+      "viewport": [768, 900],
+      "geometry": {
+        "width": 768,
+        "documentWidth": 768,
+        "horizontalOverflow": false,
+        "h1": ["Rutin"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/recurrences",
+      "viewport": [1920, 1080],
+      "geometry": {
+        "width": 1920,
+        "documentWidth": 1920,
+        "horizontalOverflow": false,
+        "h1": ["Rutin"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/analytics",
+      "viewport": [320, 700],
+      "geometry": {
+        "width": 320,
+        "documentWidth": 320,
+        "horizontalOverflow": false,
+        "h1": ["Analiz"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "Bugün",
+            "tag": "A",
+            "width": 45.125,
+            "height": 16
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": [
+          {
+            "tag": "TABLE",
+            "class": "",
+            "text": "Günlük dönemler · 2026-11-16 – 2026-11-21DönemGerçek çalışmaTahmini tamamlananGöreve bağlıBağımsız ç"
+          },
+          {
+            "tag": "CAPTION",
+            "class": "",
+            "text": "Günlük dönemler · 2026-11-16 – 2026-11-21"
+          },
+          {
+            "tag": "THEAD",
+            "class": "",
+            "text": "DönemGerçek çalışmaTahmini tamamlananGöreve bağlıBağımsız çalışmaManuel kayıtOdakOturum"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "DönemGerçek çalışmaTahmini tamamlananGöreve bağlıBağımsız çalışmaManuel kayıtOdakOturum"
+          },
+          {
+            "tag": "TH",
+            "class": "",
+            "text": "Göreve bağlı"
+          },
+          {
+            "tag": "TH",
+            "class": "",
+            "text": "Bağımsız çalışma"
+          },
+          {
+            "tag": "TH",
+            "class": "",
+            "text": "Manuel kayıt"
+          },
+          {
+            "tag": "TH",
+            "class": "",
+            "text": "Odak"
+          },
+          {
+            "tag": "TH",
+            "class": "",
+            "text": "Oturum"
+          },
+          {
+            "tag": "TBODY",
+            "class": "",
+            "text": "2026-11-1625 dk0 sn25 dk0 sn25 dk0 sn12026-11-1725 dk0 sn25 dk0 sn25 dk0 sn12026-11-1825 dk0 sn25 dk"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "2026-11-1625 dk0 sn25 dk0 sn25 dk0 sn1"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "25 dk"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "0 sn"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "25 dk"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "0 sn"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "1"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "2026-11-1725 dk0 sn25 dk0 sn25 dk0 sn1"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "25 dk"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "0 sn"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "25 dk"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "0 sn"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "1"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "2026-11-1825 dk0 sn25 dk0 sn25 dk0 sn1"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "25 dk"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "0 sn"
+          }
+        ]
+      }
+    },
+    {
+      "route": "/analytics",
+      "viewport": [640, 320],
+      "geometry": {
+        "width": 640,
+        "documentWidth": 640,
+        "horizontalOverflow": false,
+        "h1": ["Analiz"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "Bugün",
+            "tag": "A",
+            "width": 45.125,
+            "height": 16
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": [
+          {
+            "tag": "TABLE",
+            "class": "",
+            "text": "Günlük dönemler · 2026-11-16 – 2026-11-21DönemGerçek çalışmaTahmini tamamlananGöreve bağlıBağımsız ç"
+          },
+          {
+            "tag": "CAPTION",
+            "class": "",
+            "text": "Günlük dönemler · 2026-11-16 – 2026-11-21"
+          },
+          {
+            "tag": "THEAD",
+            "class": "",
+            "text": "DönemGerçek çalışmaTahmini tamamlananGöreve bağlıBağımsız çalışmaManuel kayıtOdakOturum"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "DönemGerçek çalışmaTahmini tamamlananGöreve bağlıBağımsız çalışmaManuel kayıtOdakOturum"
+          },
+          {
+            "tag": "TH",
+            "class": "",
+            "text": "Oturum"
+          },
+          {
+            "tag": "TBODY",
+            "class": "",
+            "text": "2026-11-1625 dk0 sn25 dk0 sn25 dk0 sn12026-11-1725 dk0 sn25 dk0 sn25 dk0 sn12026-11-1825 dk0 sn25 dk"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "2026-11-1625 dk0 sn25 dk0 sn25 dk0 sn1"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "1"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "2026-11-1725 dk0 sn25 dk0 sn25 dk0 sn1"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "1"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "2026-11-1825 dk0 sn25 dk0 sn25 dk0 sn1"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "1"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "2026-11-1925 dk0 sn25 dk0 sn25 dk0 sn1"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "1"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "2026-11-200 sn0 sn0 sn0 sn0 sn0 sn0"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "0"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "2026-11-210 sn0 sn0 sn0 sn0 sn0 sn0"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "0"
+          },
+          {
+            "tag": "TABLE",
+            "class": "",
+            "text": "Plan karşılaştırması · ilk kabul ve son kabul ayrı referanslardırÖlçümİlk planGüncel planPlanlanan ç"
+          },
+          {
+            "tag": "CAPTION",
+            "class": "",
+            "text": "Plan karşılaştırması · ilk kabul ve son kabul ayrı referanslardır"
+          },
+          {
+            "tag": "THEAD",
+            "class": "",
+            "text": "Ölçümİlk planGüncel plan"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "Ölçümİlk planGüncel plan"
+          },
+          {
+            "tag": "TH",
+            "class": "",
+            "text": "Güncel plan"
+          },
+          {
+            "tag": "TBODY",
+            "class": "",
+            "text": "Planlanan çalışma0 sn0 snÇakışan plan süresi0 sn0 snTamamlanan / bağımsız iş sayısı0 / 00 / 0İş sayı"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "Planlanan çalışma0 sn0 sn"
+          }
+        ]
+      }
+    },
+    {
+      "route": "/analytics",
+      "viewport": [768, 900],
+      "geometry": {
+        "width": 768,
+        "documentWidth": 768,
+        "horizontalOverflow": false,
+        "h1": ["Analiz"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "Bugün",
+            "tag": "A",
+            "width": 45.125,
+            "height": 16
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": [
+          {
+            "tag": "TABLE",
+            "class": "",
+            "text": "Günlük dönemler · 2026-11-16 – 2026-11-21DönemGerçek çalışmaTahmini tamamlananGöreve bağlıBağımsız ç"
+          },
+          {
+            "tag": "CAPTION",
+            "class": "",
+            "text": "Günlük dönemler · 2026-11-16 – 2026-11-21"
+          },
+          {
+            "tag": "THEAD",
+            "class": "",
+            "text": "DönemGerçek çalışmaTahmini tamamlananGöreve bağlıBağımsız çalışmaManuel kayıtOdakOturum"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "DönemGerçek çalışmaTahmini tamamlananGöreve bağlıBağımsız çalışmaManuel kayıtOdakOturum"
+          },
+          {
+            "tag": "TH",
+            "class": "",
+            "text": "Oturum"
+          },
+          {
+            "tag": "TBODY",
+            "class": "",
+            "text": "2026-11-1625 dk0 sn25 dk0 sn25 dk0 sn12026-11-1725 dk0 sn25 dk0 sn25 dk0 sn12026-11-1825 dk0 sn25 dk"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "2026-11-1625 dk0 sn25 dk0 sn25 dk0 sn1"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "1"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "2026-11-1725 dk0 sn25 dk0 sn25 dk0 sn1"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "1"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "2026-11-1825 dk0 sn25 dk0 sn25 dk0 sn1"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "1"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "2026-11-1925 dk0 sn25 dk0 sn25 dk0 sn1"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "1"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "2026-11-200 sn0 sn0 sn0 sn0 sn0 sn0"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "0"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "2026-11-210 sn0 sn0 sn0 sn0 sn0 sn0"
+          },
+          {
+            "tag": "TD",
+            "class": "",
+            "text": "0"
+          },
+          {
+            "tag": "TABLE",
+            "class": "",
+            "text": "Plan karşılaştırması · ilk kabul ve son kabul ayrı referanslardırÖlçümİlk planGüncel planPlanlanan ç"
+          },
+          {
+            "tag": "CAPTION",
+            "class": "",
+            "text": "Plan karşılaştırması · ilk kabul ve son kabul ayrı referanslardır"
+          },
+          {
+            "tag": "THEAD",
+            "class": "",
+            "text": "Ölçümİlk planGüncel plan"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "Ölçümİlk planGüncel plan"
+          },
+          {
+            "tag": "TH",
+            "class": "",
+            "text": "Güncel plan"
+          },
+          {
+            "tag": "TBODY",
+            "class": "",
+            "text": "Planlanan çalışma0 sn0 snÇakışan plan süresi0 sn0 snTamamlanan / bağımsız iş sayısı0 / 00 / 0İş sayı"
+          },
+          {
+            "tag": "TR",
+            "class": "",
+            "text": "Planlanan çalışma0 sn0 sn"
+          }
+        ]
+      }
+    },
+    {
+      "route": "/analytics",
+      "viewport": [1920, 1080],
+      "geometry": {
+        "width": 1920,
+        "documentWidth": 1920,
+        "horizontalOverflow": false,
+        "h1": ["Analiz"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "Bugün",
+            "tag": "A",
+            "width": 49.59375,
+            "height": 18
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/reminders",
+      "viewport": [320, 700],
+      "geometry": {
+        "width": 320,
+        "documentWidth": 320,
+        "horizontalOverflow": false,
+        "h1": ["Hatırlatmalar"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "Hatırlatma 26",
+            "tag": "BUTTON",
+            "width": 103.59375,
+            "height": 22.5
+          },
+          {
+            "name": "Hatırlatma 27",
+            "tag": "BUTTON",
+            "width": 103.59375,
+            "height": 22.5
+          },
+          {
+            "name": "Hatırlatma 28",
+            "tag": "BUTTON",
+            "width": 103.59375,
+            "height": 22.5
+          },
+          {
+            "name": "Hatırlatma 29",
+            "tag": "BUTTON",
+            "width": 103.59375,
+            "height": 22.5
+          },
+          {
+            "name": "Hatırlatma 30",
+            "tag": "BUTTON",
+            "width": 103.59375,
+            "height": 22.5
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/reminders",
+      "viewport": [640, 320],
+      "geometry": {
+        "width": 640,
+        "documentWidth": 640,
+        "horizontalOverflow": false,
+        "h1": ["Hatırlatmalar"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "Hatırlatma 26",
+            "tag": "BUTTON",
+            "width": 103.59375,
+            "height": 22.5
+          },
+          {
+            "name": "Hatırlatma 27",
+            "tag": "BUTTON",
+            "width": 103.59375,
+            "height": 22.5
+          },
+          {
+            "name": "Hatırlatma 28",
+            "tag": "BUTTON",
+            "width": 103.59375,
+            "height": 22.5
+          },
+          {
+            "name": "Hatırlatma 29",
+            "tag": "BUTTON",
+            "width": 103.59375,
+            "height": 22.5
+          },
+          {
+            "name": "Hatırlatma 30",
+            "tag": "BUTTON",
+            "width": 103.59375,
+            "height": 22.5
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/reminders",
+      "viewport": [768, 900],
+      "geometry": {
+        "width": 768,
+        "documentWidth": 768,
+        "horizontalOverflow": false,
+        "h1": ["Hatırlatmalar"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "Hatırlatma 26",
+            "tag": "BUTTON",
+            "width": 103.59375,
+            "height": 22.5
+          },
+          {
+            "name": "Hatırlatma 27",
+            "tag": "BUTTON",
+            "width": 103.59375,
+            "height": 22.5
+          },
+          {
+            "name": "Hatırlatma 28",
+            "tag": "BUTTON",
+            "width": 103.59375,
+            "height": 22.5
+          },
+          {
+            "name": "Hatırlatma 29",
+            "tag": "BUTTON",
+            "width": 103.59375,
+            "height": 22.5
+          },
+          {
+            "name": "Hatırlatma 30",
+            "tag": "BUTTON",
+            "width": 103.59375,
+            "height": 22.5
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/reminders",
+      "viewport": [1920, 1080],
+      "geometry": {
+        "width": 1920,
+        "documentWidth": 1920,
+        "horizontalOverflow": false,
+        "h1": ["Hatırlatmalar"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/reminders/special-days",
+      "viewport": [320, 700],
+      "geometry": {
+        "width": 320,
+        "documentWidth": 320,
+        "horizontalOverflow": false,
+        "h1": ["Hatırlatmalar"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "Özel gün 1",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 2",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 3",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 4",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 5",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 6",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 7",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 8",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/reminders/special-days",
+      "viewport": [640, 320],
+      "geometry": {
+        "width": 640,
+        "documentWidth": 640,
+        "horizontalOverflow": false,
+        "h1": ["Hatırlatmalar"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "Özel gün 1",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 2",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 3",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 4",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 5",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 6",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 7",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 8",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/reminders/special-days",
+      "viewport": [768, 900],
+      "geometry": {
+        "width": 768,
+        "documentWidth": 768,
+        "horizontalOverflow": false,
+        "h1": ["Hatırlatmalar"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "Özel gün 1",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 2",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 3",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 4",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 5",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 6",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 7",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          },
+          {
+            "name": "Özel gün 8",
+            "tag": "BUTTON",
+            "width": 75.3125,
+            "height": 21
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/reminders/special-days",
+      "viewport": [1920, 1080],
+      "geometry": {
+        "width": 1920,
+        "documentWidth": 1920,
+        "horizontalOverflow": false,
+        "h1": ["Hatırlatmalar"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "Özel gün 1",
+            "tag": "BUTTON",
+            "width": 82.796875,
+            "height": 23.109375
+          },
+          {
+            "name": "Özel gün 2",
+            "tag": "BUTTON",
+            "width": 82.796875,
+            "height": 23.109375
+          },
+          {
+            "name": "Özel gün 3",
+            "tag": "BUTTON",
+            "width": 82.796875,
+            "height": 23.109375
+          },
+          {
+            "name": "Özel gün 4",
+            "tag": "BUTTON",
+            "width": 82.796875,
+            "height": 23.109375
+          },
+          {
+            "name": "Özel gün 5",
+            "tag": "BUTTON",
+            "width": 82.796875,
+            "height": 23.109375
+          },
+          {
+            "name": "Özel gün 6",
+            "tag": "BUTTON",
+            "width": 82.796875,
+            "height": 23.109375
+          },
+          {
+            "name": "Özel gün 7",
+            "tag": "BUTTON",
+            "width": 82.796875,
+            "height": 23.109375
+          },
+          {
+            "name": "Özel gün 8",
+            "tag": "BUTTON",
+            "width": 82.796875,
+            "height": 23.109375
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/reminders/preferences",
+      "viewport": [320, 700],
+      "geometry": {
+        "width": 320,
+        "documentWidth": 320,
+        "horizontalOverflow": false,
+        "h1": ["Hatırlatmalar"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "Veri kullanımı hakkında bilgi (yeni sekmede açılır)",
+            "tag": "A",
+            "width": 196.640625,
+            "height": 22.390625
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/reminders/preferences",
+      "viewport": [640, 320],
+      "geometry": {
+        "width": 640,
+        "documentWidth": 640,
+        "horizontalOverflow": false,
+        "h1": ["Hatırlatmalar"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "Veri kullanımı hakkında bilgi (yeni sekmede açılır)",
+            "tag": "A",
+            "width": 196.640625,
+            "height": 22.390625
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/reminders/preferences",
+      "viewport": [768, 900],
+      "geometry": {
+        "width": 768,
+        "documentWidth": 768,
+        "horizontalOverflow": false,
+        "h1": ["Hatırlatmalar"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "Veri kullanımı hakkında bilgi (yeni sekmede açılır)",
+            "tag": "A",
+            "width": 196.640625,
+            "height": 22.390625
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/reminders/preferences",
+      "viewport": [1920, 1080],
+      "geometry": {
+        "width": 1920,
+        "documentWidth": 1920,
+        "horizontalOverflow": false,
+        "h1": ["Hatırlatmalar"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/work",
+      "viewport": [320, 700],
+      "geometry": {
+        "width": 320,
+        "documentWidth": 320,
+        "horizontalOverflow": false,
+        "h1": ["Çalışma kayıtları"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/work",
+      "viewport": [640, 320],
+      "geometry": {
+        "width": 640,
+        "documentWidth": 640,
+        "horizontalOverflow": false,
+        "h1": ["Çalışma kayıtları"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/work",
+      "viewport": [768, 900],
+      "geometry": {
+        "width": 768,
+        "documentWidth": 768,
+        "horizontalOverflow": false,
+        "h1": ["Çalışma kayıtları"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/work",
+      "viewport": [1920, 1080],
+      "geometry": {
+        "width": 1920,
+        "documentWidth": 1920,
+        "horizontalOverflow": false,
+        "h1": ["Çalışma kayıtları"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/guide",
+      "viewport": [320, 700],
+      "geometry": {
+        "width": 320,
+        "documentWidth": 320,
+        "horizontalOverflow": false,
+        "h1": ["Kullanım rehberi"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "Gün planını aç",
+            "tag": "A",
+            "width": 100.65625,
+            "height": 16
+          },
+          {
+            "name": "Görevleri aç",
+            "tag": "A",
+            "width": 84.640625,
+            "height": 16
+          },
+          {
+            "name": "Takvimi aç",
+            "tag": "A",
+            "width": 73.359375,
+            "height": 16
+          },
+          {
+            "name": "Gün Planlama’yı aç",
+            "tag": "A",
+            "width": 134.875,
+            "height": 16
+          },
+          {
+            "name": "Odağı aç",
+            "tag": "A",
+            "width": 62,
+            "height": 16
+          },
+          {
+            "name": "Rutini aç",
+            "tag": "A",
+            "width": 60.84375,
+            "height": 16
+          },
+          {
+            "name": "Notları aç",
+            "tag": "A",
+            "width": 67.375,
+            "height": 16
+          },
+          {
+            "name": "Hatırlatmaları aç",
+            "tag": "A",
+            "width": 117.265625,
+            "height": 16
+          },
+          {
+            "name": "Gün planını aç",
+            "tag": "A",
+            "width": 100.65625,
+            "height": 16
+          },
+          {
+            "name": "Ayarları aç",
+            "tag": "A",
+            "width": 74.09375,
+            "height": 16
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/guide",
+      "viewport": [640, 320],
+      "geometry": {
+        "width": 640,
+        "documentWidth": 640,
+        "horizontalOverflow": false,
+        "h1": ["Kullanım rehberi"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "Gün planını aç",
+            "tag": "A",
+            "width": 100.65625,
+            "height": 16
+          },
+          {
+            "name": "Görevleri aç",
+            "tag": "A",
+            "width": 84.640625,
+            "height": 16
+          },
+          {
+            "name": "Takvimi aç",
+            "tag": "A",
+            "width": 73.359375,
+            "height": 16
+          },
+          {
+            "name": "Gün Planlama’yı aç",
+            "tag": "A",
+            "width": 134.875,
+            "height": 16
+          },
+          {
+            "name": "Odağı aç",
+            "tag": "A",
+            "width": 62,
+            "height": 16
+          },
+          {
+            "name": "Rutini aç",
+            "tag": "A",
+            "width": 60.84375,
+            "height": 16
+          },
+          {
+            "name": "Notları aç",
+            "tag": "A",
+            "width": 67.375,
+            "height": 16
+          },
+          {
+            "name": "Hatırlatmaları aç",
+            "tag": "A",
+            "width": 117.265625,
+            "height": 16
+          },
+          {
+            "name": "Gün planını aç",
+            "tag": "A",
+            "width": 100.65625,
+            "height": 16
+          },
+          {
+            "name": "Ayarları aç",
+            "tag": "A",
+            "width": 74.09375,
+            "height": 16
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/guide",
+      "viewport": [768, 900],
+      "geometry": {
+        "width": 768,
+        "documentWidth": 768,
+        "horizontalOverflow": false,
+        "h1": ["Kullanım rehberi"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "Gün planını aç",
+            "tag": "A",
+            "width": 100.65625,
+            "height": 16
+          },
+          {
+            "name": "Görevleri aç",
+            "tag": "A",
+            "width": 84.640625,
+            "height": 16
+          },
+          {
+            "name": "Takvimi aç",
+            "tag": "A",
+            "width": 73.359375,
+            "height": 16
+          },
+          {
+            "name": "Gün Planlama’yı aç",
+            "tag": "A",
+            "width": 134.875,
+            "height": 16
+          },
+          {
+            "name": "Odağı aç",
+            "tag": "A",
+            "width": 62,
+            "height": 16
+          },
+          {
+            "name": "Rutini aç",
+            "tag": "A",
+            "width": 60.84375,
+            "height": 16
+          },
+          {
+            "name": "Notları aç",
+            "tag": "A",
+            "width": 67.375,
+            "height": 16
+          },
+          {
+            "name": "Hatırlatmaları aç",
+            "tag": "A",
+            "width": 117.265625,
+            "height": 16
+          },
+          {
+            "name": "Gün planını aç",
+            "tag": "A",
+            "width": 100.65625,
+            "height": 16
+          },
+          {
+            "name": "Ayarları aç",
+            "tag": "A",
+            "width": 74.09375,
+            "height": 16
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "route": "/guide",
+      "viewport": [1920, 1080],
+      "geometry": {
+        "width": 1920,
+        "documentWidth": 1920,
+        "horizontalOverflow": false,
+        "h1": ["Kullanım rehberi"],
+        "alerts": [],
+        "smallTargets": [
+          {
+            "name": "Gün planını aç",
+            "tag": "A",
+            "width": 100.65625,
+            "height": 16
+          },
+          {
+            "name": "Görevleri aç",
+            "tag": "A",
+            "width": 84.640625,
+            "height": 16
+          },
+          {
+            "name": "Takvimi aç",
+            "tag": "A",
+            "width": 73.359375,
+            "height": 16
+          },
+          {
+            "name": "Gün Planlama’yı aç",
+            "tag": "A",
+            "width": 134.875,
+            "height": 16
+          },
+          {
+            "name": "Odağı aç",
+            "tag": "A",
+            "width": 62,
+            "height": 16
+          },
+          {
+            "name": "Rutini aç",
+            "tag": "A",
+            "width": 60.84375,
+            "height": 16
+          },
+          {
+            "name": "Notları aç",
+            "tag": "A",
+            "width": 67.375,
+            "height": 16
+          },
+          {
+            "name": "Hatırlatmaları aç",
+            "tag": "A",
+            "width": 117.265625,
+            "height": 16
+          },
+          {
+            "name": "Gün planını aç",
+            "tag": "A",
+            "width": 100.65625,
+            "height": 16
+          },
+          {
+            "name": "Ayarları aç",
+            "tag": "A",
+            "width": 74.09375,
+            "height": 16
+          }
+        ],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    }
+  ],
+  "manualViews": [
+    {
+      "viewport": "desktop",
+      "state": "calendar-week",
+      "geometry": {
+        "width": 1440,
+        "documentWidth": 1440,
+        "horizontalOverflow": false,
+        "h1": ["Takvim"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      },
+      "buttonText": null
+    },
+    {
+      "viewport": "desktop",
+      "state": "planning-one-task",
+      "geometry": {
+        "width": 1440,
+        "documentWidth": 1440,
+        "horizontalOverflow": false,
+        "h1": ["Gün Planlama"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "viewport": "desktop",
+      "state": "past-special-day-edit",
+      "year": 2024,
+      "recurrence": "Once"
+    },
+    {
+      "viewport": "desktop",
+      "state": "footer-contrast",
+      "theme": "light",
+      "measurement": {
+        "color": "rgb(23, 23, 23)",
+        "backgrounds": [
+          {
+            "key": "--surface",
+            "background": [255, 255, 255],
+            "ratio": 17.9278402530276
+          },
+          {
+            "key": "--amber-soft",
+            "background": [255, 244, 229],
+            "ratio": 16.496773462981647
+          }
+        ]
+      }
+    },
+    {
+      "viewport": "desktop",
+      "state": "footer-contrast",
+      "theme": "dark",
+      "measurement": {
+        "color": "rgb(237, 237, 237)",
+        "backgrounds": [
+          {
+            "key": "--surface",
+            "background": [24, 25, 28],
+            "ratio": 15.014722825755896
+          },
+          {
+            "key": "--amber-soft",
+            "background": [58, 42, 18],
+            "ratio": 11.802296124280678
+          }
+        ]
+      }
+    },
+    {
+      "viewport": "mobile",
+      "state": "calendar-week",
+      "geometry": {
+        "width": 393,
+        "documentWidth": 393,
+        "horizontalOverflow": false,
+        "h1": ["Takvim"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      },
+      "buttonText": null
+    },
+    {
+      "viewport": "mobile",
+      "state": "planning-one-task",
+      "geometry": {
+        "width": 393,
+        "documentWidth": 393,
+        "horizontalOverflow": false,
+        "h1": ["Gün Planlama"],
+        "alerts": [],
+        "smallTargets": [],
+        "dialogs": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "viewport": "mobile",
+      "state": "past-special-day-edit",
+      "year": 2024,
+      "recurrence": "Once"
+    },
+    {
+      "viewport": "mobile",
+      "state": "footer-contrast",
+      "theme": "light",
+      "measurement": {
+        "color": "rgb(23, 23, 23)",
+        "backgrounds": [
+          {
+            "key": "--surface",
+            "background": [255, 255, 255],
+            "ratio": 17.9278402530276
+          },
+          {
+            "key": "--amber-soft",
+            "background": [255, 244, 229],
+            "ratio": 16.496773462981647
+          }
+        ]
+      }
+    },
+    {
+      "viewport": "mobile",
+      "state": "footer-contrast",
+      "theme": "dark",
+      "measurement": {
+        "color": "rgb(237, 237, 237)",
+        "backgrounds": [
+          {
+            "key": "--surface",
+            "background": [24, 25, 28],
+            "ratio": 15.014722825755896
+          },
+          {
+            "key": "--amber-soft",
+            "background": [58, 42, 18],
+            "ratio": 11.802296124280678
+          }
+        ]
+      }
+    }
+  ],
+  "backgroundNotification": {
+    "browserOpenDuringScheduling": false,
+    "ready": true,
+    "state": "Ready",
+    "observedAfterEnablingHostedJobsSeconds": 18.29,
+    "externalPushEnabled": false,
+    "externalSmtpEnabled": false,
+    "environment": "Owned Development job host, owned Testing API and isolated database",
+    "visibleAfterOpeningBrowser": true,
+    "readAtAfterOpening": "2026-11-21T02:42:23.687888+00:00"
+  },
+  "notificationOrdering": {
+    "total": 27,
+    "todayNotificationOnFirstPage": false,
+    "todayNotificationOnSecondPage": true,
+    "todayNotificationBeforeOpen": null,
+    "todayNotificationVisible": false,
+    "todayNotificationAfterOpen": "2026-11-20T00:28:30.748783+00:00"
+  },
+  "commandPalette": {
+    "analysisSearch": "Komut paleti\nKomut veya görev ara\n\nEşleşen bir şey yok.\n\n↑ ↓ seç · Enter aç · Esc kapat",
+    "categoriesSearch": "Komut paleti\nKomut veya görev ara\n\nEşleşen bir şey yok.\n\n↑ ↓ seç · Enter aç · Esc kapat",
+    "addToday": {
+      "url": "http://127.0.0.1:3115/planning#plana-ekle",
+      "anchorExists": false,
+      "activeTag": "BUTTON",
+      "activeLabel": null,
+      "activeText": "GörevN"
+    }
+  },
+  "mobileInteractions": {
+    "anonymousGuideRedirect": "http://127.0.0.1:3115/login?next=%2Fguide",
+    "guideAfterLogin": "http://127.0.0.1:3115/guide#bildirimler",
+    "quickPresetVisible": "45 dk sonra\n1 saat sonra\nYarın sabah",
+    "quickEnterActualMinutes": 10.29,
+    "quickEnterDueAt": "2026-11-20T00:32:00+00:00",
+    "sheetBox": {
+      "x": 0,
+      "y": 118.5,
+      "width": 393,
+      "height": 732.5
+    },
+    "sheetModal": true,
+    "sheetOpeningAnimations": [],
+    "modalBeforeUrl": "http://127.0.0.1:3115/reminders",
+    "outsideTap": {
+      "url": "http://127.0.0.1:3115/reminders",
+      "dialogOpen": false,
+      "anyDialog": 0
+    }
+  },
+  "e2eRuns": [
+    {
+      "name": "selected",
+      "stats": {
+        "startTime": "2026-11-20T00:13:07.196Z",
+        "duration": 1324348.253,
+        "expected": 65,
+        "skipped": 0,
+        "unexpected": 17,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "followup",
+      "stats": {
+        "startTime": "2026-11-21T02:38:46.748Z",
+        "duration": 313961.869,
+        "expected": 6,
+        "skipped": 0,
+        "unexpected": 12,
+        "flaky": 0
+      }
+    }
+  ],
+  "e2eCases": [
+    {
+      "project": "chromium",
+      "title": "projects: hierarchy, leaf counts and removal preserve other classifications across reload",
+      "file": "collection-hierarchy.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "pools: hierarchy, leaf counts and removal preserve other classifications across reload",
+      "file": "collection-hierarchy.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "categories: hierarchy, leaf counts and removal preserve other classifications across reload",
+      "file": "collection-hierarchy.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "projects: hierarchy, leaf counts and removal preserve other classifications across reload",
+      "file": "collection-hierarchy.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "pools: hierarchy, leaf counts and removal preserve other classifications across reload",
+      "file": "collection-hierarchy.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "categories: hierarchy, leaf counts and removal preserve other classifications across reload",
+      "file": "collection-hierarchy.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "projects: empty state, long-name create, immediate save feedback, 409 rebase and stale archive",
+      "file": "collections.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "projects: empty state, long-name create, immediate save feedback, 409 rebase and stale archive",
+      "file": "collections.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "plan checkbox follows task completion, reopening elsewhere and completion again",
+      "file": "day-completion.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "timed plan checkbox completes the real task and persists after reload",
+      "file": "day-completion.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "rejected completion restores the unchecked row without changing the real task",
+      "file": "day-completion.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "plan checkbox follows task completion, reopening elsewhere and completion again",
+      "file": "day-completion.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "timed plan checkbox completes the real task and persists after reload",
+      "file": "day-completion.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "rejected completion restores the unchecked row without changing the real task",
+      "file": "day-completion.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "without configured hours the day bar uses time until local midnight and explicit closures still win",
+      "file": "default-working-day.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "without configured hours the day bar uses time until local midnight and explicit closures still win",
+      "file": "default-working-day.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "finish and cancel act immediately and their ACK survives a held current GET",
+      "file": "focus-controls.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "finish and cancel act immediately and their ACK survives a held current GET",
+      "file": "focus-controls.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "built-ins and custom 35/7 roundtrip; keyboard, long break, policy and accessible responsive composition",
+      "file": "focus-start.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "built-ins and custom 35/7 roundtrip; keyboard, long break, policy and accessible responsive composition",
+      "file": "focus-start.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "matrix picks existing tasks and children, persists, opens details and fits both themes",
+      "file": "matrix.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "matrix picks existing tasks and children, persists, opens details and fits both themes",
+      "file": "matrix.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "creates short, detailed and toggle notes; text survives switching and Ctrl+Enter saves",
+      "file": "notes.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "detail window shows the whole note, edits in place and returns focus; NextStep never lists",
+      "file": "notes.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "delete asks nothing and Geri al brings the same note back",
+      "file": "notes.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "offline writes are not queued; owner isolation and account switch clear the previous owner's notes",
+      "file": "notes.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "R2 Escape closes an untouched composer and returns focus to Not ekle",
+      "file": "notes.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "creates short, detailed and toggle notes; text survives switching and Ctrl+Enter saves",
+      "file": "notes.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "detail window shows the whole note, edits in place and returns focus; NextStep never lists",
+      "file": "notes.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "delete asks nothing and Geri al brings the same note back",
+      "file": "notes.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "offline writes are not queued; owner isolation and account switch clear the previous owner's notes",
+      "file": "notes.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "R2 Escape closes an untouched composer and returns focus to Not ekle",
+      "file": "notes.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "settings window opens one section at a time, keeps the address, restores focus and lists sections on phones",
+      "file": "preferences.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "settings window opens one section at a time, keeps the address, restores focus and lists sections on phones",
+      "file": "preferences.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "profile name persists and updates the account menu without signing out",
+      "file": "profile.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "profile name persists and updates the account menu without signing out",
+      "file": "profile.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "public source, metadata, keyboard and accessible content: /",
+      "file": "public.spec.ts",
+      "passed": false,
+      "lastStatus": "unexpected"
+    },
+    {
+      "project": "chromium",
+      "title": "public source, metadata, keyboard and accessible content: /features",
+      "file": "public.spec.ts",
+      "passed": false,
+      "lastStatus": "unexpected"
+    },
+    {
+      "project": "chromium",
+      "title": "public source, metadata, keyboard and accessible content: /how-it-works",
+      "file": "public.spec.ts",
+      "passed": false,
+      "lastStatus": "unexpected"
+    },
+    {
+      "project": "chromium",
+      "title": "public source, metadata, keyboard and accessible content: /help",
+      "file": "public.spec.ts",
+      "passed": false,
+      "lastStatus": "unexpected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "public source, metadata, keyboard and accessible content: /",
+      "file": "public.spec.ts",
+      "passed": false,
+      "lastStatus": "unexpected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "public source, metadata, keyboard and accessible content: /features",
+      "file": "public.spec.ts",
+      "passed": false,
+      "lastStatus": "unexpected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "public source, metadata, keyboard and accessible content: /how-it-works",
+      "file": "public.spec.ts",
+      "passed": false,
+      "lastStatus": "unexpected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "public source, metadata, keyboard and accessible content: /help",
+      "file": "public.spec.ts",
+      "passed": false,
+      "lastStatus": "unexpected"
+    },
+    {
+      "project": "chromium",
+      "title": "N opens a compact centered capture, keeps typing safe and offers a small Çoklu görev action",
+      "file": "quick-capture.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "N opens a compact centered capture, keeps typing safe and offers a small Çoklu görev action",
+      "file": "quick-capture.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "empty recurrences guide starts editable drafts and only saving creates a series",
+      "file": "recurrence.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "weekday chips: empty selection is reported at the field and chosen days create occurrences only on those days",
+      "file": "recurrence.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "monthly form requires an explicit 29–31 policy; optional defaults remain null and creation alone creates no task",
+      "file": "recurrence.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "empty recurrences guide starts editable drafts and only saving creates a series",
+      "file": "recurrence.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "weekday chips: empty selection is reported at the field and chosen days create occurrences only on those days",
+      "file": "recurrence.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "monthly form requires an explicit 29–31 policy; optional defaults remain null and creation alone creates no task",
+      "file": "recurrence.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "create unbound reminder, edit title without losing instant, cancel invalidates its source",
+      "file": "reminders.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "reminder row menu escapes clipping, fits the viewport and returns keyboard focus",
+      "file": "reminders.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "create unbound reminder, edit title without losing instant, cancel invalidates its source",
+      "file": "reminders.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "reminder row menu escapes clipping, fits the viewport and returns keyboard focus",
+      "file": "reminders.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "strict CSP diagnostics in report-only, then enforced inline-script blocking with working theme and navigation",
+      "file": "security.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "security headers protect HTML, errors and redirects without caching private API data",
+      "file": "security.spec.ts",
+      "passed": false,
+      "lastStatus": "unexpected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "strict CSP diagnostics in report-only, then enforced inline-script blocking with working theme and navigation",
+      "file": "security.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "security headers protect HTML, errors and redirects without caching private API data",
+      "file": "security.spec.ts",
+      "passed": false,
+      "lastStatus": "unexpected"
+    },
+    {
+      "project": "chromium",
+      "title": "special day fields: named month/day and the annual record use the real API",
+      "file": "special-day-fields.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "special day fields: named month/day layout is aligned in both themes",
+      "file": "special-day-fields.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "special day fields: this-year records use the account year without a year input",
+      "file": "special-day-fields.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "special day fields: impossible dates stay in the form; annual leap day saves without a year",
+      "file": "special-day-fields.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "special day fields: name edits preserve existing one-off years and annual start boundaries",
+      "file": "special-day-fields.spec.ts",
+      "passed": false,
+      "lastStatus": "unexpected"
+    },
+    {
+      "project": "chromium",
+      "title": "special day fields: a confirmed save closes before a held follow-up list read",
+      "file": "special-day-fields.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "special day fields: named month/day and the annual record use the real API",
+      "file": "special-day-fields.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "special day fields: named month/day layout is aligned in both themes",
+      "file": "special-day-fields.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "special day fields: this-year records use the account year without a year input",
+      "file": "special-day-fields.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "special day fields: impossible dates stay in the form; annual leap day saves without a year",
+      "file": "special-day-fields.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "special day fields: name edits preserve existing one-off years and annual start boundaries",
+      "file": "special-day-fields.spec.ts",
+      "passed": false,
+      "lastStatus": "unexpected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "special day fields: a confirmed save closes before a held follow-up list read",
+      "file": "special-day-fields.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "add row opens only the title with a plus; subtasks nest and save once; unknown result is retried only by the user with the same key",
+      "file": "task-add-tree.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "add row opens only the title with a plus; subtasks nest and save once; unknown result is retried only by the user with the same key",
+      "file": "task-add-tree.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "task detail lists subtasks with progress, nested toggles, menu and inline add; time is compact and tags are gone",
+      "file": "task-subtasks.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "task detail lists subtasks with progress, nested toggles, menu and inline add; time is compact and tags are gone",
+      "file": "task-subtasks.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "90/60/115/180 subtree totals come from the server in minutes, never summed in the browser",
+      "file": "task-work.spec.ts",
+      "passed": false,
+      "lastStatus": "unexpected"
+    },
+    {
+      "project": "chromium",
+      "title": "actual work and overrun are shown apart from completion",
+      "file": "task-work.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "90/60/115/180 subtree totals come from the server in minutes, never summed in the browser",
+      "file": "task-work.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "actual work and overrun are shown apart from completion",
+      "file": "task-work.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    },
+    {
+      "project": "chromium",
+      "title": "temporal fields: labelled task day range saves on close, clears and fits in both themes",
+      "file": "temporal-fields.spec.ts",
+      "passed": false,
+      "lastStatus": "unexpected"
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "temporal fields: labelled task day range saves on close, clears and fits in both themes",
+      "file": "temporal-fields.spec.ts",
+      "passed": true,
+      "lastStatus": "expected"
+    }
+  ],
+  "e2eUniquePassed": 68,
+  "e2eUniqueTotal": 82
+}

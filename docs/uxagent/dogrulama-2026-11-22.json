@@ -1,0 +1,345 @@
+{
+  "date": "2026-11-22",
+  "scope": "UX-01–UX-06 and related stale tests; UX-07 HTTP 200 retained by user request",
+  "productDeployed": false,
+  "committed": false,
+  "uiUnit": {
+    "files": 85,
+    "passed": 963,
+    "failed": 0
+  },
+  "apiIntegration": {
+    "uniquePassed": 26,
+    "initialPassed": 25,
+    "initialFailed": 1,
+    "correctedTestRecheckPassed": 1
+  },
+  "browser": {
+    "uniqueCases": 48,
+    "latestPassed": 48,
+    "runs": [
+      {
+        "name": "ux-fixes-e2e-results.json",
+        "stats": {
+          "startTime": "2026-11-22T05:22:32.181Z",
+          "duration": 284883.982,
+          "expected": 45,
+          "skipped": 0,
+          "unexpected": 3,
+          "flaky": 0
+        }
+      },
+      {
+        "name": "ux-fixes-e2e-recheck-results.json",
+        "stats": {
+          "startTime": "2026-11-22T05:27:24.981Z",
+          "duration": 35911.396,
+          "expected": 4,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        }
+      }
+    ],
+    "cases": [
+      {
+        "project": "chromium",
+        "file": "preferences.spec.ts",
+        "title": "settings window opens one section at a time, keeps the address, restores focus and lists sections on phones",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "preferences.spec.ts",
+        "title": "settings window opens one section at a time, keeps the address, restores focus and lists sections on phones",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "public.spec.ts",
+        "title": "public source, metadata, keyboard and accessible content: /",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "public.spec.ts",
+        "title": "public source, metadata, keyboard and accessible content: /features",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "public.spec.ts",
+        "title": "public source, metadata, keyboard and accessible content: /how-it-works",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "public.spec.ts",
+        "title": "public source, metadata, keyboard and accessible content: /help",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "public.spec.ts",
+        "title": "public source, metadata, keyboard and accessible content: /",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "public.spec.ts",
+        "title": "public source, metadata, keyboard and accessible content: /features",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "public.spec.ts",
+        "title": "public source, metadata, keyboard and accessible content: /how-it-works",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "public.spec.ts",
+        "title": "public source, metadata, keyboard and accessible content: /help",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "reminder-ux.spec.ts",
+        "title": "inbox only reads the loaded page; loading and unseen pages retain their unread count",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "reminder-ux.spec.ts",
+        "title": "reminder UX: opening inbox reads its loaded page once, future arrivals remain unread",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "reminder-ux.spec.ts",
+        "title": "notification markers: confirmed reads survive stale inbox responses and reopening; later arrivals remain new",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "reminder-ux.spec.ts",
+        "title": "reminder UX: uncertain visible-page read is not repeated automatically and can be explicitly reconciled",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "reminder-ux.spec.ts",
+        "title": "inbox only reads the loaded page; loading and unseen pages retain their unread count",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "reminder-ux.spec.ts",
+        "title": "reminder UX: opening inbox reads its loaded page once, future arrivals remain unread",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "reminder-ux.spec.ts",
+        "title": "notification markers: confirmed reads survive stale inbox responses and reopening; later arrivals remain new",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "reminder-ux.spec.ts",
+        "title": "reminder UX: uncertain visible-page read is not repeated automatically and can be explicitly reconciled",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "security.spec.ts",
+        "title": "security headers protect HTML, errors and redirects without caching private API data",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "security.spec.ts",
+        "title": "security headers protect HTML, errors and redirects without caching private API data",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "special-day-fields.spec.ts",
+        "title": "special day fields: named month/day and the annual record use the real API",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "special-day-fields.spec.ts",
+        "title": "special day fields: named month/day layout is aligned in both themes",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "special-day-fields.spec.ts",
+        "title": "special day fields: this-year records use the account year without a year input",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "special-day-fields.spec.ts",
+        "title": "special day fields: impossible dates stay in the form; annual leap day saves without a year",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "special-day-fields.spec.ts",
+        "title": "special day fields: name edits preserve existing one-off years and annual start boundaries",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "special-day-fields.spec.ts",
+        "title": "special day fields: a confirmed save closes before a held follow-up list read",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "special-day-fields.spec.ts",
+        "title": "special day fields: named month/day and the annual record use the real API",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "special-day-fields.spec.ts",
+        "title": "special day fields: named month/day layout is aligned in both themes",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "special-day-fields.spec.ts",
+        "title": "special day fields: this-year records use the account year without a year input",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "special-day-fields.spec.ts",
+        "title": "special day fields: impossible dates stay in the form; annual leap day saves without a year",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "special-day-fields.spec.ts",
+        "title": "special day fields: name edits preserve existing one-off years and annual start boundaries",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "special-day-fields.spec.ts",
+        "title": "special day fields: a confirmed save closes before a held follow-up list read",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "task-work.spec.ts",
+        "title": "90/60/115/180 subtree totals come from the server in minutes, never summed in the browser",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "task-work.spec.ts",
+        "title": "90/60/115/180 subtree totals come from the server in minutes, never summed in the browser",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "temporal-fields.spec.ts",
+        "title": "temporal fields: labelled task day range saves on close, clears and fits in both themes",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "temporal-fields.spec.ts",
+        "title": "temporal fields: labelled task day range saves on close, clears and fits in both themes",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "ux-findings.spec.ts",
+        "title": "quick reminder Enter follows edited and reordered shortcuts and never invents a time with an empty list",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "ux-findings.spec.ts",
+        "title": "palette finds main sections and focuses the real day-plan input from another page, the same page and single-task mode",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "ux-findings.spec.ts",
+        "title": "quick reminder Enter follows edited and reordered shortcuts and never invents a time with an empty list",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "ux-findings.spec.ts",
+        "title": "palette finds main sections and focuses the real day-plan input from another page, the same page and single-task mode",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "webview-shell.spec.ts",
+        "title": "native timer bootstraps, refreshes unchanged state on resume, transitions and clears on logout",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "webview-shell.spec.ts",
+        "title": "notification route opens exactly one unread notification",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "webview-shell.spec.ts",
+        "title": "notification route opens exactly one read notification",
+        "status": "passed"
+      },
+      {
+        "project": "chromium",
+        "file": "webview-shell.spec.ts",
+        "title": "invalid notification UUID is rejected locally, missing/deleted/foreign UUID shows a safe error",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "webview-shell.spec.ts",
+        "title": "native timer bootstraps, refreshes unchanged state on resume, transitions and clears on logout",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "webview-shell.spec.ts",
+        "title": "notification route opens exactly one unread notification",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "webview-shell.spec.ts",
+        "title": "notification route opens exactly one read notification",
+        "status": "passed"
+      },
+      {
+        "project": "mobile-chromium",
+        "file": "webview-shell.spec.ts",
+        "title": "invalid notification UUID is rejected locally, missing/deleted/foreign UUID shows a safe error",
+        "status": "passed"
+      }
+    ]
+  },
+  "checks": {
+    "productionBuild": "passed on retry; Next.js security upgrade reminder observed",
+    "typecheck": "passed",
+    "eslint": "passed",
+    "prettier": "passed",
+    "generatedApi": "passed",
+    "gitDiffCheck": "passed",
+    "generalDocumentationValidation": "17 existing issues remain: old examples/placeholder descriptions and missing evidence links"
+  },
+  "environment": "Isolated temporary PostgreSQL and API; local Chromium desktop/mobile emulation; external notification providers disabled; native bridge tests use boundary doubles."
+}

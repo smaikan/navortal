@@ -1,0 +1,146 @@
+{
+  "date": "2026-11-21",
+  "project": "Navortal",
+  "status": "analysis-only",
+  "report": "genel-inceleme-2026-11-21.md",
+  "scope": "Üretim imajlarıyla geçici veritabanı; canlıda yalnız okuma. Dış bildirim sağlayıcıları ve fiziksel cihazlar doğrulanmadı.",
+  "findings": [
+    {
+      "id": "UX-01",
+      "priority": "P2",
+      "title": "Yeni bildirim görünmeden okunmuş sayılabiliyor",
+      "verification": "reproduced",
+      "steps": [
+        "26 eski bildirim ile önceden kurulup bugün hazır olmuş bir bildirim oluştur.",
+        "İlk 25 kayıtta yeni bildirimin bulunmadığını, ikinci sayfada olduğunu doğrula.",
+        "Mobil paneli aç; görünmeyen kaydın readAt alanının dolduğunu doğrula."
+      ],
+      "sources": [
+        "API/src/Adhd.Infrastructure/Notifications/NotificationStore.cs:33",
+        "UI/src/features/notifications/panel.tsx:72",
+        "UI/src/features/notifications/read-on-open.ts:42"
+      ],
+      "recommendation": "Kullanıcıya görünür olay zamanı ile sunucu sıralamasını ve sayfalamayı tutarlı yap; okunmuş kapsamını ayrıca değerlendir.",
+      "screenshot": "kanitlar-2026-11-21/bildirim-sirasi-mobil.png",
+      "resolution": {
+        "date": "2026-11-22",
+        "status": "implemented-and-verified"
+      }
+    },
+    {
+      "id": "UX-02",
+      "priority": "P2",
+      "title": "Hızlı hatırlatmada Enter kişiselleştirilmiş süreyi kullanmıyor",
+      "verification": "reproduced",
+      "steps": [
+        "İlk hızlı zaman kısayolunu 45 dakikaya değiştir.",
+        "Başlığı yazıp Enter ile kaydet.",
+        "Kaydın yaklaşık 10 dakika sonrasına oluşturulduğunu doğrula."
+      ],
+      "sources": ["UI/src/features/reminders/quick-reminder.tsx:71"],
+      "recommendation": "Enter seçili zamanı kullanmalı veya kullanacağı zaman açıkça gösterilmeli.",
+      "screenshot": "kanitlar-2026-11-21/hatirlatma-enter-mobil.png",
+      "resolution": {
+        "date": "2026-11-22",
+        "status": "implemented-and-verified"
+      }
+    },
+    {
+      "id": "UX-03",
+      "priority": "P2",
+      "title": "Komut paletindeki görev ekleme bağlantısı olmayan bir hedefe gidiyor",
+      "verification": "reproduced",
+      "steps": [
+        "Notlar ekranından Ctrl+K aç.",
+        "Bugüne görev ekle komutunu seç.",
+        "Adres /planning#plana-ekle olur; hedef öğe yoktur, odak görev girişine geçmez."
+      ],
+      "sources": ["UI/src/components/layout/command-palette.tsx:86"],
+      "recommendation": "Mevcut görev girişini görünür kılıp odaklayan gerçek hedef veya ekleme akışı kullan.",
+      "screenshot": "kanitlar-2026-11-21/komut-paleti-gorev-ekle.png",
+      "resolution": {
+        "date": "2026-11-22",
+        "status": "implemented-and-verified"
+      }
+    },
+    {
+      "id": "UX-04",
+      "priority": "P2",
+      "title": "Rehber görev tamamlama ve hatırlatma akışını yanlış anlatıyor",
+      "verification": "reproduced",
+      "steps": [
+        "Rehberin gün planı kutusu açıklamasını oku.",
+        "Plan kutusunun asıl görevi de tamamladığını doğrula.",
+        "Rehberin görev bağlantılı hatırlatma önerisini mevcut görev seçimi bulunmayan formla karşılaştır."
+      ],
+      "sources": [
+        "UI/src/features/help/guide.tsx:19",
+        "UI/src/features/reminders/dialog.tsx:112"
+      ],
+      "recommendation": "Yardım ve rehber metinlerini mevcut görev/alt görev davranışı ve form alanlarıyla eşleştir.",
+      "screenshot": null,
+      "resolution": {
+        "date": "2026-11-22",
+        "status": "implemented-and-verified"
+      }
+    },
+    {
+      "id": "UX-05",
+      "priority": "P3",
+      "title": "Komut paleti bazı ana bölümleri bulmuyor",
+      "verification": "reproduced",
+      "steps": [
+        "Komut paletinde Analiz ve Kategoriler ara.",
+        "Eşleşen bir şey yok mesajını yan menüdeki mevcut bölümlerle karşılaştır."
+      ],
+      "sources": [
+        "UI/src/components/layout/command-palette.tsx:19",
+        "UI/src/components/layout/navigation.tsx:27"
+      ],
+      "recommendation": "Ana gezinme ve palet için ortak bölüm tanımı kullan.",
+      "screenshot": "kanitlar-2026-11-21/komut-paleti-analiz.png",
+      "resolution": {
+        "date": "2026-11-22",
+        "status": "implemented-and-verified"
+      }
+    },
+    {
+      "id": "UX-06",
+      "priority": "P3",
+      "title": "Yeni hesabın boş Notlar ekranı Başka not yok gösteriyor",
+      "verification": "reproduced",
+      "steps": [
+        "Hiç notu olmayan yeni hesapla Notlar ekranını aç.",
+        "Varsayılan boş sabit kategori varken Başka not yok mesajını doğrula."
+      ],
+      "sources": ["UI/src/features/notes/page.tsx:308"],
+      "recommendation": "Boş durumu sabitlenmiş kategori sayısına değil görüntülenen notlara göre belirle; ilk not eylemini göster.",
+      "screenshot": "kanitlar-2026-11-21/bos-notlar-masaustu.png",
+      "resolution": {
+        "date": "2026-11-22",
+        "status": "implemented-and-verified"
+      }
+    },
+    {
+      "id": "UX-07",
+      "priority": "P3",
+      "title": "Tanımsız adres HTTP 200 dönüyor",
+      "verification": "reproduced",
+      "steps": [
+        "/uxagent-bulunamayan-sayfa-denetimi adresine doğrudan GET yap.",
+        "HTTP durumunun test kopyasında ve canlıda 200 olduğunu doğrula."
+      ],
+      "sources": [
+        "UI/src/app/(workspace)/[...unmatched]/page.tsx:1",
+        "UI/tests/e2e/security.spec.ts:76"
+      ],
+      "recommendation": "Mevcut bulunamadı tasarımı korunarak sunucunun 404 dönmesini sağla.",
+      "screenshot": null,
+      "resolution": {
+        "date": "2026-11-22",
+        "status": "accepted-unchanged"
+      }
+    }
+  ],
+  "resolutionDate": "2026-11-22"
+}
