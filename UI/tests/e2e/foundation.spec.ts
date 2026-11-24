@@ -33,7 +33,9 @@ test("empty foundation, real404 and keyboard skip remain usable", { tag: "@smoke
   const faults: string[] = [];
   trackFaults(page, faults);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Zihnin dağınık olabilir, planın olmasın." })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Zihnin dağınık olabilir, planın dağınık olmasın." }),
+  ).toBeVisible();
   await expect(
     page.getByRole("region", { name: "Başlangıç" }).getByRole("link", { name: "Ücretsiz başla", exact: true }),
   ).toBeVisible();
@@ -50,7 +52,9 @@ test("empty foundation, real404 and keyboard skip remain usable", { tag: "@smoke
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Bu sayfa bulunamadı" })).toBeVisible();
   await page.getByRole("link", { name: "Başlangıca dön" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Zihnin dağınık olabilir, planın olmasın." })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Zihnin dağınık olabilir, planın dağınık olmasın." }),
+  ).toBeVisible();
   expect(faults).toEqual([]);
 });
 

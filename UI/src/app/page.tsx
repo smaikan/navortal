@@ -13,7 +13,7 @@ export default function HomePage() {
   return (
     <PublicFrame
       landing
-      title="Zihnin dağınık olabilir, planın olmasın."
+      title="Zihnin dağınık olabilir, planın dağınık olmasın."
       intro="Büyük işleri küçük, yapılabilir adımlara böl. Gününe gerçekçi bir yer aç ve dikkatini yalnızca sıradaki adıma ver."
       heroActions={
         <div className={styles.heroActions}>

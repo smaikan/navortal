@@ -53,7 +53,7 @@ for (const [path, title, meaningful] of pages) {
     request,
     browser,
   }, info) => {
-    const heading = path === "/" ? "Zihnin dağınık olabilir, planın olmasın." : title;
+    const heading = path === "/" ? "Zihnin dağınık olabilir, planın dağınık olmasın." : title;
     if (path === "/" && info.project.name === "chromium") await page.setViewportSize({ width: 1440, height: 1180 });
     const source = await request.get(path);
     expect(source.status()).toBe(200);
@@ -242,7 +242,7 @@ test("private/auth HTML remains generic for anonymous and authenticated visitors
     await expect(page.getByText(task.title, { exact: true }).first()).toBeVisible();
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: "Zihnin dağınık olabilir, planın olmasın.", exact: true, level: 1 }),
+      page.getByRole("heading", { name: "Zihnin dağınık olabilir, planın dağınık olmasın.", exact: true, level: 1 }),
     ).toBeVisible();
     const html = await (await request.get("/", { headers: { Authorization: `Bearer ${fixture.token}` } })).text();
     expect(html).not.toContain(task.title);
