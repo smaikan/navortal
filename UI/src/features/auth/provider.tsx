@@ -11,7 +11,20 @@ prepareTraversalGuard();
 
 const Context = createContext<Session | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [session] = useState(() => createSession({ storage: () => window.localStorage, onLogout: rememberLogout }));
+  const [session] = useState(() =>
+    createSession({
+      storage: () => window.localStorage,
+      onLogout: rememberLogout,
+      onAccountDeleted: async owner => {
+        try {
+          await (await import("./account-cleanup")).clearDeletedAccount(owner);
+        } finally {
+          // Tam sayfa geçişi bellekte kalan hesap verisini de bırakır.
+          window.location.replace("/login?account=deleted");
+        }
+      },
+    }),
+  );
   useEffect(() => {
     const clear = () => {
       clearNativeTimer("");

@@ -45,6 +45,8 @@ public static class AuthRegistration
         services.AddScoped<PasswordResetService>();
         services.AddScoped<IPasswordChangeStore, PasswordChangeStore>();
         services.AddScoped<PasswordChangeService>();
+        services.AddScoped<IAccountDeletionStore, AccountDeletionStore>();
+        services.AddScoped<AccountDeletionService>();
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
             .Configure<IOptions<JwtSettings>, TimeProvider>((options, settings, clock) =>

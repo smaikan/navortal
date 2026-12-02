@@ -13,8 +13,21 @@ namespace Adhd.Api.Controllers;
 
 [ApiController, Route("api/auth")]
 public sealed class AuthController(AuthService auth, IUserStore users, GoogleAuthService google, PasswordChangeService passwordChange, TimeProvider clock,
-    IOptions<GoogleSettings> googleSettings, GoogleChallenge challenge) : ControllerBase
+    IOptions<GoogleSettings> googleSettings, GoogleChallenge challenge, AccountDeletionService accountDeletion, ILogger<AuthController> logger) : ControllerBase
 {
+    // Hesabı ve bütün verilerini kalıcı olarak siler. Onay olarak hesabın parolası gerekir.
+    [Authorize, HttpPost("delete-account"), EnableRateLimiting("auth")]
+    [ProducesResponseType(204)]
+    public async Task<IActionResult> DeleteAccount(DeleteAccountRequest request, CancellationToken ct)
+    {
+        var sid = SessionId ?? throw new UseCaseException(ErrorKind.Unauthenticated, "unauthorized", "Yeniden giriş yap.");
+        var user = UserId;
+        var result = await accountDeletion.DeleteAsync(user, sid, request.ExpectedUserId, request.Password, ct);
+        if (result.OrphanedPhotoId is { } photo)
+            logger.LogWarning("Deleted account photo {PhotoPublicId} could not be removed from the provider", CloudinaryPhotos.PublicId(user, photo));
+        SessionCookie.Delete(HttpContext);
+        return NoContent();
+    }
     [Authorize, HttpPost("change-password"), EnableRateLimiting("auth")]
     [ProducesResponseType(typeof(UserSummary), 200)]
     public async Task<UserSummary> ChangePassword(ChangePasswordRequest request, CancellationToken ct)
@@ -202,6 +215,12 @@ public sealed class ChangePasswordRequest
     [Required] public Guid ExpectedUserId { get; set; }
     [Required(AllowEmptyStrings = true)] public string CurrentPassword { get; set; } = "";
     [Required(AllowEmptyStrings = true), MinLength(6)] public string NewPassword { get; set; } = "";
+}
+
+public sealed class DeleteAccountRequest
+{
+    [Required] public Guid ExpectedUserId { get; set; }
+    [Required(AllowEmptyStrings = true)] public string Password { get; set; } = "";
 }
 
 public sealed class SetPasswordRequest

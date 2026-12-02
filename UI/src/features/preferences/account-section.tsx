@@ -6,10 +6,12 @@ import { readProfile } from "./profile-model";
 import { queryKeys } from "../../lib/api/query-client";
 import { Surface } from "../../components/ui/surface";
 import { useSession } from "../auth/provider";
+import { useVisibleReadError } from "../work/coordinator";
 import { allowLocalLogout } from "../../lib/navigation/unsaved";
 import { PasswordChange } from "./password-change";
+import { DeleteAccount } from "./delete-account";
 
-/** Hesap bölümünde mevcut hesap ve bütün cihazlardan onaylı çıkış var. */
+/** Hesap bölümünde mevcut hesap, bütün cihazlardan onaylı çıkış ve parola onaylı hesap silme var. */
 export function AccountSection({ onDirty }: { onDirty?: (dirty: boolean) => void }) {
   const { state, session } = useSession();
   const client = useQueryClient();
@@ -18,6 +20,7 @@ export function AccountSection({ onDirty }: { onDirty?: (dirty: boolean) => void
     enabled: !!state.user,
     queryFn: async ({ signal }) => readProfile(await session.api.read("/api/account/profile", { signal })),
   });
+  const profileError = useVisibleReadError(profile.isError, profile.error);
   const [confirm, setConfirm] = useState<HTMLButtonElement | null>(null);
   const [busy, setBusy] = useState(false);
   const [passwordCreated, setPasswordCreated] = useState(false);
@@ -30,12 +33,12 @@ export function AccountSection({ onDirty }: { onDirty?: (dirty: boolean) => void
       </p>
       <section className="account-methods" aria-label="Giriş yöntemleri">
         <h3>Giriş yöntemleri</h3>
-        {profile.isPending ? (
-          <p role="status">Giriş yöntemleri okunuyor…</p>
-        ) : profile.isError ? (
+        {profileError ? (
           <p role="alert">
             Hesap bilgileri alınamadı. <button onClick={() => void profile.refetch()}>Yeniden dene</button>
           </p>
+        ) : !profile.data ? (
+          <p role="status">Giriş yöntemleri okunuyor…</p>
         ) : (
           <>
             {profile.data.hasPassword && (
@@ -94,6 +97,9 @@ export function AccountSection({ onDirty }: { onDirty?: (dirty: boolean) => void
           Tüm cihazlardan çık
         </button>
       </div>
+      {profile.data && (
+        <DeleteAccount key={`delete:${state.user.id}`} hasPassword={profile.data.hasPassword !== false} />
+      )}
       {confirm && (
         <Surface
           title="Tüm cihazlardan çıkılsın mı?"

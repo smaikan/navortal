@@ -129,6 +129,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           {signup ? "Görevlerini toparla, gününü adım adım planla." : "Planına kaldığın yerden devam et."}
         </p>
       </header>
+      {!signup && search.get("account") === "deleted" && (
+        <p className="form-notice" role="status">
+          Hesabın ve verilerin kalıcı olarak silindi.
+        </p>
+      )}
       {logoutNotice && (
         <p className="form-notice" role="status">
           Sunucudaki oturumun kapatıldığı doğrulanamadı.

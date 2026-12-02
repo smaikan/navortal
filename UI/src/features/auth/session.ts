@@ -66,6 +66,8 @@ export function createSession(options: {
   fetch?: typeof fetch;
   online?: () => boolean;
   onLogout?: (result: LogoutResult) => void;
+  /** Sunucu hesabı sildikten sonra tarayıcıda kalanları temizler. */
+  onAccountDeleted?: (owner: string) => Promise<void> | void;
 }) {
   let identity: ApiIdentity = { epoch: 0, active: false, verified: false };
   let snapshot = INITIAL_SESSION;
@@ -74,6 +76,7 @@ export function createSession(options: {
   let requests = new AbortController();
   let logoutPending = false;
   let authPending = false;
+  let deletionPending = false;
   const listeners = new Set<() => void>();
   const ownerCleanups = new Set<() => void>();
   const publish = (next: Snapshot) => {
@@ -105,7 +108,10 @@ export function createSession(options: {
   const fetcher = options.fetch ?? globalThis.fetch.bind(globalThis);
   const api = createApiClient({
     identity: () => identity,
-    onUnauthorized: forget,
+    // Hesap silinirken diğer isteklerin 401'i silme yanıtını kesmesin; sonucu deleteAccount işler.
+    onUnauthorized: epoch => {
+      if (!deletionPending) forget(epoch);
+    },
     fetch: (input, init) =>
       fetcher(input, { ...init, signal: anySignal([requests.signal, ...(init?.signal ? [init.signal] : [])]) }),
     online: options.online,
@@ -305,8 +311,35 @@ export function createSession(options: {
     return result;
   }
 
+  /** Hesabı parola onayıyla kalıcı siler. Hata olursa oturum ve yerel veriler yerinde kalır. */
+  async function deleteAccount(password: string) {
+    const epoch = identity.epoch;
+    const owner = snapshot.user?.id;
+    if (!identity.verified || !owner)
+      throw new ApiError("not-authenticated", "Hesabını silmek için oturum açık olmalı.");
+    if (authPending || logoutPending || deletionPending)
+      throw new ApiError("policy", "İşlem sürüyor. Birazdan yeniden dene.");
+    deletionPending = true;
+    try {
+      await api.mutation("/api/auth/delete-account", "post", { body: { expectedUserId: owner, password } }).execute();
+    } catch (error) {
+      deletionPending = false;
+      if (error instanceof ApiError && error.status === 401) forget(epoch);
+      throw error;
+    }
+    try {
+      await options.onAccountDeleted?.(owner);
+    } catch {
+      /* Yerel temizlik hatası silinen hesabı geri getirmez. */
+    } finally {
+      deletionPending = false;
+      forget(epoch);
+    }
+  }
+
   return {
     api,
+    deleteAccount,
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => {
@@ -332,6 +365,8 @@ export function createSession(options: {
     },
     /** reset önce yeni hesap epoch'u açıyor, iki hesabın okumaları karışmasın. verifyExisting cookie'yi yeniden kontrol ediyor; açık alan yalnız hesap değişmişse sıfırlanıyor. */
     async synchronize(verifyExisting = false, reset = false) {
+      // Başka sekme silinen hesabın çıkışını duyurabilir; bu sekme silme yanıtını bekliyor.
+      if (deletionPending) return;
       if (restore()) return verify();
       if (reset && identity.active) {
         replaceIdentity(true);
