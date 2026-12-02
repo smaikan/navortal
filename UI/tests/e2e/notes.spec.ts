@@ -600,6 +600,7 @@ test("P4 task panel notes use the same card and composer with the task fixed; S�
   const task = await fx.task();
   const existing = await createNote(`Var olan ${t}`, { taskId: task.id });
   const step = await createNote(`Küçük adım ${t}`, { kind: "NextStep", taskId: task.id });
+  const followUp = await createNote(`Sonraki adım ${t}`, { kind: "FollowUpStep", taskId: task.id });
   await visit(page, `/tasks?taskId=${task.id}`);
   await expect(page.getByLabel("Görev başlığı", { exact: true })).toBeVisible();
   await expect(page.getByText(existing.text)).toHaveCount(0);
@@ -608,6 +609,7 @@ test("P4 task panel notes use the same card and composer with the task fixed; S�
   await toggle.click();
   await expect(card(page, existing.text)).toBeVisible();
   await expect(page.getByText(step.text)).toHaveCount(0);
+  await expect(page.getByText(followUp.text)).toHaveCount(0);
   await page.getByRole("button", { name: "Not ekle", exact: true }).click();
   const f = composer(page);
   await expect(f.getByRole("button", { name: task.title, exact: true })).toBeDisabled();
@@ -645,6 +647,7 @@ test("P4 task panel notes use the same card and composer with the task fixed; S�
     page.getByRole("region", { name: "Görev notları", exact: true }).getByRole("heading", { name: task.title }),
   ).toBeVisible();
   await expect(page.getByText(step.text)).toHaveCount(0);
+  await expect(page.getByText(followUp.text)).toHaveCount(0);
 });
 
 test("P5 long titles, long lesson notes and many coloured categories stay readable in both themes", async ({

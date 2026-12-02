@@ -49,6 +49,7 @@ export async function expectDecorOnly(page: Page, incomplete: AxeResults["incomp
         .first()
         .evaluate(el => {
           // Kendi düz zemini olan öğe (kart, düğme) o zemine karşı ölçülür; süslü zemine gelince bütün tonlara.
+          // Tema değişkenleri öğeden okunur: karşılama sayfası açık temayı kendi kapsamında tanımlar, kök koyu olsa bile.
           let node: Element | null = el;
           while (node) {
             const style = getComputedStyle(node);
@@ -57,8 +58,8 @@ export async function expectDecorOnly(page: Page, incomplete: AxeResults["incomp
                 color: getComputedStyle(el).color,
                 solid: null,
                 footer: !!el.closest("footer"),
-                surface: getComputedStyle(document.documentElement).getPropertyValue("--surface").trim(),
-                amber: getComputedStyle(document.documentElement).getPropertyValue("--amber-soft").trim(),
+                surface: getComputedStyle(el).getPropertyValue("--surface").trim(),
+                amber: getComputedStyle(el).getPropertyValue("--amber-soft").trim(),
               };
             if (!style.backgroundColor.startsWith("rgba("))
               return {
@@ -74,8 +75,8 @@ export async function expectDecorOnly(page: Page, incomplete: AxeResults["incomp
             color: getComputedStyle(el).color,
             solid: null,
             footer: !!el.closest("footer"),
-            surface: getComputedStyle(document.documentElement).getPropertyValue("--surface").trim(),
-            amber: getComputedStyle(document.documentElement).getPropertyValue("--amber-soft").trim(),
+            surface: getComputedStyle(el).getPropertyValue("--surface").trim(),
+            amber: getComputedStyle(el).getPropertyValue("--amber-soft").trim(),
           };
         });
       const channels = (value: string) =>

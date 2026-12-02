@@ -100,7 +100,7 @@ test("simple menu and per-task dates defer directly without preview, confirmatio
   await expect(page.getByRole("button", { name: "Günlük destekler", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Plan menüsü", exact: true }).click();
   const menu = page.getByRole("menu", { name: "Plan menüsü", exact: true });
-  // Sakin görünüm, Görev Ertele, gün notu, gün özeti, Acil işe geç ve çalışma saatleri bağlantısı.
+  // Zamansız görünüm, Görev Ertele, gün notu, gün özeti, Acil işe geç ve çalışma saatleri bağlantısı.
   await expect(menu.getByRole("menuitem")).toHaveCount(6);
   await expect(menu.getByRole("menuitem", { name: "Çalışma saatleri", exact: true })).toBeVisible();
   for (const name of [
@@ -202,10 +202,10 @@ test("day review shows only the chosen day's actual and completions, stays read-
   ).toBe(201);
   await page.goto(`/planning?date=${date(-2)}`);
   await expect(page.getByRole("region", { name: "Gün planı", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Sakin görünüm", exact: true })).toHaveCount(0);
-  await menuAction(page, "Plan menüsü", "Sakin görünüm: kapalı, aç");
+  await expect(page.getByRole("button", { name: "Zamansız görünüm", exact: true })).toHaveCount(0);
+  await menuAction(page, "Plan menüsü", "Zamansız görünüm: kapalı, aç");
   await page.getByRole("button", { name: "Plan menüsü", exact: true }).click();
-  await expect(page.getByRole("menuitem", { name: "Sakin görünüm: açık, kapat", exact: true })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Zamansız görünüm: açık, kapat", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   const writes: string[] = [];
   page.on("request", r => {

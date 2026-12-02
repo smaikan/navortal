@@ -408,12 +408,9 @@ test("month is the default: one entry per root task per day, +N beyond three, do
   await page.getByRole("button", { name: "Önceki ay" }).click();
   await expect(label).toHaveText(before!);
   const current = page.getByRole("button", { name: "Bugün", exact: true });
-  if (page.viewportSize()!.width > 767) {
-    await current.click();
-    await expect(page).not.toHaveURL(/date=/);
-  } else {
-    await expect(current).toBeHidden();
-  }
+  // Bugün telefonda da görünür; Ay/Hafta yanında durur.
+  await current.click();
+  await expect(page).not.toHaveURL(/date=/);
   for (const width of info.project.name === "chromium" ? [1440, 768, 390] : [info.project.use.viewport!.width]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);

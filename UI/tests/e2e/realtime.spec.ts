@@ -356,7 +356,7 @@ test("hub failure keeps one 15/30 s fallback; hidden/offline stop it and returni
   expect(sync).toBe(0);
   await context.setOffline(false);
   await expect.poll(() => sync).toBeGreaterThan(0);
-  await expect(page.getByRole("button", { name: "Canlı bağlantıyı yeniden dene", exact: true })).toBeVisible();
+  await expect(page.locator('[data-sync-state="fallback"]')).toContainText("Bağlantı kontrol ediliyor…");
   await auditTask(page, "fallback", "realtime");
   await page.screenshot({ path: `${EVIDENCE}/realtime-fallback-${info.project.name}.png` });
 });

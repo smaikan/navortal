@@ -16,7 +16,7 @@ export const planMenu = (
   item:
     | "Görev Ertele"
     | "Gün sonunu gözden geçir"
-    | "Sakin görünüm: kapalı, aç"
-    | "Sakin görünüm: açık, kapat"
+    | "Zamansız görünüm: kapalı, aç"
+    | "Zamansız görünüm: açık, kapat"
     | "Acil işe geç",
 ) => menuAction(scope, "Plan menüsü", item);

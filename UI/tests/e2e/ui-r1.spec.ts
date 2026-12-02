@@ -90,13 +90,13 @@ test("N opens quick capture in its field from anywhere but never while typing; E
   await expect(page.locator("dialog[open]")).toHaveCount(1);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("button", { name: "Görev", exact: true })).toBeFocused();
+  await expect(page.getByRole("button", { name: /^(Hızlı ekle|Görev)$/, exact: true })).toBeFocused();
   expect(faults).toEqual([]);
 });
 
 test("closing quick capture preserves a newer explicit keyboard focus", async ({ page }) => {
   await page.goto("/planning");
-  await page.getByRole("button", { name: "Görev", exact: true }).click();
+  await page.getByRole("button", { name: /^(Hızlı ekle|Görev)$/, exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Hızlı görev ekle", exact: true });
   await expect(dialog.getByLabel("Aklındaki işi yaz", { exact: true })).toBeFocused();
   await page.evaluate(() => {
@@ -140,8 +140,8 @@ test("plan menu is a keyboard menu: first item focused, arrows wrap, Escape and 
   const menu = page.getByRole("menu", { name: "Plan menüsü", exact: true });
   await expect(menu).toBeVisible();
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
-  // Menü sakin görünüm anahtarıyla başlar, çalışma saatleriyle biter.
-  await expect(menu.getByRole("menuitem", { name: "Sakin görünüm: kapalı, aç", exact: true })).toBeFocused();
+  // Menü zamansız görünüm anahtarıyla başlar, çalışma saatleriyle biter.
+  await expect(menu.getByRole("menuitem", { name: "Zamansız görünüm: kapalı, aç", exact: true })).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(menu.getByRole("menuitem", { name: "Görev Ertele", exact: true })).toBeFocused();
   await page.keyboard.press("ArrowUp");

@@ -62,7 +62,12 @@ test("single child retains its identity when root is added; tree completes toget
   await group.getByRole("button", { name: `${parent.title} alt görevleri`, exact: true }).click();
   await expect(page.locator(".r2-plan-title").filter({ hasText: a.title })).toBeHidden();
   await group.getByRole("button", { name: `${parent.title} alt görevleri`, exact: true }).click();
-  await page.getByRole("button", { name: `Başlat: ${parent.title}`, exact: true }).click();
+  const start = page.getByRole("button", { name: `Başlat: ${parent.title}`, exact: true });
+  if (await start.isVisible()) await start.click();
+  else {
+    await page.getByRole("button", { name: `${parent.title} plan öğesi menüsü`, exact: true }).click();
+    await page.getByRole("menuitem", { name: `Başlat: ${parent.title}`, exact: true }).click();
+  }
   await expect
     .poll(async () => (await (await fx.api.get("/api/work-sessions/current")).json()).activeSession?.taskId)
     .toBe(parent.id);

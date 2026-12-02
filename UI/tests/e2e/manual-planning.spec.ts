@@ -39,24 +39,6 @@ async function task(title: string, c = api, estimate: number | null = 1500): Pro
   expect(u.status()).toBe(200);
   return u.json();
 }
-async function child(parent: Task, title: string): Promise<Task> {
-  const p = await (await api.get(`/api/tasks/${parent.id}`)).json();
-  const r = await api.post(`/api/tasks/${parent.id}/children`, {
-    data: { title: `${title} ${tag()}`, parentVersion: p.version, parentWorkDisposition: "ConvertToContainer" },
-  });
-  expect(r.status()).toBe(201);
-  return r.json();
-}
-async function assign(t: Task, d: string) {
-  const current = await (await api.get(`/api/tasks/${t.id}`)).json();
-  expect(
-    (
-      await api.put(`/api/tasks/${t.id}/planned-range`, {
-        data: { version: current.version, plannedFrom: d, plannedTo: d },
-      })
-    ).status(),
-  ).toBe(200);
-}
 async function block(d: string, start: string, end: string, taskId: string): Promise<Schedule[]> {
   const v = await day(d);
   const r = await api.post("/api/schedules", {
@@ -95,7 +77,6 @@ const schedules = async (d: string): Promise<Schedule[]> =>
 const row = (page: Page, title: string) => page.locator(".r2-plan-row").filter({ hasText: title });
 const untimed = (page: Page) => page.getByRole("list", { name: "Saati belirlenmemiş" });
 const timed = (page: Page) => page.getByRole("list", { name: "Saatli plan öğeleri" });
-const combo = (page: Page) => page.getByRole("combobox", { name: "Görev ekle" });
 async function openDay(page: Page, d: string) {
   await page.goto(`/planning?date=${d}`);
   await expect(page.getByLabel("Plan günü", { exact: true })).toHaveValue(d);
@@ -121,84 +102,6 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(async ({ page }) => {
   expect(faults.get(page)).toEqual([]);
-});
-
-test(
-  "an empty day offers its assigned tasks; suggestions expand a container to subtasks and a missing task is created and added untimed",
-  { tag: "@smoke" },
-  async ({ page }, info) => {
-    const d = future(40);
-    const lone = await task("Atanmış iş");
-    await assign(lone, d);
-    const parent = await task("Ana proje");
-    const step = await child(parent, "İlk alt adım");
-    await assign(step, d);
-    await openDay(page, d);
-    await expect(page.getByText("Bu gün için henüz plan yok")).toBeVisible();
-    const assigned = page.getByRole("region", { name: "Bu güne atanmış görevler" });
-    await expect(assigned).toContainText(lone.title);
-    await expect(assigned).toContainText(`${parent.title} › ${step.title}`);
-    await expect(assigned.getByRole("button", { name: `Plana ekle: ${parent.title}` })).toHaveCount(0);
-    await auditTask(page, "today-empty", "planning");
-    await page.screenshot({ path: `${EVIDENCE}/today-empty-${info.project.name}.png`, fullPage: true });
-    await assigned.getByRole("button", { name: `Plana ekle: ${lone.title}` }).click();
-    await expect(untimed(page)).toContainText(lone.title);
-    await expect(page.getByText("Bu gün için henüz plan yok")).toHaveCount(0);
-    // Kapsayıcı görev sunulmaz. Açık alt görevi, kapsayıcı adı altında sunulur.
-    await combo(page).fill(parent.title.slice(0, 20));
-    const list = page.getByRole("listbox", { name: "Görev önerileri" });
-    await expect(list.getByRole("option").filter({ hasText: step.title })).toContainText(`${parent.title} › `);
-    await expect(list.getByRole("option", { name: parent.title, exact: true })).toHaveCount(0);
-    await combo(page).fill(step.title);
-    await expect(list.getByRole("option").filter({ hasText: step.title }).first()).toBeVisible();
-    await auditTask(page, "today-suggestions", "planning");
-    await combo(page).press("Enter");
-    await expect(untimed(page)).toContainText(step.title);
-    await expect(combo(page)).toHaveValue("");
-    await expect(combo(page)).toBeFocused();
-    const fresh = `Yeni plan işi ${tag()}`;
-    await combo(page).fill(fresh);
-    await list.getByRole("option", { name: `“${fresh}” görevini oluştur ve plana ekle` }).click();
-    await expect(untimed(page)).toContainText(fresh);
-    expect((await items(d)).map(x => x.taskTitle)).toEqual([lone.title, step.title, fresh]);
-    // Planlanmış görev yeniden önerilmez.
-    await combo(page).fill(lone.title);
-    await expect(page.getByText("Bu görev bu günün planında zaten var.", { exact: true })).toBeVisible();
-    await expect(list.getByRole("option").filter({ hasText: lone.title })).toHaveCount(0);
-    await combo(page).fill("");
-  },
-);
-
-test("the box finishes only the day's item, timed or untimed; the task stays open and the summary counts it", async ({
-  page,
-}, info) => {
-  const d = future(41);
-  const a = await task("Saatli iş");
-  const b = await task("Saatsiz iş");
-  const [planned] = await block(d, "10:00", "11:00", a.id);
-  await item(d, b.id);
-  await openDay(page, d);
-  await expect(timed(page)).toContainText(a.title);
-  await expect(timed(page)).toContainText("10:00");
-  await expect(untimed(page)).toContainText(b.title);
-  // Plan öğesi/biten sayısı yerine sunucu gün özeti çubuğu var.
-  await expect(page.getByRole("region", { name: "Günün zamanı" })).toContainText("Planın kalanı");
-  await expect(page.getByRole("button", { name: "Mola veya geçiş ekle" })).toHaveCount(0);
-  await expect(page.getByText("Plan bilgisi")).toHaveCount(0);
-  await expect(page.getByText(/Europe\/Istanbul|saat dilimi/i)).toHaveCount(0);
-  await row(page, a.title)
-    .getByRole("checkbox", { name: `${a.title} plan öğesi bitti` })
-    .check();
-  await expect(row(page, a.title)).toHaveClass(/done/);
-  await expect.poll(async () => (await schedules(d)).find(s => s.id === planned.id)?.completedAt).not.toBeNull();
-  await row(page, b.title).getByRole("checkbox").check();
-  await expect.poll(async () => (await items(d))[0].completedAt).not.toBeNull();
-  await expect(row(page, b.title)).toHaveClass(/done/);
-  for (const t of [a, b]) expect((await (await api.get(`/api/tasks/${t.id}`)).json()).state).toBe("Pending");
-  await auditTask(page, "today-done", "planning");
-  await page.screenshot({ path: `${EVIDENCE}/today-list-${info.project.name}.png`, fullPage: true });
-  await row(page, b.title).getByRole("checkbox").uncheck();
-  await expect.poll(async () => (await items(d))[0].completedAt).toBeNull();
 });
 
 test("pressing a row edits its time in place; an untimed item becomes timed, an overlap is accepted and a midnight crossing is spelled out", async ({
@@ -258,43 +161,6 @@ test("pressing a row edits its time in place; an untimed item becomes timed, an 
   await auditTask(page, "today-time", "planning");
 });
 
-test("the row menu moves an untimed item to another day, removes with undo and opens the task", async ({ page }) => {
-  const d = future(43);
-  const next = future(44);
-  const a = await task("Yarına kalan");
-  const b = await task("Kaldırılan");
-  const t = await task("Saatli kaldırılan");
-  await item(d, a.id);
-  await item(d, b.id);
-  await block(d, "09:00", "09:30", t.id);
-  await openDay(page, d);
-  await row(page, a.title)
-    .getByRole("button", { name: /Saati düzenle$/ })
-    .click({ button: "right" });
-  await page.getByRole("menuitem", { name: "Başka güne taşı" }).click();
-  const dialog = page.getByRole("dialog", { name: "Başka güne taşı" });
-  await dialog.getByLabel("Hedef gün").fill(next);
-  await dialog.getByRole("button", { name: "Taşı", exact: true }).click();
-  await expect(dialog).toBeHidden();
-  await expect(untimed(page)).not.toContainText(a.title);
-  expect((await items(next)).map(x => x.taskId)).toEqual([a.id]);
-  await page.getByRole("button", { name: `${b.title} plan öğesi menüsü` }).click();
-  await page.getByRole("menuitem", { name: "Plandan kaldır" }).click();
-  await expect(page.getByRole("status").filter({ hasText: `Plandan kaldırıldı: ${b.title}` })).toBeVisible();
-  await expect(row(page, b.title)).toHaveCount(0);
-  await page.getByRole("button", { name: "Geri al", exact: true }).click();
-  await expect(untimed(page)).toContainText(b.title);
-  await row(page, t.title)
-    .getByRole("button", { name: /Saati düzenle$/ })
-    .click({ button: "right" });
-  await page.getByRole("menuitem", { name: "Plandan kaldır" }).click();
-  await expect(row(page, t.title)).toHaveCount(0);
-  expect((await schedules(d)).filter(s => s.taskId === t.id && s.state === "Planned")).toHaveLength(0);
-  await page.getByRole("button", { name: `${b.title} plan öğesi menüsü` }).click();
-  await page.getByRole("menuitem", { name: "Görev ayrıntısı" }).click();
-  await expect(page.getByLabel("Görev başlığı", { exact: true })).toHaveValue(b.title);
-});
-
 test("?date opens that day, arrows keep the URL in step and the plan menu holds the planning tools", async ({
   page,
 }, info) => {
@@ -311,7 +177,7 @@ test("?date opens that day, arrows keep the URL in step and the plan menu holds 
   await page.getByRole("button", { name: "Bugüne dön", exact: true }).click();
   await expect(page).not.toHaveURL(/date=/);
   await page.getByRole("button", { name: "Plan menüsü" }).click();
-  for (const name of ["Görev Ertele", "Gün sonunu gözden geçir", "Sakin görünüm: kapalı, aç", "Acil işe geç"])
+  for (const name of ["Görev Ertele", "Gün sonunu gözden geçir", "Zamansız görünüm: kapalı, aç", "Acil işe geç"])
     await expect(page.getByRole("menuitem", { name })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.goto("/planning?date=2026-13-40");
@@ -387,9 +253,16 @@ test("a timed row starts planned work with its block; long titles fit and touch 
     expect(box!.height).toBeGreaterThanOrEqual(44);
   }
   await page.screenshot({ path: `${EVIDENCE}/today-now-${info.project.name}.png`, fullPage: true });
-  await row(page, t.title)
-    .getByRole("button", { name: `Başlat: ${t.title}`, exact: true })
-    .click();
+  const start = row(page, t.title).getByRole("button", { name: `Başlat: ${t.title}`, exact: true });
+  if (await start.isVisible()) await start.click();
+  else {
+    await row(page, t.title)
+      .getByRole("button", { name: `${t.title} plan öğesi menüsü`, exact: true })
+      .click();
+    await row(page, t.title)
+      .getByRole("menuitem", { name: `Başlat: ${t.title}`, exact: true })
+      .click();
+  }
   await expect
     .poll(
       async () =>

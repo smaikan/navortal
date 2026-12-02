@@ -154,18 +154,21 @@ test("projects: empty state, long-name create, immediate save feedback, 409 reba
   await expect(page.getByRole("heading", { name: "Henüz proje yok" })).toBeVisible();
   await auditTask(page, "projects-empty", "collections");
   const name = `Uzun proje ${tag()} ${"çok uzun proje adı ".repeat(12)}`.slice(0, 200);
+  await page.getByRole("button", { name: "Yeni proje", exact: true }).click();
   await page.getByLabel("Yeni proje adı", { exact: true }).fill(name);
   await page.getByRole("button", { name: "Proje oluştur", exact: true }).click();
   await expect(confirmed(page, "Proje oluşturuldu")).toHaveCount(1);
   await expect(heading(page, "projects")).toHaveText(name);
   await expect(heading(page, "projects")).toBeFocused();
-  await expect(page.getByLabel("Yeni proje adı", { exact: true })).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Yeni proje", exact: true })).toHaveCount(1);
   const id = new URL(page.url()).searchParams.get("id")!;
   expect(id).toMatch(/^[0-9a-f-]{36}$/);
   await expect(metric(page, "Proje iş yükü", "Görev")).toHaveText("0");
   await noOverflow(page);
   await page.screenshot({ path: `${evidence}/projects-detail-${info.project.name}.png`, fullPage: true });
 
+  await expect(page.getByRole("button", { name: "Projeyi arşivle", exact: true })).toBeVisible();
+  await expect(page.getByText("İş yükü nasıl hesaplanır?")).toHaveCount(0);
   // Düzenleme kapalı bölümde, açılınca odak ad alanına geçer.
   await page.getByRole("button", { name: "Projeyi düzenle", exact: true }).click();
   await expect(page.getByLabel("Proje adı", { exact: true })).toBeFocused();
@@ -212,15 +215,15 @@ test("projects: empty state, long-name create, immediate save feedback, 409 reba
       })
     ).status(),
   ).toBe(200);
-  page.once("dialog", dialog => dialog.accept());
   await page.getByRole("button", { name: "Projeyi arşivle", exact: true }).click();
+  await page.getByRole("button", { name: "Arşivlemeyi onayla", exact: true }).click();
   await expect(alert(page, "Taslağın korundu")).toBeVisible();
   expect((await current("projects", id)).archivedAt).toBeNull();
   await page.getByRole("button", { name: "Sunucudaki kaydı kontrol et", exact: true }).click();
   await page.getByRole("button", { name: "Sunucudaki kaydı kullan", exact: true }).click();
   await expect(page.getByLabel("Açıklama", { exact: true })).toHaveValue("Başka sekme");
-  page.once("dialog", dialog => dialog.accept());
   await page.getByRole("button", { name: "Projeyi arşivle", exact: true }).click();
+  await page.getByRole("button", { name: "Arşivlemeyi onayla", exact: true }).click();
   await expect(status(page, "Proje arşivlendi")).toBeVisible();
   await expect(page.locator(".resource-state")).toHaveText("Arşivlendi · düzenlenemez");
   await expect(page.getByRole("button", { name: "Proje bilgilerini kaydet" })).toHaveCount(0);
@@ -347,6 +350,7 @@ test("pools: foreign/invalid IDs, offline, a lost-response create and trimming a
   page.on("request", r => {
     if (r.method() === "POST" && new URL(r.url()).pathname === "/api/pools") posts.push(r.url());
   });
+  await page.getByRole("button", { name: "Yeni havuz", exact: true }).click();
   const input = page.getByLabel("Yeni havuz adı", { exact: true });
   const create = page.getByRole("button", { name: "Havuz oluştur", exact: true });
   const name = `AAA Kaybolan yanıt ${tag()}`;

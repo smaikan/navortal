@@ -22,7 +22,7 @@ for (const { href, label } of legalLinks) {
       href,
     );
     await expect(page.getByRole("complementary", { name: "Metin durumu" })).toHaveCount(0);
-    await expect(page.getByText("info@navortal.com.tr").or(page.getByText("Sürüm 3")).first()).toBeVisible();
+    await expect(page.getByText("info@navortal.com.tr").or(page.getByText("Sürüm 4")).first()).toBeVisible();
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
     for (const theme of ["light", "dark"]) {
       await page.evaluate(value => {

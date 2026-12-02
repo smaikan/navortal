@@ -346,6 +346,7 @@ test("categories reuse the shared page; the saved choice survives panel layout s
   await page.goto("/categories");
   await expect(page.getByRole("heading", { name: "Kategoriler", level: 1 })).toBeVisible();
   const name = `Yeni kategori ${run}`;
+  await page.getByRole("button", { name: "Yeni kategori", exact: true }).click();
   await page.getByLabel("Yeni kategori adı", { exact: true }).fill(name);
   await page.getByRole("button", { name: "Kategori oluştur", exact: true }).click();
   await expect(

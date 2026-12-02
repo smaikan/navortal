@@ -78,9 +78,9 @@ for (const missing of [false, true]) {
       await page.getByRole("button", { name: "Hesap oluştur", exact: true }).click();
       expect((await registered).status()).toBe(201);
       await expect(page.getByRole("heading", { name: "Gün Planlama", exact: true })).toBeVisible();
-      await expect(page.getByText("Bu gün için henüz plan yok", { exact: true })).toBeVisible();
+      await expect(page.getByText("Bugün için plan yok", { exact: true })).toBeVisible();
       await page.reload();
-      await expect(page.getByText("Bu gün için henüz plan yok", { exact: true })).toBeVisible();
+      await expect(page.getByText("Bugün için plan yok", { exact: true })).toBeVisible();
 
       const search = randomUUID();
       const filtered = page.waitForResponse(response => {
@@ -106,7 +106,7 @@ for (const missing of [false, true]) {
         await signed.getByRole("button", { name: "Giriş yap", exact: true }).click();
         expect((await entered).status()).toBe(200);
         await expect(signed.getByRole("heading", { name: "Gün Planlama", exact: true })).toBeVisible();
-        await expect(signed.getByText("Bu gün için henüz plan yok", { exact: true })).toBeVisible();
+        await expect(signed.getByText("Bugün için plan yok", { exact: true })).toBeVisible();
       } finally {
         await login.close();
       }

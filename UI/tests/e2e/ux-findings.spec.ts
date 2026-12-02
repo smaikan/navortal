@@ -60,7 +60,7 @@ test("palette finds main sections and focuses the real day-plan input from anoth
   page,
 }) => {
   await page.goto("/notes");
-  await expect(page.getByRole("button", { name: "İlk notunu ekle", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "İlk notu yaz", exact: true })).toBeVisible();
   await expect(page.getByText("Başka not yok.", { exact: true })).toHaveCount(0);
   for (const label of ["Analiz", "Kategoriler", "Çalışma kayıtları", "Kullanım rehberi"]) {
     await page.keyboard.press("Control+k");

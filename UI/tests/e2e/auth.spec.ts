@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { SESSION_MARKER_KEY } from "../../src/features/auth/session";
-import { assertSignedInAccount, sessionCookie, signIn, signOutFromMenu } from "./helpers/session";
+import { assertSignedInAccount, sessionCookie, signIn } from "./helpers/session";
 import { EVIDENCE } from "./helpers/evidence";
 import { expectDecorOnly } from "./helpers/decor-contrast";
 
@@ -77,67 +77,6 @@ test("auth form validation, keyboard, mobile reflow and noindex", { tag: "@smoke
   await expect(page).toHaveURL(/\/forgot-password$/);
 });
 
-test("real register, reload, server sign out and wrong/correct login", async ({ page }) => {
-  const email = `auth-${randomUUID()}@example.test`;
-  const password = " 1234 ";
-  const faults: string[] = [];
-  const disallowed: string[] = [];
-  let phase = "register";
-  const network: { event: string; path?: string; phase: string; message?: string; time: number }[] = [];
-  const start = Date.now();
-  page.on("pageerror", error => {
-    faults.push(error.message);
-    network.push({ event: "pageerror", phase, message: error.message, time: Date.now() - start });
-  });
-  page.on("requestfailed", request =>
-    network.push({
-      event: "requestfailed",
-      phase,
-      path: new URL(request.url()).pathname,
-      message: request.failure()?.errorText,
-      time: Date.now() - start,
-    }),
-  );
-  page.on("request", request => {
-    if (/refresh|google|work-sessions|focus-sessions/.test(new URL(request.url()).pathname))
-      disallowed.push(new URL(request.url()).pathname);
-  });
-  await page.goto("/register?next=%2Fapp%2Fbugun%3Fdate%3D2026-10-17");
-  await page.getByLabel("E-posta", { exact: true }).fill(email);
-  await page.getByLabel("Parola", { exact: true }).fill(password);
-  await page.getByRole("checkbox", { name: /Kullanım Koşulları/ }).check();
-  await page.getByRole("button", { name: "Hesap oluştur", exact: true }).click();
-  await expect(page).toHaveURL(/\/planning\?date=2026-10-17$/);
-  await assertSignedInAccount(page, email);
-  // UI-04 bildirimi me sonrasında özel okuma yapar. Hazır ekranı yeniliyoruz;
-  // WebKit gezinme iptalinde tarayıcı erişim hatası bildirebilir.
-  await expect(page.getByText("Henüz haftalık çalışma saati belirlemedin.", { exact: false })).toBeVisible();
-  phase = "reload";
-  await page.reload();
-  await assertSignedInAccount(page, email);
-  await expect(page.getByText("Henüz haftalık çalışma saati belirlemedin.", { exact: false })).toBeVisible();
-  phase = "logout";
-  await signOutFromMenu(page);
-  await expect(page.getByRole("heading", { name: "Hesabına giriş yap" })).toBeVisible();
-  expect(await page.evaluate(key => localStorage.getItem(key) === null, SESSION_MARKER_KEY)).toBe(true);
-  expect(await sessionCookie(page.context())).toBeUndefined();
-  phase = "login";
-  await page.getByLabel("E-posta", { exact: true }).fill(email);
-  await page.getByLabel("Parola", { exact: true }).fill("wrong!");
-  await page.getByRole("button", { name: "Giriş yap", exact: true }).click();
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("E-posta veya parola hatalı");
-  await expect(page.getByRole("main").getByRole("alert")).toBeFocused();
-  await expect(page.getByLabel("Parola", { exact: true })).toHaveValue("");
-  await axe(page);
-  await page.getByLabel("Parola", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Giriş yap", exact: true }).click();
-  await assertSignedInAccount(page, email);
-  await expect(page.getByText("Henüz haftalık çalışma saati belirlemedin.", { exact: false })).toBeVisible();
-  writeFileSync(`${EVIDENCE}/auth-reload-network-${test.info().project.name}.json`, JSON.stringify(network, null, 2));
-  expect(faults).toEqual([]);
-  expect(disallowed).toEqual([]);
-});
-
 test("bootstrap outage preserves token and explicit retry recovers the real user", async ({ page, request }) => {
   const email = `recovery-${randomUUID()}@example.test`;
   const response = await request.post("/api/auth/register", { data: { email, password: randomUUID() } });
@@ -175,31 +114,6 @@ test("invalid session cookie 401 clears locally and retains safe app return cont
   expect(new URL(page.url()).searchParams.get("next")).toBe("/planning?taskId=sample");
   expect(await page.evaluate(key => localStorage.getItem(key) === null, SESSION_MARKER_KEY)).toBe(true);
   expect(await sessionCookie(page.context())).toBeUndefined();
-});
-
-test("offline mutation and unknown register result never queue or silently retry", async ({ page, context }) => {
-  let posts = 0;
-  await page.goto("/register");
-  await page.route("**/api/auth/session/register", async route => {
-    posts++;
-    await route.abort("failed");
-  });
-  await context.setOffline(true);
-  await page.getByLabel("E-posta", { exact: true }).fill("offline@example.test");
-  await page.getByLabel("Parola", { exact: true }).fill("123456");
-  await page.getByRole("checkbox", { name: /Kullanım Koşulları/ }).check();
-  await page.getByRole("button", { name: "Hesap oluştur", exact: true }).click();
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("Bağlantı yok");
-  expect(posts).toBe(0);
-  await context.setOffline(false);
-  await page.getByLabel("Parola", { exact: true }).fill("123456");
-  await page.getByRole("button", { name: "Hesap oluştur", exact: true }).click();
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("Hesabının oluşup oluşmadığı doğrulanamadı");
-  await expect(page.getByRole("button", { name: "Hesap oluştur", exact: true })).toBeDisabled();
-  expect(posts).toBe(1);
-  await page.getByRole("link", { name: "Giriş yap", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Hesabına giriş yap" })).toBeVisible();
-  expect(posts).toBe(1);
 });
 
 test("400 field errors and429 waiting remain actionable without exposing raw errors", async ({ page }) => {

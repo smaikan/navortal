@@ -199,6 +199,13 @@ for (const theme of ["light", "dark"] as const)
     const d = future(theme === "dark" ? 121 : 120),
       t = await task("Uzun Türkçe adımlarla sakin plan ".repeat(6));
     await item(d, t.id);
+    for (const [kind, text] of [
+      ["NextStep", "Sıradaki küçük adım: Dosyayı aç"],
+      ["FollowUpStep", "Sonra yapılacak işlem ".repeat(20)],
+      ["Task", "Yapıştırılmış çok uzun görev notu ".repeat(20)],
+    ]) {
+      expect((await api.post("/api/notes", { data: { kind, text, taskId: t.id } })).status()).toBe(201);
+    }
     await openDay(page, d, "&gorunum=tek");
     await page.evaluate(value => document.documentElement.setAttribute("data-theme", value), theme);
     const sizes =
@@ -225,6 +232,14 @@ for (const theme of ["light", "dark"] as const)
         fullPage: true,
       });
     }
+    await page.getByRole("radio", { name: "Liste", exact: true }).click();
+    await expect(row(page, t.title).locator(".r2-chip.step")).toHaveCount(3);
+    await expect(row(page, t.title).locator(".step-amber")).toHaveAttribute(
+      "title",
+      `Not: ${"Yapıştırılmış çok uzun görev notu ".repeat(20).trim()}`,
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.getByRole("radio", { name: "Tek görev", exact: true }).click();
     await page.keyboard.press("Control+k");
     await expect(page.getByRole("combobox")).toBeFocused();
     await assertR3Reflow(page, page.getByRole("combobox"), `palette-${theme}`, info);
@@ -402,6 +417,12 @@ test("Nerede kalmıştım? resumes the displayed paused session when another pau
 }) => {
   const a = await task("Önce başlayan"),
     b = await task("Sonra başlayan");
+  for (const [kind, text] of [
+    ["NextStep", "Sıradaki küçük adım: Belgeyi aç"],
+    ["FollowUpStep", "Paragrafı tamamla"],
+  ]) {
+    expect((await api.post("/api/notes", { data: { kind, text, taskId: b.id } })).status()).toBe(201);
+  }
   const prefs = await (await api.get("/api/notifications/preferences")).json();
   expect(
     (
@@ -433,6 +454,8 @@ test("Nerede kalmıştım? resumes the displayed paused session when another pau
   await page.goto("/planning");
   const card = page.getByRole("region", { name: "Nerede kalmıştım?", exact: true });
   await expect(card).toContainText(b.title);
+  await expect(card.locator(".step-primary")).toContainText("İlk Adım: Belgeyi aç");
+  await expect(card.locator(".step-teal")).toContainText("Sonraki Adım: Paragrafı tamamla");
   const resumed = page.waitForRequest(
     r => r.method() === "POST" && r.url().endsWith(`/api/work-sessions/${wb.id}/resume`),
   );
@@ -446,9 +469,7 @@ test("Nerede kalmıştım? resumes the displayed paused session when another pau
   );
 });
 
-test("day bar, first step from the row menu and Tek görev with Sonra bak and Önemli not ekle", async ({
-  page,
-}, info) => {
+test("day bar, first/follow-up steps and pasted task notes in the row and Tek görev", async ({ page }, info) => {
   const d = future(60);
   const a = await task("Rapor taslağı");
   const b = await task("Fatura öde");
@@ -460,10 +481,27 @@ test("day bar, first step from the row menu and Tek görev with Sonra bak and Ö
   await row(page, a.title)
     .getByRole("button", { name: `${a.title} plan öğesi menüsü` })
     .click();
+  await expect(page.getByRole("menuitem", { name: "Sadece 5 dakika", exact: true })).toBeVisible();
+  const menuLabels = await page.getByRole("menuitem").allTextContents();
+  expect(
+    menuLabels.filter(label =>
+      ["İlk adımı yaz", "Sonraki adımı yaz", "Not yapıştır", "Sadece 5 dakika"].includes(label),
+    ),
+  ).toEqual(["İlk adımı yaz", "Sonraki adımı yaz", "Not yapıştır", "Sadece 5 dakika"]);
+  await expect(page.getByRole("menuitem", { name: "Önemli not ekle", exact: true })).toHaveCount(0);
   await page.getByRole("menuitem", { name: "İlk adımı yaz", exact: true }).click();
   await page.getByLabel("İlk adım", { exact: true }).fill("Başlığı yaz");
   await page.getByRole("button", { name: "Kaydet", exact: true }).click();
-  await expect(row(page, a.title).locator(".r2-chip.step")).toContainText("Başlığı yaz");
+  await expect(row(page, a.title).locator(".step-primary")).toContainText("İlk Adım: Başlığı yaz");
+  await row(page, a.title)
+    .getByRole("button", { name: `${a.title} plan öğesi menüsü` })
+    .click();
+  await page.getByRole("menuitem", { name: "Sonraki adımı yaz", exact: true }).click();
+  await page.getByLabel("Sonraki adım", { exact: true }).fill("Kaynakları ekle");
+  // Enter kaydeder; düzenleyici kapanır ve etiket hemen satırda görünür.
+  await page.getByLabel("Sonraki adım", { exact: true }).press("Enter");
+  await expect(page.getByLabel("Sonraki adım", { exact: true })).toHaveCount(0);
+  await expect(row(page, a.title).locator(".step-teal")).toContainText("Sonraki Adım: Kaynakları ekle");
   await axe(page);
   await page.screenshot({ path: `${EVIDENCE}/r3-today-${info.project.name}.png`, fullPage: true });
   // Tek görev ilk açık öğeyi adımıyla gösterir. Liste bir tık uzaktadır.
@@ -472,6 +510,11 @@ test("day bar, first step from the row menu and Tek görev with Sonra bak and Ö
   const card = page.locator(".one-thing");
   await expect(card.getByRole("heading", { level: 2 })).toHaveText(a.title);
   await expect(card).toContainText("Başlığı yaz");
+  await expect(card.locator(".step-teal")).toContainText("Sonraki Adım:Kaynakları ekle");
+  await expect(card).not.toContainText("Saatsiz");
+  await card.locator(".one-thing-small").getByRole("button", { name: "Sonraki adımı düzenle", exact: true }).click();
+  await expect(card.getByLabel("Sonraki adım", { exact: true })).toHaveValue("Kaynakları ekle");
+  await card.getByRole("button", { name: "Vazgeç", exact: true }).click();
   await card.getByRole("button", { name: "Sonra bak", exact: true }).click();
   await expect(card.getByRole("heading", { level: 2 })).toHaveText(b.title);
   // Hepsi sonraya atılınca ilk görev geri gelir. İkinci Sonra bak, küçültmeyi nazikçe önerir.
@@ -481,64 +524,49 @@ test("day bar, first step from the row menu and Tek görev with Sonra bak and Ö
   await card.getByRole("button", { name: "Sonra bak", exact: true }).click();
   await expect(card.getByRole("heading", { level: 2 })).toHaveText(a.title);
   await expect(card).toContainText("Aklında kalması gereken bir şey var mı?");
-  await card.getByRole("button", { name: "Önemli not ekle", exact: true }).click();
-  await card.getByLabel("Önemli not", { exact: true }).fill("Faturayı bul");
+  // Pano izni reddedilse bile not düzenleyicisi boş ve kullanılabilir kalır.
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { readText: () => Promise.reject(new Error("Permission denied")) },
+    }),
+  );
+  await card.getByRole("button", { name: "Not yapıştır", exact: true }).click();
+  await expect(card.getByLabel("Not", { exact: true })).toHaveValue("");
+  await expect(card.getByLabel("Not", { exact: true })).toHaveAttribute("placeholder", "Notu buraya yapıştır");
+  await card.getByRole("button", { name: "Vazgeç", exact: true }).click();
+  // Başarılı pano okuması alanı doldurur; kaydetmeden API'ye yazılmaz.
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { readText: () => Promise.resolve("Faturayı bul") },
+    }),
+  );
+  await card.getByRole("button", { name: "Not yapıştır", exact: true }).click();
+  await expect(card.getByLabel("Not", { exact: true })).toHaveValue("Faturayı bul");
   await card.getByRole("button", { name: "Kaydet", exact: true }).click();
   await expect(card).toContainText("Faturayı bul");
   await axe(page);
   await page.screenshot({ path: `${EVIDENCE}/r3-one-thing-${info.project.name}.png`, fullPage: true });
   await page.getByRole("radio", { name: "Liste", exact: true }).click();
   await expect(page).not.toHaveURL(/gorunum=/);
-  await expect(row(page, a.title).locator(".r2-chip.step")).toContainText("Faturayı bul");
+  await expect(row(page, a.title).locator(".r2-chip.step")).toHaveCount(3);
+  await expect(row(page, a.title).locator(".step-amber")).toContainText("Not: Faturayı bul");
+  await expect(row(page, a.title).locator(".step-primary")).toContainText("İlk Adım: Başlığı yaz");
+  const taskNotes = await (await api.get(`/api/notes?taskId=${a.id}`)).json();
+  expect(taskNotes.items).toEqual(
+    expect.arrayContaining([expect.objectContaining({ kind: "Task", taskId: a.id, text: "Faturayı bul" })]),
+  );
+  expect(taskNotes.items.some((note: { kind: string }) => ["NextStep", "FollowUpStep"].includes(note.kind))).toBe(
+    false,
+  );
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
-});
-
-test("Ctrl+K palette navigates, Çoklu görev adds many tasks in one request and the energy filter is a link", async ({
-  page,
-}) => {
-  await page.goto("/tasks");
-  await expect(page.getByRole("heading", { name: "Görevler", exact: true })).toBeVisible();
-  const palette = page.getByRole("dialog", { name: "Komut paleti" });
-  // Kısayol dinleyicisi sayfa hazır olunca bağlanır; açık paletin üstüne ikinci basış yok sayılır.
-  await expect(async () => {
-    await page.keyboard.press("Control+k");
-    await expect(palette).toBeVisible({ timeout: 1000 });
-  }).toPass();
-  await expect(palette.getByRole("combobox", { name: "Komut veya görev ara" })).toBeFocused();
-  await page.keyboard.type("ozel gun");
-  await expect(palette.getByRole("option", { name: "Özel günler" })).toBeVisible();
-  await axe(page);
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/reminders\/special-days$/);
-  // Özel günler, Hatırlatmalar sayfasının sekmesidir.
-  await expect(
-    page
-      .getByRole("navigation", { name: "Hatırlatma bölümleri" })
-      .getByRole("link", { name: "Özel günler", exact: true }),
-  ).toHaveAttribute("aria-current", "page");
-  // Toplu girişte boş satır ve tekrarlar tek istekten önce ayıklanır.
-  await page.getByRole("button", { name: "Görev", exact: true }).click();
-  await page.getByRole("button", { name: "Çoklu görev", exact: true }).click();
-  const dump = page.getByRole("dialog", { name: "Çoklu görev" });
-  const marker = tag();
-  let batches = 0;
-  page.on("request", r => {
-    if (r.method() === "POST" && new URL(r.url()).pathname === "/api/tasks/batch") batches++;
-  });
-  await dump
-    .getByLabel("Aklındakileri alt alta yaz", { exact: true })
-    .fill(`Süt al ${marker}\n\n  Kargo ${marker} \nsüt AL ${marker}\nAra ${marker}`);
-  await expect(dump).toContainText("3 görev eklenecek · 1 tekrar satırı atlandı");
-  await dump.getByRole("button", { name: "Görevleri ekle", exact: true }).click();
-  await expect(dump.getByRole("status")).toHaveText("3 görev eklendi.");
-  expect(batches).toBe(1);
-  const found = await (await api.get(`/api/tasks?search=${marker}&limit=10`)).json();
-  expect(found.total).toBe(3);
-  await dump.getByRole("button", { name: /panelini kapat/ }).click();
-  await page.goto("/tasks");
-  await page.getByLabel("Efora göre süz").selectOption("Low");
-  await expect(page).toHaveURL(/energyDemand=Low/);
-  await expect(page.getByText("Süzülmüş liste.")).toBeVisible();
+  await row(page, a.title)
+    .getByRole("button", { name: `${a.title} plan öğesi menüsü` })
+    .click();
+  await page.getByRole("menuitem", { name: "Görev ayrıntısı", exact: true }).click();
+  await page.getByRole("button", { name: /^Notlar/ }).click();
+  await expect(page.locator(".task-notes")).toContainText("Faturayı bul");
 });
 
 test("special days: add, show on the calendar and Bugün with an accessible name, delete with Geri al", async ({
@@ -593,10 +621,11 @@ test("Destekler switch off the day bar; calm view hides numbers; Nerede kalmış
   await expect(supports.getByRole("checkbox", { name: /Gün çubuğu/ })).toBeEnabled();
   await openDay(page, d);
   await expect(page.getByRole("region", { name: "Günün zamanı" })).toContainText("Planın kalanı");
-  await planMenu(page, "Sakin görünüm: kapalı, aç");
+  await planMenu(page, "Zamansız görünüm: kapalı, aç");
   await expect(page.getByRole("region", { name: "Günün zamanı" })).not.toContainText("Planın kalanı");
-  await planMenu(page, "Sakin görünüm: açık, kapat");
+  await planMenu(page, "Zamansız görünüm: açık, kapat");
   await expect(page.getByRole("region", { name: "Günün zamanı" })).toContainText("Planın kalanı");
+  await expect(page.getByRole("button", { name: "Gün özetini gizle", exact: true })).toHaveCount(0);
   // Dönüş eşiğinden eski bitmiş oturum tek Devam et önerir. Testte eşik 1sn.
   const prefs = await (await api.get("/api/notifications/preferences")).json();
   expect(

@@ -21,6 +21,12 @@ test("N opens a compact centered capture, keeps typing safe and offers a small �
   await page.goto("/tasks");
   const heading = page.getByRole("heading", { name: "Görevler", exact: true });
   await expect(heading).toBeVisible();
+  const desktop = page.viewportSize()!.width >= 768;
+  const opener = page.getByRole("button", { name: desktop ? "Hızlı ekle" : "Görev", exact: true });
+  await expect(opener).toBeVisible();
+  await expect(opener).toHaveAttribute("aria-keyshortcuts", "N");
+  await expect(page.locator(desktop ? ".quick-open" : ".sidebar-quick-add")).toBeHidden();
+  await expect(page.locator(".mobile-page-title")).toHaveCount(0);
   await heading.focus();
   const quick = page.getByRole("dialog", { name: "Hızlı görev ekle", exact: true });
   await expect(async () => {
@@ -73,7 +79,7 @@ test("N opens a compact centered capture, keeps typing safe and offers a small �
   await expect(multiple.getByRole("status")).toHaveText("2 görev eklendi.");
   expect(batches).toBe(1);
   await page.keyboard.press("Escape");
-  await expect(page.locator(".quick-open")).toBeFocused();
+  await expect(opener).toBeFocused();
   await page.keyboard.press("Control+k");
   const palette = page.getByRole("dialog", { name: "Komut paleti", exact: true });
   await palette.getByRole("combobox").fill("çoklu görev");
@@ -87,4 +93,56 @@ test("N opens a compact centered capture, keeps typing safe and offers a small �
   await expect(search).toHaveValue("n");
   await expect(quick).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test("sidebar counts wait until after bootstrap, preserve link names and refresh after quick add", async ({ page }) => {
+  test.setTimeout(45_000);
+  const owner = await FocusFixture.create();
+  try {
+    await owner.task();
+    const pool = await owner.api.post("/api/pools", { data: { name: `Havuz ${randomUUID()}`, description: null } });
+    expect(pool.status()).toBe(201);
+    await owner.login(page);
+    const reads: string[] = [];
+    page.on("request", request => {
+      const url = new URL(request.url());
+      if (
+        request.method() === "GET" &&
+        ["/api/tasks", "/api/pools"].includes(url.pathname) &&
+        url.searchParams.get("limit") === "1"
+      )
+        reads.push(url.pathname);
+    });
+    await page.goto("/planning");
+    await expect(page.getByRole("heading", { name: "Gün Planlama", level: 1 })).toBeVisible();
+    await page.waitForTimeout(10_000);
+    expect(reads).toEqual([]);
+    if (page.viewportSize()!.width < 768) {
+      await page.waitForTimeout(3_000);
+      expect(reads).toEqual([]);
+      const mobile = page.getByRole("navigation", { name: "Mobil gezinme", exact: true });
+      await expect(mobile.getByRole("link", { name: "Görevler", exact: true })).not.toHaveAttribute("aria-describedby");
+      await page.getByRole("button", { name: "Daha fazla", exact: true }).click();
+      const more = page.getByRole("navigation", { name: "Diğer bölümler", exact: true });
+      await expect(more.getByRole("link", { name: "Havuz", exact: true })).not.toHaveAttribute("aria-describedby");
+      return;
+    }
+    const sidebar = page.getByRole("navigation", { name: "Çalışma alanı", exact: true });
+    const tasks = sidebar.getByRole("link", { name: "Görevler", exact: true });
+    const pools = sidebar.getByRole("link", { name: "Havuz", exact: true });
+    await expect(tasks).toHaveAccessibleDescription("1 açık görev");
+    await expect(pools).toHaveAccessibleDescription("1 havuz");
+    await expect(tasks.locator(".sidebar-link-count")).toHaveText("1");
+    await expect(pools.locator(".sidebar-link-count")).toHaveText("1");
+    expect(reads.sort()).toEqual(["/api/pools", "/api/tasks"]);
+    await page.getByRole("button", { name: "Hızlı ekle", exact: true }).click();
+    const quick = page.getByRole("dialog", { name: "Hızlı görev ekle", exact: true });
+    await quick.getByRole("textbox", { name: "Aklındaki işi yaz", exact: true }).fill(`Sayaç ${randomUUID()}`);
+    await quick.getByRole("textbox", { name: "Aklındaki işi yaz", exact: true }).press("Enter");
+    await expect(quick.getByRole("status")).toContainText("Görev eklendi.");
+    await page.keyboard.press("Escape");
+    await expect(tasks).toHaveAccessibleDescription("2 açık görev");
+  } finally {
+    await owner.api.dispose();
+  }
 });

@@ -96,6 +96,14 @@ async function audit(page: Page, name: string) {
   expect(result.violations.map(item => ({ id: item.id, targets: item.nodes.map(node => node.target) }))).toEqual([]);
   expect(result.incomplete.map(item => ({ id: item.id, targets: item.nodes.map(node => node.target) }))).toEqual([]);
 }
+async function openHours(page: Page) {
+  await openAccountMenu(page);
+  await page.getByRole("menuitem", { name: "Ayarlar", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Ayarlar" })
+    .getByRole("button", { name: "Saat ve çalışma günü", exact: true })
+    .click();
+}
 const save = (page: Page) => page.getByRole("button", { name: "Kaydet", exact: true });
 async function saved(page: Page) {
   await expect(
@@ -135,10 +143,10 @@ test("empty calendar, version zero, full document, overlaps, exceptions and mobi
   await page.goto("/planning");
   await firstRead;
   writeFileSync(`${EVIDENCE}/preferences-initial-network-${info.project.name}.json`, JSON.stringify(reads, null, 2));
-  await expect(page.getByText("Henüz haftalık çalışma saati belirlemedin.", { exact: false })).toBeVisible();
+  await expect(page.locator(".day-hours-card")).toHaveCount(0);
   expect((await current()).version).toBe(0);
   expect(commands).toHaveLength(0);
-  await page.getByRole("link", { name: "Çalışma saatlerini belirle" }).click();
+  await openHours(page);
   await expect(page.getByRole("combobox", { name: "Saat dilimi", exact: true })).toHaveValue("Europe/Istanbul");
   await expect(page.getByText("Saat belirlenmedi", { exact: true })).toHaveCount(7);
   await expect(save(page)).toBeDisabled();
@@ -248,7 +256,7 @@ test("draft navigation and logout cancellation, stale conflict and explicit reco
 }, info) => {
   await seed();
   await page.goto("/planning");
-  await page.getByRole("link", { name: "Çalışma saatlerini belirle" }).click();
+  await openHours(page);
   await (await zoneField(page)).selectOption("UTC");
   await expect.poll(() => page.evaluate(() => !!history.state?.adhdUnsaved)).toBe(true);
   // Ayarlar penceredir; arka plandaki gezinme pasif. Taslak pencereyi kapatırken ve geçmişte geri giderken korunur.
