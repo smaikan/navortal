@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PublicFrame } from "../../components/layout/public-frame";
-import { publicMetadata } from "../../lib/seo";
+import { breadcrumbData, publicMetadata, webPageData } from "../../lib/seo";
 import { legalLinks, type LegalPath } from "./links";
 import { legalProfile } from "./profile";
 import styles from "./legal.module.css";
@@ -24,8 +24,18 @@ export function LegalFrame({
   intro: string;
   children: React.ReactNode;
 }) {
+  const ready = legalProfile().ready;
+  const pageJsonLd = ready ? webPageData(path, title, intro, path === "/contact" ? "ContactPage" : "WebPage") : null;
+  const crumbsJsonLd = ready
+    ? breadcrumbData([
+        { name: "Ana sayfa", path: "/" },
+        { name: title, path },
+      ])
+    : null;
   return (
     <PublicFrame title={title} intro={intro}>
+      {pageJsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: pageJsonLd }} />}
+      {crumbsJsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: crumbsJsonLd }} />}
       <div className={styles.layout}>
         <nav className={styles.navigation} aria-label="Gizlilik ve kullanım">
           {legalLinks.map(link => (
@@ -35,8 +45,8 @@ export function LegalFrame({
           ))}
         </nav>
         <article className={styles.article}>
-          <p className={styles.version}>Son güncelleme: 7 Kasım 2026 · Sürüm 3</p>
-          {!legalProfile().ready && (
+          <p className={styles.version}>Son güncelleme: 27 Kasım 2026 · Sürüm 4</p>
+          {!ready && (
             <aside className={styles.draft} aria-label="Metin durumu">
               <strong>Yayın öncesi taslak</strong>
               <p>

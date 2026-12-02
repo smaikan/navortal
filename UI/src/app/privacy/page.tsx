@@ -75,9 +75,13 @@ export default function Privacy() {
       <section>
         <h2>Verilerin hakkında talep</h2>
         <p>
-          Çıkış yapmak verilerini silmez. Erişim, düzeltme ve silme talepleri için{" "}
-          <Link href="/contact">İletişim ve KVKK başvurusu</Link> sayfasını kullanabilirsin. Henüz uygulama içinde bir
-          hesabı kalıcı olarak silme düğmesi bulunmuyor.
+          Çıkış yapmak verilerini silmez. Hesabını ve verilerini Ayarlar › Hesap › Hesabı sil bölümünden parolanı
+          onaylayarak kalıcı olarak silebilirsin; hesabında parola yoksa aynı yerden önce parola oluştur. Silme geri
+          alınamaz. Daha önce alınmış yedeklerde kayıtlarının bir kopyası kalabilir.
+        </p>
+        <p>
+          Erişim, düzeltme ve diğer silme taleplerin için <Link href="/contact">İletişim ve KVKK başvurusu</Link>{" "}
+          sayfasını kullanabilirsin.
         </p>
       </section>
     </LegalFrame>

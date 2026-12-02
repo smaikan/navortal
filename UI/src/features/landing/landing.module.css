@@ -84,6 +84,7 @@
 .productWindow {
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   height: 640px;
   overflow: hidden;
   border: 1px solid var(--divider);
@@ -96,15 +97,62 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   padding: 18px 12px 14px;
   border-right: 1px solid var(--divider);
+}
+.mockBrandRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.mockBell {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  color: var(--muted);
+}
+.mockQuickAdd {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin-bottom: 10px;
+  padding: 0 10px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 14px;
+}
+.mockQuickAdd kbd {
+  margin-left: auto;
+  padding: 0 5px;
+  border: 1px solid var(--divider);
+  border-radius: 4px;
+  background: var(--page);
+  color: var(--muted);
+  font: 500 11px var(--font-ui);
+}
+.navCount {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.mockNavActive .navCount {
+  color: inherit;
 }
 .mockBrand {
   display: flex;
   align-items: center;
   gap: 10px;
   height: 40px;
-  margin-bottom: 14px;
   padding: 0 12px;
   font-size: 15px;
   font-weight: 600;
@@ -119,7 +167,7 @@
   justify-content: flex-start;
   gap: 12px;
   width: 100%;
-  min-height: 36px;
+  min-height: 33px;
   padding: 0 12px;
   border: 0;
   border-radius: var(--radius);
@@ -218,7 +266,7 @@ button.mockNavActive:hover {
   min-height: 0;
 }
 .mockTopbar {
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: flex-end;
   gap: 16px;
@@ -254,7 +302,7 @@ button.mockNavActive:hover {
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  padding: 8px 36px 0;
+  padding: 22px 36px 0;
 }
 .scene:not([hidden]) {
   animation: scene-in var(--dur-panel) ease-out;
@@ -537,6 +585,366 @@ button.mockNavActive:hover {
 .planMore {
   display: flex;
   color: var(--muted);
+}
+/* Gün özeti satırı, Şimdi kartı ve adım etiketleri gerçek Gün Planlama ile aynı düzende. */
+.capacityDone {
+  margin-left: auto;
+}
+.meter {
+  position: relative;
+  height: 4px;
+  margin-bottom: 14px;
+}
+.meter > span {
+  width: 38%;
+}
+.meter::after {
+  position: absolute;
+  top: 50%;
+  left: 38%;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--primary);
+  content: "";
+  transform: translate(-50%, -50%);
+}
+.nowCard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 10px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+}
+.nowCopy {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.nowWhen {
+  color: var(--primary-text);
+  font-size: 12px;
+  font-weight: 650;
+}
+.nowCopy strong {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nowMeta {
+  color: var(--muted);
+  font-size: 12px;
+}
+.nowActions {
+  display: flex;
+  gap: 8px;
+}
+.nowFive,
+.nowStart {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.nowFive {
+  border: 1px solid var(--divider);
+  background: var(--surface);
+  color: var(--primary-text);
+}
+.nowStart {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.planRowNext {
+  background: var(--primary-soft);
+}
+.planRowNext .planTitle {
+  color: var(--primary-text);
+  font-weight: 600;
+}
+.planRowActive {
+  background: transparent;
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+.planHints {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 6px;
+}
+.planHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.planHint strong {
+  font-weight: 650;
+}
+.hintFirst {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+.hintFollowUp {
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+.hintNote {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.planNextActions {
+  display: flex;
+  gap: 6px;
+}
+.planStart,
+.planFive {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.planStart {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.planFive {
+  background: var(--surface);
+  color: var(--primary-text);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+.groupLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: none;
+}
+.capacity {
+  max-width: none;
+}
+/* Gerçek sayfanın üst kısmı pencereye sığsın diye sahne takvimdeki gibi oranlı küçülür. */
+.planZoom {
+  zoom: 0.86;
+}
+.planRowNext {
+  grid-template-columns: 16px minmax(0, 1fr) 50px auto 20px;
+}
+.groupAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+}
+.suggestCard {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+  padding: 12px 16px 4px;
+  border: 1px solid var(--divider);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.suggestHead {
+  font-size: 14px;
+  font-weight: 650;
+}
+.suggestLead {
+  margin: 2px 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.suggestCard .suggestRow {
+  padding: 8px 0;
+  border-top: 1px solid var(--divider);
+  border-radius: 0;
+}
+.suggestText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.suggestCard .suggestTitle {
+  font-weight: 600;
+}
+.suggestCard .suggestAdd {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+
+/* Görevler örneği: gerçek ağaç satırları gibi yumuşak, ince ayırıcılı. */
+.tasksHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.tasksHead .sceneTitle {
+  margin: 0 auto 0 0;
+}
+.tasksSearch,
+.tasksFilter,
+.tasksAdd {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.tasksSearch {
+  width: 170px;
+  border: 1px solid var(--control);
+  color: var(--muted);
+}
+.tasksFilter {
+  border: 1px solid var(--control);
+  font-weight: 500;
+}
+.tasksAdd {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 650;
+}
+.tasksChips {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.tasksChips > span {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--divider);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.tasksChips > .tasksChipOn {
+  border-color: transparent;
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+.treeList {
+  display: flex;
+  flex-direction: column;
+}
+.treeRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--divider);
+  font-size: 14px;
+}
+.treeToggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  color: var(--muted);
+}
+.treeToggle i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--control);
+}
+.treeOpen {
+  display: flex;
+  transform: rotate(90deg);
+}
+.treeTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.treeDone .treeTitle {
+  color: var(--muted);
+  font-weight: 500;
+  text-decoration: line-through;
+}
+.treeDone .treeToggle {
+  color: var(--primary-text);
+}
+.treeProgress {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.treeProgress > span {
+  width: 64px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--raised);
+}
+.treeProgress i {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+}
+.treeEstimate {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 64px;
+  justify-content: flex-end;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.treeAdd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  color: var(--muted);
+  font-size: 13px;
 }
 .addRow {
   display: flex;
@@ -1372,6 +1780,119 @@ button.mockNavActive:hover {
   font-weight: 600;
 }
 
+.routineTitle {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+/* Ürün özeti ve sık sorulan sorular. */
+.overview,
+.faq {
+  margin: 72px auto 0;
+  padding: 0 24px;
+}
+.overview {
+  max-width: 1168px;
+}
+.faq {
+  max-width: 880px;
+}
+.sectionIntro {
+  max-width: 72ch;
+  margin: 0 auto;
+  text-align: center;
+}
+.sectionIntro h2 {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.sectionIntro p {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.overviewGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.overviewGrid li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.overviewGrid h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+.overviewGrid p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.overviewLinks,
+.faqMore {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+  margin: 20px 0 0;
+}
+.overviewLinks a,
+.faqMore a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--primary-text);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.overviewLinks a:hover,
+.faqMore a:hover {
+  text-decoration: underline;
+}
+.faqList {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+.faqItem {
+  padding: 20px 22px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.faqItem h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+}
+.faqItem p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
 /* Kapanış alanı. */
 .closing {
   display: flex;
@@ -1467,7 +1988,8 @@ button.mockNavActive:hover {
   .noteSections .note:nth-child(n + 3) {
     display: none;
   }
-  .steps {
+  .steps,
+  .overviewGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -1519,6 +2041,7 @@ button.mockNavActive:hover {
     flex: 1;
   }
   .mockTopbar {
+    display: flex;
     flex: none;
     justify-content: flex-start;
     height: 52px;
@@ -1781,7 +2304,9 @@ button.mockNavActive:hover {
     font-size: 13px;
     line-height: 20px;
   }
-  .workflow {
+  .workflow,
+  .overview,
+  .faq {
     padding-inline: 20px;
   }
   .steps li {
@@ -1820,5 +2345,69 @@ button.mockNavActive:hover {
   .daySpecial {
     padding: 0;
     min-height: 12px;
+  }
+}
+
+/* Önizlemenin yeni parçaları dar pencerede. */
+@media (max-width: 1000px) {
+  .planZoom {
+    zoom: 0.8;
+  }
+  .tasksSearch {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .planZoom {
+    zoom: 1;
+  }
+  .nowCard {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  .nowCopy strong {
+    font-size: 15px;
+  }
+  .nowActions {
+    width: 100%;
+  }
+  .nowFive,
+  .nowStart {
+    flex: 1;
+    justify-content: center;
+  }
+  .planRowNext {
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+  }
+  .planNextActions {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .planFive {
+    display: none;
+  }
+  .planHint {
+    font-size: 11px;
+  }
+  .suggestCard {
+    padding-inline: 12px;
+  }
+  .tasksAdd span,
+  .tasksProgressBar {
+    display: none;
+  }
+  .tasksAdd {
+    width: 32px;
+    justify-content: center;
+    padding: 0;
+    font-size: 0;
+  }
+  .treeProgress > span {
+    display: none;
+  }
+  .treeRow {
+    gap: 8px;
+    padding-inline: 6px;
   }
 }

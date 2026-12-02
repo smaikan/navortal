@@ -1,16 +1,25 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { legalLinks } from "../../src/features/legal/links";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import {
+  breadcrumbData,
+  faqData,
+  howToData,
   isIndexablePublicPath,
   publicMetadata,
   publicMetadataAssetPaths,
+  publicPageModified,
   publicPaths,
   siteDescription,
   siteSettings,
+  siteTitle,
   structuredData,
+  webPageData,
   websiteData,
 } from "../../src/lib/seo";
+import { allHelpFaq, homeFaq, howToSteps } from "../../src/features/landing/public-content";
 import robots from "../../src/app/robots";
 import sitemap from "../../src/app/sitemap";
 import { proxy } from "../../src/proxy";
@@ -73,7 +82,7 @@ describe("public deployment opt-in", () => {
   });
   it("describes the home page consistently and identifies the brand rather than offering the domain as its name", () => {
     const meta = publicMetadata("/", "Navortal", siteDescription, production);
-    expect(meta.title).toEqual({ absolute: "Navortal | Görev Yönetimi, Gün Planlama ve Pomodoro" });
+    expect(meta.title).toEqual({ absolute: siteTitle });
     expect(meta.description).toBe(siteDescription);
     expect(meta.openGraph).toMatchObject({ siteName: "Navortal", description: siteDescription });
     expect(meta.twitter).toMatchObject({ description: siteDescription });
@@ -82,6 +91,12 @@ describe("public deployment opt-in", () => {
     expect(website).toMatchObject({ "@type": "WebSite", name: "Navortal", url: `${production.SITE_URL}/` });
     expect(website.alternateName).not.toContain("navortal.com.tr");
     expect(website.publisher["@id"]).toBe(app.publisher["@id"]);
+    expect(app.publisher.logo).toMatchObject({
+      "@type": "ImageObject",
+      url: `${production.SITE_URL}/icon-maskable-512.png`,
+      width: 512,
+      height: 512,
+    });
     expect(websiteData({})).toBeNull();
   });
   it.each(publicPaths)("uses the exact reviewed route for %s", path => {
@@ -164,4 +179,85 @@ it("redirects legacy pages with query preserved and strips reset query secrets b
   expect(reset.status).toBe(303);
   expect(reset.headers.get("location")).toBe("https://host.example.test/reset-password");
   expect(reset.headers.get("referrer-policy")).toBe("no-referrer");
+});
+
+describe("GEO readiness and drift checks", () => {
+  it("keeps llms.txt and llms-full.txt crawlable without noindex headers and aligned with publicPaths", () => {
+    expect(publicMetadataAssetPaths).toContain("/llms.txt");
+    expect(publicMetadataAssetPaths).toContain("/llms-full.txt");
+    settings(production);
+    for (const asset of ["/llms.txt", "/llms-full.txt"]) {
+      expect(proxy(new NextRequest(`https://host.example.test${asset}`)).headers.get("X-Robots-Tag")).toBeNull();
+    }
+    const llms = readFileSync(resolve(process.cwd(), "public/llms.txt"), "utf8");
+    const llmsFull = readFileSync(resolve(process.cwd(), "public/llms-full.txt"), "utf8");
+    expect(llms).toMatch(/^# Navortal/m);
+    expect(llms).toMatch(/^> /m);
+    expect(llms).toContain("https://www.navortal.com.tr/llms-full.txt");
+    expect(llmsFull).toMatch(/^# Navortal/m);
+    expect(llmsFull.split(/\s+/).length).toBeGreaterThan(300);
+    for (const path of publicPaths) {
+      const expectedUrl = new URL(path, "https://www.navortal.com.tr").href;
+      expect(llms).toContain(expectedUrl);
+      expect(llmsFull).toContain(expectedUrl);
+    }
+    const listedUrls = [...llms.matchAll(/https:\/\/www\.navortal\.com\.tr[^\s)\]]*/g)].map(match => match[0]);
+    const allowedUrls = new Set([
+      ...publicPaths.map(path => new URL(path, "https://www.navortal.com.tr").href),
+      "https://www.navortal.com.tr/llms-full.txt",
+    ]);
+    for (const url of listedUrls) expect(allowedUrls.has(url)).toBe(true);
+  });
+
+  it("emits rich, connected JSON-LD schemas for public pages and omits them without SITE_URL", () => {
+    const app = JSON.parse(structuredData(siteDescription, production)!);
+    expect(app.featureList.length).toBeGreaterThanOrEqual(6);
+    expect(app.publisher.contactPoint).toMatchObject({ "@type": "ContactPoint", email: "info@navortal.com.tr" });
+    expect(app.dateModified).toBe(publicPageModified["/"]);
+
+    const web = JSON.parse(websiteData(production)!);
+    expect(web.description).toBe(siteDescription);
+
+    const page = JSON.parse(webPageData("/features", "Özellikler", "Açıklama", "WebPage", production)!);
+    expect(page).toMatchObject({
+      "@type": "WebPage",
+      inLanguage: "tr",
+      dateModified: publicPageModified["/features"],
+      isPartOf: { "@id": `${production.SITE_URL}/#website` },
+      about: { "@id": `${production.SITE_URL}/#application` },
+    });
+
+    const crumbs = JSON.parse(
+      breadcrumbData(
+        [
+          { name: "Ana sayfa", path: "/" },
+          { name: "Özellikler", path: "/features" },
+        ],
+        production,
+      )!,
+    );
+    expect(crumbs["@type"]).toBe("BreadcrumbList");
+    expect(crumbs.itemListElement).toHaveLength(2);
+
+    const faq = JSON.parse(faqData("/help", allHelpFaq, production)!);
+    expect(faq["@type"]).toBe("FAQPage");
+    expect(faq.mainEntity).toHaveLength(allHelpFaq.length);
+    expect(JSON.parse(faqData("/", homeFaq, production)!).mainEntity).toHaveLength(homeFaq.length);
+
+    const guide = JSON.parse(howToData("/how-it-works", "Nasıl çalışır?", "Açıklama", howToSteps, production)!);
+    expect(guide["@type"]).toBe("HowTo");
+    expect(guide.step).toHaveLength(howToSteps.length);
+
+    expect(webPageData("/features", "Özellikler", "Açıklama", "WebPage", {})).toBeNull();
+    expect(breadcrumbData([{ name: "Ana sayfa", path: "/" }], {})).toBeNull();
+    expect(faqData("/help", allHelpFaq, {})).toBeNull();
+    expect(howToData("/how-it-works", "Nasıl çalışır?", "Açıklama", howToSteps, {})).toBeNull();
+  });
+
+  it("assigns explicit ISO revision dates in sitemap without synthetic runtime dates", () => {
+    settings(production);
+    for (const entry of sitemap()) {
+      expect(entry.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
 });

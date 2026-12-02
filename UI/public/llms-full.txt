@@ -1,0 +1,84 @@
+# Navortal — Kapsamlı Ürün Özeti
+
+> Navortal (https://www.navortal.com.tr/), görevlerini küçük adımlara bölmene, gününü gerçekçi biçimde planlamana ve gerçek çalışmanı takip etmene yardım eden ücretsiz, reklamsız ve Türkçe bir kişisel planlama uygulamasıdır.
+
+Son güncelleme: 2026-12-01
+Dil: Türkçe (`tr`)
+Fiyatlandırma: Tamamen ücretsiz (abonelik, ücretli kademe, ödeme veya reklam yok)
+Platform: Web uygulaması (masaüstü ve mobil tarayıcılar) + PWA (ana ekrana kurulabilir)
+İletişim: info@navortal.com.tr
+
+---
+
+## 1. Navortal Nedir ve Kimler İçindir?
+
+Navortal; yapılacak işleri, günlük zaman planını, gerçek çalışma süresini, tekrar eden rutinleri ve notları tek çalışma alanında birleştiren kişisel bir planlayıcıdır.
+
+Günlük işlerini, uzun soluklu projelerini veya kişisel alışkanlıklarını düzenli tutmak isteyen herkes için tasarlanmıştır. Özellikle dağınık günlerde yükü azaltmaya odaklanır: büyük bir görevi alt adımlara bölmeyi kolaylaştırır, günün gerçek kapasitesini gösterir, Tek görev görünümü ile dikkat dağıtıcı kalabalığı azaltır ve plan bozulduğunda suçluluk üretmeden yeniden planlamaya izin verir. Bu yaklaşımı nedeniyle odaklanma güçlüğü, dikkat dağınıklığı, erteleme veya zaman körlüğü yaşayan kullanıcılar (Türkçe, ücretsiz ve DEHB dostu bir planlama aracı arayanlar dahil) için de pratik bir yardımcıdır.
+
+**Kapsam sınırı:** Navortal bir kişisel görev ve zaman planlama aracıdır; tıbbi tanı, tedavi veya sağlık kaydı hizmeti sunmaz.
+
+---
+
+## 2. Temel Tasarım İlkeleri
+
+Navortal'ın planlama ve zaman kuralları sunucu tarafında tutarlı biçimde uygulanır:
+
+1. **Görev, plan ve gerçek çalışma ayrıdır:** Bir görevi tanımlamak onu otomatik olarak bugünün planına koymaz. Bugün üzerinde çalışıp bitiremediğin bir işi yarına taşıdığında, bugün kaydettiğin gerçek çalışma süresi silinmez ve geçmiş günlerin analizi bozulmaz.
+2. **Bilinmeyen süre sıfır değildir:** Bir görevin veya alt görevin süre tahmini girilmediyse sistem onu "0 dakika" sayıp planı yanıltmaz; tahmin eksikliği açıkça gösterilir.
+3. **Sayaç görevi kendiliğinden kapatmaz:** Çalışma sayacı veya Pomodoro oturumunun süresi dolduğunda görevi tamamlama kararı kullanıcıya bırakılır. Tarayıcıyı kapatmak da açık çalışmayı bitirmez.
+4. **Otomatik planlama önerisi onay ister:** Kullanıcı çalışma saatlerini belirlediğinde sistem bir gün planı önerebilir; sabit bloklar korunur, önce/sonra farkı ve güne sığmayan işler açıkça gösterilir. Kullanıcı onaylamadan plan değişmez.
+5. **Şeffaf gizlilik ve ücretsiz erişim:** Uygulama kodunda reklam çerezi veya üçüncü taraf ziyaretçi analitiği yoktur. Uygulama sunucusu ve veritabanı Türkiye'de barındırılır. Hesap ve tüm kayıtlar Ayarlar › Hesap bölümünden kalıcı olarak silinebilir.
+
+---
+
+## 3. Özellikler ve Modüller
+
+- **Görevler ve Alt Görev Ağacı:** İstediğin derinlikte alt görev oluşturma, sürükle-bırak ve klavye ile sıralama, öncelik, efor düzeyi, ön koşullar ve alt görevlerden toplanan süre tahminleri.
+- **Gün Planlama:** Saatli zaman blokları ve saatsiz plan öğeleri, günün kalan kapasitesi ile planın kalan süresini karşılaştıran gün özeti, otomatik planlama önerisi ve güne sığmayan işler için açık uyarılar.
+- **Tek Görev ve Sakin Görünüm:** Listedeki diğer görevleri gizleyip yalnızca sıradaki tek işe odaklanma ve düşük görsel yoğunluklu sakin mod.
+- **Çalışma Sayacı ve Pomodoro:** Planlı veya plansız görevlerde gerçek çalışma oturumu başlatma, duraklatma, devam etme, sayfalar arası taşınan mini oynatıcı ve özelleştirilebilir odak/mola süreleri.
+- **Takvim ve Özel Günler:** Aylık ve haftalık görünümde geçmiş/gelecek gün planları ve doğum günü, yıl dönümü gibi özel günler.
+- **Rutinler:** Günlük, haftalık veya aylık tekrar eden işlerin otomatik olarak ilgili günlere yerleşmesi ve haftalık tutarlılık takibi.
+- **Projeler, Havuz ve Kategoriler:** Bitişi olan uzun soluklu işler için Projeler, henüz günü belli olmayan fikirler için Havuz ve renkli Kategoriler.
+- **Notlar:** Kısa, ayrıntılı veya açılır notlar; renkli kategori filtreleri ve doğrudan görevlere not bağlama.
+- **Eisenhower Matrisi:** Görevleri aciliyet ve önem ekseninde değerlendirip önceliklendirme.
+- **Çalışma ve Plan Analizi:** Gerçekleşen çalışma süresi, ilk plan vs. güncel plan vs. gerçekleşen karşılaştırması ve rutin tutarlılık grafikleri.
+- **Hatırlatmalar ve PWA:** Uygulama içi bildirimler, isteğe bağlı tarayıcı push bildirimleri (HTTPS + kullanıcı izni ile) ve çevrimdışı temel uygulama kabuğu.
+
+---
+
+## 4. Kullanım Akışı (İlk Görevden Gün Sonuna)
+
+1. **Hesap oluştur:** E-posta ve en az 6 karakter parola ile veya Google hesabıyla giriş yap. Boş, temiz bir çalışma alanı açılır.
+2. **Görev yaz ve gerekirse böl:** Başlıkla görevi ekle; büyük işleri alt görevlere ayır, hazır oldukça süre tahmini, öncelik, efor veya proje bağla.
+3. **Bugün için karar ver:** Görevi Gün Planlama ekranına saatli ya da saatsiz ekle veya Ayarlar'dan çalışma saatlerini tanımlayıp otomatik planlama önerisini incele.
+4. **Çalışmayı başlat:** Görev üzerinde çalışma sayacı veya Pomodoro başlat; gerekirse Tek görev görünümüne geç, duraklat ve devam et.
+5. **Gün sonunda gözden geçir:** Analiz ekranında planlanan ile gerçekleşeni karşılaştır; bitmeyen işleri geçmiş çalışmanı kaybetmeden yeniden planla.
+
+---
+
+## 5. Sık Sorulan Sorular Özeti
+
+- **Navortal ücretsiz mi?** Evet. Tamamen ücretsizdir; ücretli plan, abonelik, ödeme veya reklam yoktur.
+- **Mobil uygulaması var mı?** Web tarayıcısında çalışır ve destekleyen telefon/bilgisayarlarda ana ekrana PWA (ilerici web uygulaması) olarak eklenebilir.
+- **Navortal tıbbi bir araç mı?** Hayır. Yalnızca kişisel görev, gün planlama ve zaman takibi aracıdır; tanı veya tedavi sunmaz.
+- **Görev oluşturdum, neden gün planında yok?** Görev tanımı ile gün planı ayrı kayıtlardır; görevi ilgili güne Gün Planlama ekranından ekleyebilir veya plansız olarak doğrudan çalışmaya başlayabilirsin.
+- **Süre neden bilinmiyor görünüyor?** Görevin veya alt adımlarından birinin tahmini eksiktir; bilinmeyen süre sıfır kabul edilmez.
+- **Sayaç bitince görev tamamlanır mı?** Hayır. Sayaç süreyi ölçer; görevi tamamlamak ayrı bir karardır. Tarayıcı kapanınca da açık çalışma bitmez.
+- **Verilerim nerede saklanır ve hesabımı silebilir miyim?** Uygulama sunucusu ve veritabanı Türkiye'de barındırılır; reklam çerezi veya üçüncü taraf ziyaretçi analitiği yoktur. Hesabını ve verilerini Ayarlar › Hesap bölümünden parolanla onaylayarak kalıcı olarak silebilirsin.
+
+---
+
+## 6. Herkese Açık Sayfalar
+
+- Ana sayfa: https://www.navortal.com.tr/
+- Özellikler: https://www.navortal.com.tr/features
+- Nasıl çalışır?: https://www.navortal.com.tr/how-it-works
+- Kullanım yardımı: https://www.navortal.com.tr/help
+- Kullanım Koşulları: https://www.navortal.com.tr/terms
+- Gizlilik: https://www.navortal.com.tr/privacy
+- KVKK Aydınlatma Metni: https://www.navortal.com.tr/privacy-notice
+- Çerezler: https://www.navortal.com.tr/cookies
+- İletişim ve KVKK başvurusu: https://www.navortal.com.tr/contact
+- Kısa LLM indeksi: https://www.navortal.com.tr/llms.txt

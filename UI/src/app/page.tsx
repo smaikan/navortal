@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { PublicFrame } from "../components/layout/public-frame";
-import { publicMetadata, siteDescription, structuredData, websiteData } from "../lib/seo";
+import { faqData, publicMetadata, siteDescription, structuredData, websiteData } from "../lib/seo";
+import { homeCapabilities, homeFaq } from "../features/landing/public-content";
 import { ProductPreview } from "../features/landing/product-preview";
 import styles from "../features/landing/landing.module.css";
 
@@ -10,6 +11,7 @@ export const metadata = publicMetadata("/", "Navortal", description);
 export default function HomePage() {
   const data = structuredData(description);
   const website = websiteData();
+  const faq = faqData("/", homeFaq);
   return (
     <PublicFrame
       landing
@@ -28,6 +30,7 @@ export default function HomePage() {
     >
       {data && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: data }} />}
       {website && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: website }} />}
+      {faq && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faq }} />}
       {/* Sayfa kaydıkça güneş yayda ilerler. Yalnız CSS; ek JavaScript yok. */}
       <div className={styles.sky} aria-hidden="true">
         <div>
@@ -90,6 +93,50 @@ export default function HomePage() {
             </div>
           </li>
         </ol>
+      </section>
+      <section className={styles.overview} aria-labelledby="overview-title">
+        <div className={styles.sectionIntro}>
+          <h2 id="overview-title">Navortal nedir?</h2>
+          <p>
+            Navortal; görevlerini küçük adımlara bölmene, gününü gerçekçi biçimde planlamana ve gerçek çalışmanı takip
+            etmene yardım eden ücretsiz, reklamsız ve Türkçe bir kişisel planlama uygulamasıdır.
+          </p>
+          <p>
+            İşlerini, projelerini veya günlük rutinlerini sade bir çalışma alanında düzenlemek isteyen herkes için;
+            özellikle odaklanmanın ve nereden başlayacağını seçmenin zorlaştığı günlerde zihinsel yükü azaltacak biçimde
+            tasarlanmıştır. Doğrudan tarayıcıda çalışır, telefona veya bilgisayara uygulama (PWA) olarak eklenebilir.
+            Bir planlama aracıdır; tıbbi tanı veya tedavi hizmeti sunmaz.
+          </p>
+        </div>
+        <ul className={styles.overviewGrid}>
+          {homeCapabilities.map(item => (
+            <li key={item.title}>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </li>
+          ))}
+        </ul>
+        <p className={styles.overviewLinks}>
+          <Link href="/features">Tüm özellikleri incele</Link>
+          <Link href="/how-it-works">Kullanım akışını gör</Link>
+          <Link href="/help">Kullanım yardımını aç</Link>
+        </p>
+      </section>
+      <section className={styles.faq} aria-labelledby="faq-title">
+        <div className={styles.sectionIntro}>
+          <h2 id="faq-title">Sık sorulan sorular</h2>
+        </div>
+        <div className={styles.faqList}>
+          {homeFaq.map(item => (
+            <article key={item.question} className={styles.faqItem}>
+              <h3>{item.question}</h3>
+              <p>{item.answer}</p>
+            </article>
+          ))}
+        </div>
+        <p className={styles.faqMore}>
+          <Link href="/help">Diğer sorular için kullanım yardımını incele</Link>
+        </p>
       </section>
       <section className={styles.closing} aria-labelledby="closing-title">
         <h2 id="closing-title">Bugünün planını birkaç dakikada kur.</h2>

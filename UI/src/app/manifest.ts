@@ -3,7 +3,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Navortal",
     short_name: "Navortal",
-    description: "Görev, gün planı ve gerçek çalışma",
+    description: "Tüm işlerin, planların ve zamanın tek yerde.",
     lang: "tr",
     start_url: "/planning",
     scope: "/",

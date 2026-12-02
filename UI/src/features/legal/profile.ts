@@ -7,7 +7,7 @@ const operator = {
   hosting: "Uygulama sunucusu ve veritabanı Türkiye'de barındırılır.",
   mail: "Parola yenileme e-postaları Gmail SMTP hizmetiyle gönderilir. Gmail bir Google hizmetidir; e-posta adresin ve iletinin içeriği Türkiye dışında işlenebilir.",
   retention:
-    "Hesabın ve kaydettiğin içerikler otomatik olarak silinmez; hesabın açık kaldığı sürece saklanır. Belirli bir süre sonunda kullanılmayan hesapları silen bir işlem yoktur. Silme talebin kanundaki şartlara göre değerlendirilir.",
+    "Hesabın ve kaydettiğin içerikler otomatik olarak silinmez; hesabın açık kaldığı sürece saklanır. Belirli bir süre sonunda kullanılmayan hesapları silen bir işlem yoktur. Hesabını uygulama içinden kendin silebilirsin; diğer silme taleplerin kanundaki şartlara göre değerlendirilir.",
 };
 
 export function legalProfile(env: Record<string, string | undefined> = process.env) {

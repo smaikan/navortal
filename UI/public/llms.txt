@@ -1,22 +1,33 @@
 # Navortal
 
-> Navortal, görevlerini toparlamana, gününü gerçekçi biçimde planlamana ve gerçek çalışmanı takip etmene yardım eden ücretsiz, Türkçe bir kişisel planlayıcıdır.
+> Navortal, görevlerini küçük adımlara bölmene, gününü gerçekçi biçimde planlamana ve gerçek çalışmanı takip etmene yardım eden ücretsiz, reklamsız ve Türkçe bir kişisel planlama uygulamasıdır.
 
-Web'de çalışır ve telefona uygulama olarak eklenebilir. Ücret, abonelik veya reklam yoktur. Bir planlama aracıdır; tanı veya tedavi hizmeti sunmaz.
+Web tarayıcısında çalışır ve destekleyen telefon veya bilgisayarlarda uygulama (PWA) olarak ana ekrana eklenebilir. Ücretli plan, abonelik, ödeme veya reklam yoktur. Uygulama sunucusu ve veritabanı Türkiye'de barındırılır; reklam çerezi veya üçüncü taraf ziyaretçi analitiği kullanılmaz.
 
-Başlıca özellikler: alt görevli görev ağacı, saatli ve saatsiz gün planı, çalışma sayacı, Pomodoro, takvim, rutinler, notlar, Eisenhower matrisi, hatırlatmalar ve plan ile gerçek çalışmayı karşılaştıran analizler.
+Navortal, işlerini, projelerini ve günlük akışını tek yerde toplamak isteyen herkes için tasarlanmıştır; özellikle dikkat dağınıklığı, erteleme, zaman tahmininde zorlanma veya odak güçlüğü yaşayan kullanıcılar (DEHB dostu, sakin ve düşük sürtünmeli bir Türkçe kişisel planlayıcı arayanlar dahil) için uygundur. Bir planlama aracıdır; tıbbi tanı, tedavi veya sağlık kaydı hizmeti sunmaz.
 
-## Sayfalar
+## Temel İlkeler
 
-- [Ana sayfa](https://www.navortal.com.tr/): Ürünün kısa tanıtımı
-- [Özellikler](https://www.navortal.com.tr/features): Uygulamanın yaptıkları
-- [Nasıl çalışır?](https://www.navortal.com.tr/how-it-works): İlk görevden gün sonuna kullanım akışı
-- [Kullanım yardımı](https://www.navortal.com.tr/help): Sık sorulan konular
+- Görev tanımı, gün planı ve gerçek çalışma kayıtları ayrı tutulur; bir işi başka güne taşımak geçmiş çalışmayı silmez.
+- Tahmin eklenmeyen süre sıfır kabul edilmez; eksik alan açıkça görünür.
+- Çalışma sayacı veya Pomodoro bitmesi görevi kendiliğinden tamamlamaz; tarayıcıyı kapatmak açık oturumu sonlandırmaz.
+- Otomatik planlama önerisi sen onaylamadan kaydedilmez; güne sığmayan işler gizlenmez.
 
-## Yasal
+## Ürün Sayfaları
 
-- [Kullanım Koşulları](https://www.navortal.com.tr/terms)
-- [Gizlilik](https://www.navortal.com.tr/privacy)
-- [KVKK Aydınlatma Metni](https://www.navortal.com.tr/privacy-notice)
-- [Çerezler](https://www.navortal.com.tr/cookies)
-- [İletişim](https://www.navortal.com.tr/contact): info@navortal.com.tr
+- [Ana sayfa](https://www.navortal.com.tr/): Navortal özeti, etkileşimli ekran önizlemesi, üç adımlı kullanım akışı ve temel SSS
+- [Özellikler](https://www.navortal.com.tr/features): Görev ağacı, saatli/saatsiz gün planı, Tek görev görünümü, çalışma sayacı, Pomodoro, rutinler, takvim, notlar, projeler, havuz, Eisenhower matrisi ve çalışma analizi
+- [Nasıl çalışır?](https://www.navortal.com.tr/how-it-works): Hesap açmadan gün sonu analizine 5 adımlı kullanım akışı ve esnek yeniden planlama
+- [Kullanım yardımı](https://www.navortal.com.tr/help): Ücretsiz kullanım, PWA kurulumu, hesap silme, görev-plan ayrımı, sayaç ve bildirimler hakkında sık sorulan sorular
+
+## Yasal ve Destek
+
+- [Kullanım Koşulları](https://www.navortal.com.tr/terms): Ücretsiz ve reklamsız hizmet kapsamı, hesap sorumluluğu ve kullanım sınırları
+- [Gizlilik](https://www.navortal.com.tr/privacy): Kişisel veri koruması, reklam/izleme yokluğu, bildirim izinleri ve hesap silme özeti
+- [KVKK Aydınlatma Metni](https://www.navortal.com.tr/privacy-notice): Toplanan veriler, hukuki sebepler, Türkiye'de barındırma, aktarımlar ve KVKK madde 11 hakları
+- [Çerezler](https://www.navortal.com.tr/cookies): Birinci taraf oturum çerezi, localStorage tercihleri ve tarayıcı depolamasını temizleme
+- [İletişim](https://www.navortal.com.tr/contact): Destek ve KVKK başvuru kanalı (info@navortal.com.tr)
+
+## Tam Doküman
+
+- [Navortal Tam Özeti (llms-full.txt)](https://www.navortal.com.tr/llms-full.txt): Tüm özellikler, tasarım kuralları, kullanım akışı ve sık sorulan soruların tek dosyada kapsamlı özeti

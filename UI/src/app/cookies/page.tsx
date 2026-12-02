@@ -81,6 +81,10 @@ export default function Cookies() {
           verilerini silmek tema ve cihaz tercihlerini sıfırlar; sunucudaki görevlerini veya hesabını silmez. Cihaz
           bildirimi izni tarayıcının site izinleri bölümünden ayrıca yönetilir.
         </p>
+        <p>
+          Hesabını uygulama içinden sildiğinde, işlemi yaptığın tarayıcıdaki hesaba ait kayıtlar da temizlenir. Hesap
+          verisi olmayan tema tercihin bu cihazda kalır.
+        </p>
       </section>
     </LegalFrame>
   );

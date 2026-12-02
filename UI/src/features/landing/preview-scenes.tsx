@@ -5,31 +5,37 @@ import styles from "./landing.module.css";
 
 /* Bunlar uydurma, salt okunur örnekler. Gerçek oranlarla sunucuda çiziliyor, özel API çağrısı yapmıyor. */
 
+type StepHint = { tone: "first" | "followUp" | "note"; label: string; text: string };
 type PlanRow = {
   time?: string;
   title: string;
-  parent?: string;
-  chips?: string[];
   duration: string;
   done?: boolean;
   active?: boolean;
+  next?: boolean;
+  hints?: StepHint[];
 };
+// Gerçek satır gibi: başlık ve saat tek satırda; ilk adım, sonraki adım ve not altta renkli etiket olarak.
 const timed: PlanRow[] = [
-  { time: "09:00–09:20", title: "Gün için üç iş seç", duration: "20 dk", done: true },
   {
     time: "09:30–10:15",
     title: "Sunumun girişini yaz",
-    parent: "Ürün sunumu",
-    chips: ["Yüksek", "Efor: Orta"],
     duration: "45 dk",
     active: true,
+    hints: [
+      { tone: "first", label: "İlk Adım:", text: "Boş sayfaya ilk cümleyi yaz" },
+      { tone: "followUp", label: "Sonraki Adım:", text: "Örneği tek slayta indir" },
+    ],
   },
-  { time: "11:00–11:30", title: "Kaynak notlarını düzenle", chips: ["Efor: Düşük"], duration: "30 dk" },
+  {
+    time: "11:00–11:30",
+    title: "Kaynak notlarını düzenle",
+    duration: "30 dk",
+    next: true,
+    hints: [{ tone: "note", label: "Not:", text: "Kaynakça biçimi APA olacak" }],
+  },
 ];
-const suggestions = [
-  { title: "Bütçe tablosunu güncelle", hint: "Aralığı bugün bitiyor" },
-  { title: "Ece için hediye bak", hint: "Dünden kaldı" },
-];
+const suggestions = [{ title: "Bütçe tablosunu güncelle", hint: "Tarih aralığı bugün bitiyor · 25 dk" }];
 const untimed: PlanRow[] = [{ title: "Faturayı öde", duration: "10 dk" }];
 
 function Segment({ items }: { items: string[] }) {
@@ -44,36 +50,49 @@ function Segment({ items }: { items: string[] }) {
   );
 }
 
+const hintTone = { first: styles.hintFirst, followUp: styles.hintFollowUp, note: styles.hintNote };
+
 function Row({ row }: { row: PlanRow }) {
   return (
     <div
       className={
-        styles.planRow + (row.active ? " " + styles.planRowActive : "") + (row.done ? " " + styles.planRowDone : "")
+        styles.planRow +
+        (row.active ? " " + styles.planRowActive : "") +
+        (row.next ? " " + styles.planRowNext : "") +
+        (row.done ? " " + styles.planRowDone : "")
       }
     >
       <span className={styles.check}>{row.done && <PreviewIcon name="check" size={12} />}</span>
       <span className={styles.planBody}>
         <span className={styles.planSummary}>
-          <span className={styles.planTitle}>
-            {row.title}
-            {row.parent && <span className={styles.planParent}> · {row.parent}</span>}
-          </span>
+          <span className={styles.planTitle}>{row.title}</span>
           {row.time && <span className={styles.planTime}>{row.time}</span>}
         </span>
-        {row.chips && (
-          <span className={styles.chips}>
-            {row.chips.map(chip => (
-              <span key={chip} className={styles.chip}>
-                {chip}
+        {row.hints && (
+          <span className={styles.planHints}>
+            {row.hints.map(hint => (
+              <span key={hint.tone} className={styles.planHint + " " + hintTone[hint.tone]}>
+                <PreviewIcon name="right" size={12} />
+                <strong>{hint.label}</strong> {hint.text}
               </span>
             ))}
           </span>
         )}
       </span>
       <span className={styles.planDuration}>{row.duration}</span>
-      <span className={styles.planPlay + (row.done ? " " + styles.planDisabled : "")}>
-        <PreviewIcon name="play" size={16} />
-      </span>
+      {row.next ? (
+        <span className={styles.planNextActions}>
+          <span className={styles.planStart}>
+            <PreviewIcon name="play" size={13} />
+            Başlat
+          </span>
+          <span className={styles.planFive}>5 dakika</span>
+        </span>
+      ) : (
+        <span className={styles.planPlay + (row.done || row.active ? " " + styles.planDisabled : "")}>
+          <PreviewIcon name="play" size={16} />
+        </span>
+      )}
       <span className={styles.planMore}>
         <PreviewIcon name="more" size={16} />
       </span>
@@ -83,17 +102,18 @@ function Row({ row }: { row: PlanRow }) {
 
 export function PlanScene() {
   return (
-    <>
+    <div className={styles.planZoom}>
       <p className={styles.sceneTitle}>Gün Planlama</p>
       <div className={styles.dayBar}>
         <PreviewIcon name="left" size={16} />
         <strong>3 Kasım Salı</strong>
         <PreviewIcon name="right" size={16} />
         <span className={styles.dayBarEnd}>
-          <Segment items={["Liste", "Tek şey"]} />
+          <Segment items={["Liste", "Tek görev"]} />
           <PreviewIcon name="more" size={16} />
         </span>
       </div>
+      {/* Gerçek gün özeti tek satır: kalan süreler solda, bugün biten sağda, altında ince ilerleme çizgisi. */}
       <p className={styles.capacity}>
         <span>
           Günün kalanı <strong>3 sa 10 dk</strong>
@@ -101,29 +121,142 @@ export function PlanScene() {
         <span>
           Planın kalanı <strong>1 sa 25 dk</strong>
         </span>
+        <span className={styles.capacityDone}>
+          Bugün biten <strong>1</strong>
+        </span>
       </p>
       <span className={styles.meter}>
         <span />
       </span>
+      <div className={styles.nowCard}>
+        <span className={styles.nowCopy}>
+          <span className={styles.nowWhen}>Sıradaki · 11:00–11:30</span>
+          <strong>Kaynak notlarını düzenle</strong>
+          <span className={styles.nowMeta}>Ürün sunumu · 30 dk</span>
+        </span>
+        <span className={styles.nowActions}>
+          <span className={styles.nowFive}>
+            <PreviewIcon name="timer" size={14} />5 dk ile başla
+          </span>
+          <span className={styles.nowStart}>
+            <PreviewIcon name="play" size={14} />
+            Başlat
+          </span>
+        </span>
+      </div>
       {timed.map(row => (
         <Row key={row.title} row={row} />
       ))}
-      <p className={styles.groupLabel}>Saati belirlenmemiş</p>
+      <p className={styles.groupLabel}>
+        Saati belirlenmemiş
+        <span className={styles.groupAction}>
+          <PreviewIcon name="repeat" size={13} />
+          Kart seç
+        </span>
+      </p>
       {untimed.map(row => (
         <Row key={row.title} row={row} />
       ))}
-      <span className={styles.addRow}>
-        <PreviewIcon name="plus" size={16} />
-        Görev ekle
-      </span>
-      <p className={styles.groupLabel}>Bugün için öneriler</p>
-      {suggestions.map(item => (
-        <div key={item.title} className={styles.suggestRow}>
-          <span className={styles.suggestTitle}>{item.title}</span>
-          <span className={styles.suggestHint}>{item.hint}</span>
-          <span className={styles.suggestAdd}>+ Plana ekle</span>
-        </div>
-      ))}
+      {/* Öneriler, plan satırlarından ayrı kendi kartında. */}
+      <section className={styles.suggestCard} aria-label="Bugün için öneriler">
+        <strong className={styles.suggestHead}>Bugün için öneriler</strong>
+        <span className={styles.suggestLead}>Tarih aralığı bugün biten veya bekleyen işler.</span>
+        {suggestions.map(item => (
+          <span key={item.title} className={styles.suggestRow}>
+            <span className={styles.suggestText}>
+              <span className={styles.suggestTitle}>{item.title}</span>
+              <span className={styles.suggestHint}>{item.hint}</span>
+            </span>
+            <span className={styles.suggestAdd}>Ekle</span>
+          </span>
+        ))}
+      </section>
+    </div>
+  );
+}
+
+type TreeRow = {
+  title: string;
+  depth?: number;
+  estimate?: string;
+  progress?: [number, number];
+  open?: boolean;
+  done?: boolean;
+};
+// Gerçek Görevler ağacı: üst görev açılır, alt görevler girintili; tahmin ve ilerleme sağda.
+const tree: TreeRow[] = [
+  { title: "Ürün sunumu", progress: [1, 4], estimate: "1 sa 50 dk", open: true },
+  { title: "Gün için üç iş seç", depth: 1, estimate: "20 dk", done: true },
+  { title: "Sunumun girişini yaz", depth: 1, estimate: "45 dk" },
+  { title: "Kaynak notlarını düzenle", depth: 1, estimate: "30 dk" },
+  { title: "Slaytları gözden geçir", depth: 1, estimate: "15 dk" },
+  { title: "Faturayı öde", estimate: "10 dk" },
+  { title: "Bütçe tablosunu güncelle", estimate: "25 dk" },
+  { title: "Ev taşınması", progress: [6, 14], estimate: "9 sa" },
+  { title: "Ece için hediye bak" },
+  { title: "Kitap listesini topla" },
+];
+
+export function TasksScene() {
+  return (
+    <>
+      <div className={styles.tasksHead}>
+        <p className={styles.sceneTitle}>Görevler</p>
+        <span className={styles.tasksSearch}>
+          <PreviewIcon name="search" size={14} />
+          Görevlerde ara
+        </span>
+        <span className={styles.tasksFilter}>Filtreler</span>
+        <span className={styles.tasksAdd}>
+          <PreviewIcon name="plus" size={15} />
+          Görev ekle
+        </span>
+      </div>
+      <div className={styles.tasksChips}>
+        <span className={styles.tasksChipOn}>Tümü</span>
+        <span>Bugün</span>
+        <span>Bu hafta</span>
+      </div>
+      <div className={styles.treeList}>
+        {tree.map(row => (
+          <span
+            key={row.title}
+            className={styles.treeRow + (row.done ? " " + styles.treeDone : "")}
+            style={row.depth ? { paddingLeft: 12 + row.depth * 24 } : undefined}
+          >
+            <span className={styles.treeToggle}>
+              {row.progress ? (
+                <span className={row.open ? styles.treeOpen : undefined}>
+                  <ChevronRight size={14} aria-hidden="true" />
+                </span>
+              ) : row.done ? (
+                <PreviewIcon name="check" size={12} />
+              ) : (
+                <i />
+              )}
+            </span>
+            <span className={styles.treeTitle}>{row.title}</span>
+            {row.progress && (
+              <span className={styles.treeProgress}>
+                <span>
+                  <i style={{ width: `${(row.progress[0] / row.progress[1]) * 100}%` }} />
+                </span>
+                {row.progress[0]}/{row.progress[1]}
+              </span>
+            )}
+            {row.estimate && (
+              <span className={styles.treeEstimate}>
+                <PreviewIcon name="timer" size={12} />
+                {row.estimate}
+              </span>
+            )}
+          </span>
+        ))}
+        <span className={styles.treeAdd}>
+          <PreviewIcon name="plus" size={14} />
+          Görev ekle
+        </span>
+      </div>
     </>
   );
 }
@@ -291,11 +424,11 @@ function PreviewNoteSection({
 }) {
   return (
     <section className={styles.noteSection} aria-label={label}>
-      <h3 className={styles.noteSectionHead}>
+      <p className={styles.noteSectionHead}>
         {category && <i data-color={category} />}
         <span>{label}</span>
         <span className={styles.noteSectionCount}>· {items.length}</span>
-      </h3>
+      </p>
       <div className={styles.noteGrid}>
         {items.map(note => (
           <span

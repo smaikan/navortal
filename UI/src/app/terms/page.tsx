@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { ControllerDetails, LegalFrame, legalMetadata } from "../../features/legal/frame";
 
-export const metadata = legalMetadata("/terms", "Kullanım Koşulları", "Navortal'ın kullanımı hakkında koşullar.");
+export const metadata = legalMetadata(
+  "/terms",
+  "Kullanım Koşulları",
+  "Navortal kullanım koşulları: ücretsiz ve reklamsız hizmet kapsamı, hesap sorumluluğu, sayaç ve hatırlatma sınırları ile hesap silme kuralları.",
+);
 export default function Terms() {
   return (
     <LegalFrame path="/terms" title="Kullanım Koşulları" intro="Ücretsiz planlayıcıyı kullanırken bilmen gerekenler.">
@@ -59,7 +63,8 @@ export default function Terms() {
           işleme veya yurt dışı aktarım için açık rıza vermek değildir.
         </p>
         <p>
-          Uygulamayı kullanmayı bırakabilirsin. Hesap veya veri silme talepleri için{" "}
+          Uygulamayı kullanmayı bırakabilirsin. Hesabını ve verilerini Ayarlar › Hesap bölümünden parolanı onaylayarak
+          kalıcı olarak silebilirsin; bu işlem geri alınamaz. Diğer veri talepleri için{" "}
           <Link href="/contact">iletişim ve başvuru</Link> sayfasına bak. Yalnız çıkış yapmak sunucudaki verileri
           silmez.
         </p>

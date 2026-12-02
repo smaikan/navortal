@@ -118,8 +118,14 @@ export default function PrivacyNotice() {
             "Mevcut uygulama hesabını ve kaydettiğin içerikleri sunucuda tutar; kullanılmayan hesapları belirli bir süre sonunda otomatik silen bir işlev yoktur. Veri kategorilerine ait saklama, silme ve yedek döngüsü yayın öncesinde belirlenip burada açıklanmalıdır."}
         </p>
         <p>
-          Tarayıcıdan çıkış yapmak hesabını veya sunucudaki içeriklerini silmez. Çalışma geçmişi ve bazı bağlı kayıtlar
-          uygulamanın tutarlılık kuralları nedeniyle doğrudan silinemeyebilir. Silme ve diğer hak taleplerin{" "}
+          Hesabını Ayarlar › Hesap bölümünden parolanı onaylayarak silebilirsin. Bu işlem görevlerin, planların,
+          notların, rutinlerin, hatırlatmaların, çalışma kayıtların, tercihlerin, bildirim cihazların ve oturum
+          kayıtların dahil hesabınla ilişkili kayıtları uygulama veritabanından kalıcı olarak kaldırır; profil
+          fotoğrafın sağlayıcıdan silinmeye çalışılır. Daha önce alınmış yedeklerde kayıtlarının, sağlayıcı kesintisinde
+          fotoğraf dosyanın bir kopyası kalabilir.
+        </p>
+        <p>
+          Tarayıcıdan çıkış yapmak hesabını veya sunucudaki içeriklerini silmez. Kalan kopyalar ve diğer hak taleplerin{" "}
           <Link href="/contact">KVKK başvuru kanalından</Link> değerlendirilir.
         </p>
       </section>

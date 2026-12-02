@@ -90,7 +90,7 @@ export function RoutineAnalyticsScene() {
   return (
     <div className={report.page}>
       <section className={report.section}>
-        <h2 className={styles.routineOverview}>Rutinler</h2>
+        <p className={`${styles.routineOverview} ${styles.routineTitle}`}>Rutinler</p>
         <p className={`${report.lead} ${styles.routineOverview}`}>
           Geçen ay 7 rutinde 89 görevden 68 tanesi yapıldı. Önceki ay: 59/85.
         </p>

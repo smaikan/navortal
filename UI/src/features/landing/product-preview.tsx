@@ -3,39 +3,41 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { BrandMark } from "../../components/ui/brand-mark";
 import { PreviewIcon, type PreviewIconName } from "./preview-icons";
 import { RoutineAnalyticsScene } from "./preview-analytics";
-import { CalendarScene, NotesScene, PlanScene, ProjectsScene, RoutinesScene } from "./preview-scenes";
+import { CalendarScene, NotesScene, PlanScene, ProjectsScene, RoutinesScene, TasksScene } from "./preview-scenes";
 import styles from "./landing.module.css";
 
 const pages = [
   { label: "Gün Planlama", caption: "Gün Planlama: saatli ve saatsiz işlerin, günün kalanıyla birlikte." },
+  { label: "Görevler", caption: "Görevler: büyük işleri küçük adımlara böl, hepsini tek ağaçta gör." },
   { label: "Takvim", caption: "Takvim: ayın planını ve özel günlerini tek bakışta gör." },
   { label: "Notlar", caption: "Notlar: aklındakini bırak, renkli kategorilerle bul." },
   { label: "Rutin", caption: "Rutin: tekrar eden işlerini bir kez kur, günlerine kendisi gelsin." },
   { label: "Projeler", caption: "Projeler: uzun soluklu işlerini topla, ilerlemeyi tek yerden izle." },
   { label: "Analiz", caption: "Analiz: bütün rutinlerinin haftalar içinde nasıl gittiğini izle." },
 ] as const;
-// Yan menü sırası gerçek uygulamayla aynı.
-const sidebar: { label: string; icon: PreviewIconName; page?: number }[] = [
+type NavItem = { label: string; icon: PreviewIconName; page?: number; count?: number };
+// Yan menü sırası ve sayılar gerçek uygulamayla aynı: yalnız Görevler (açık alt görevler) ve Havuz sayılır.
+const sidebar: NavItem[] = [
   { label: "Gün Planlama", icon: "sun", page: 0 },
-  { label: "Görevler", icon: "tasks" },
-  { label: "Takvim", icon: "calendar", page: 1 },
+  { label: "Görevler", icon: "tasks", page: 1, count: 12 },
+  { label: "Takvim", icon: "calendar", page: 2 },
   { label: "Pomodoro", icon: "timer" },
   { label: "Eisenhower Matrisi", icon: "matrix" },
 ];
-const organize: { label: string; icon: PreviewIconName; page?: number }[] = [
-  { label: "Havuz", icon: "inbox" },
-  { label: "Projeler", icon: "folder", page: 4 },
+const organize: NavItem[] = [
+  { label: "Havuz", icon: "inbox", count: 3 },
+  { label: "Projeler", icon: "folder", page: 5 },
   { label: "Kategoriler", icon: "shapes" },
-  { label: "Notlar", icon: "notes", page: 2 },
-  { label: "Rutin", icon: "repeat", page: 3 },
-  { label: "Analiz", icon: "chart", page: 5 },
+  { label: "Notlar", icon: "notes", page: 3 },
+  { label: "Rutin", icon: "repeat", page: 4 },
+  { label: "Analiz", icon: "chart", page: 6 },
   { label: "Hatırlatmalar", icon: "alarm" },
 ];
-const bottom: { label: string; icon: PreviewIconName; page?: number }[] = [
+const bottom: NavItem[] = [
   { label: "Gün Planlama", icon: "sun", page: 0 },
-  { label: "Görevler", icon: "tasks" },
-  { label: "Takvim", icon: "calendar", page: 1 },
-  { label: "Notlar", icon: "notes", page: 2 },
+  { label: "Görevler", icon: "tasks", page: 1 },
+  { label: "Takvim", icon: "calendar", page: 2 },
+  { label: "Notlar", icon: "notes", page: 3 },
   { label: "Daha fazla", icon: "more" },
 ];
 
@@ -58,6 +60,7 @@ function ProfilePortrait() {
 export function ProductPreview() {
   const scenes = [
     <PlanScene key="plan" />,
+    <TasksScene key="tasks" />,
     <CalendarScene key="calendar" />,
     <NotesScene key="notes" />,
     <RoutinesScene key="routines" />,
@@ -83,13 +86,14 @@ export function ProductPreview() {
     setSelected(next);
     tabs.current[next]?.focus();
   }
-  function navItem(item: { label: string; icon: PreviewIconName; page?: number }, className: string, active: string) {
+  function navItem(item: NavItem, className: string, active: string, counts = false) {
     const content = (
       <>
         <span className={styles.navIcon}>
           <PreviewIcon name={item.icon} size={18} />
         </span>
         <span className={styles.navLabel}>{item.label}</span>
+        {counts && item.count !== undefined && <span className={styles.navCount}>{item.count}</span>}
       </>
     );
     return item.page === undefined ? (
@@ -133,13 +137,24 @@ export function ProductPreview() {
       </div>
       <div className={styles.productWindow}>
         <div className={styles.mockSidebar} aria-hidden="true">
-          <span className={styles.mockBrand}>
-            <BrandMark size={22} />
-            Navortal
+          {/* Masaüstünde zil marka satırında, hızlı ekleme hemen altında durur. */}
+          <span className={styles.mockBrandRow}>
+            <span className={styles.mockBrand}>
+              <BrandMark size={22} />
+              Navortal
+            </span>
+            <span className={styles.mockBell}>
+              <PreviewIcon name="bell" size={18} />
+            </span>
           </span>
-          {sidebar.map(item => navItem(item, styles.mockNav, styles.mockNavActive))}
+          <span className={styles.mockQuickAdd}>
+            <PreviewIcon name="plus" size={16} />
+            <span>Hızlı ekle</span>
+            <kbd>N</kbd>
+          </span>
+          {sidebar.map(item => navItem(item, styles.mockNav, styles.mockNavActive, true))}
           <span className={styles.mockDivider} />
-          {organize.map(item => navItem(item, styles.mockNav, styles.mockNavActive))}
+          {organize.map(item => navItem(item, styles.mockNav, styles.mockNavActive, true))}
           <span className={styles.mockAccount}>
             <span className={styles.mockAccountTrigger}>
               <ProfilePortrait />
@@ -173,7 +188,7 @@ export function ProductPreview() {
                 hidden={selected !== index}
                 tabIndex={0}
                 // Analizde yalnızca önizleme penceresine sığan bölüm gösterilir.
-                className={styles.scene + (index === 5 ? " " + styles.sceneClipped : "")}
+                className={styles.scene + (index === 6 ? " " + styles.sceneClipped : "")}
               >
                 {scene}
               </div>

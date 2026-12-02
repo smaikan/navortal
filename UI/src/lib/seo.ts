@@ -6,8 +6,9 @@ export const publicPaths = ["/", "/features", "/how-it-works", "/help", ...legal
 export type PublicPath = (typeof publicPaths)[number];
 type Environment = Record<string, string | undefined>;
 
+export const siteTitle = "Navortal — Tüm İşlerin, Planların ve Zamanın Tek Yerde";
 export const siteDescription =
-  "Görevlerini, projelerini ve günlük planını Navortal ile düzenle. Pomodoro sayacı, rutinler, notlar ve çalışma analiziyle zamanını daha bilinçli yönet.";
+  "Görevler, projeler, gün planı, takvim, rutinler, notlar, odak sayacı ve gerçek çalışma analizi tek ücretsiz alanda. Reklamsız, aboneliksiz ve Türkçe.";
 
 // These public files identify the site and help crawlers discover it; they are not private pages.
 export const publicMetadataAssetPaths = [
@@ -21,7 +22,22 @@ export const publicMetadataAssetPaths = [
   "/manifest.webmanifest",
   "/robots.txt",
   "/sitemap.xml",
+  "/llms.txt",
+  "/llms-full.txt",
 ] as const;
+
+/** Herkese açık sayfaların gerçek son içerik güncelleme tarihleri; yapay tarih üretilmez. */
+export const publicPageModified: Record<PublicPath, string> = {
+  "/": "2026-12-01",
+  "/features": "2026-12-01",
+  "/how-it-works": "2026-12-01",
+  "/help": "2026-12-01",
+  "/privacy-notice": "2026-11-27",
+  "/privacy": "2026-11-27",
+  "/cookies": "2026-11-27",
+  "/terms": "2026-11-27",
+  "/contact": "2026-11-27",
+};
 
 export function isIndexablePublicPath(path: string, env: Environment = process.env) {
   return (
@@ -72,6 +88,23 @@ export function siteSettings(env: Environment = process.env) {
 
 const shareImage = "/og-navortal.png";
 
+/** JSON-LD çıktısında kapanış etiketi enjeksiyonunu önler. */
+function serializeJsonLd(data: unknown) {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+const applicationFeatures = [
+  "Alt görevli görev ağacı ve süre tahminleri",
+  "Saatli ve saatsiz gün planı ile otomatik planlama önerisi",
+  "Tek görev görünümü ve sakin görünüm",
+  "Sayfalar arasında korunan çalışma sayacı ve Pomodoro",
+  "Tekrar eden rutinler, aylık takvim ve özel günler",
+  "Projeler, havuz, kategoriler ve notlar",
+  "Eisenhower matrisi ile önceliklendirme",
+  "Plan ve gerçek çalışma karşılaştırma analizleri",
+  "İsteğe bağlı tarayıcı hatırlatmaları ve PWA kurulumu",
+] as const;
+
 /** Arama motorları ve yapay zekâ araçları için ürün özeti; alan adı yoksa üretilmez. */
 export function structuredData(description: string, env: Environment = process.env) {
   const { origin } = siteSettings(env);
@@ -85,36 +118,146 @@ export function structuredData(description: string, env: Environment = process.e
     description,
     image: `${origin}${shareImage}`,
     applicationCategory: "ProductivityApplication",
+    applicationSubCategory: "TaskManagementApplication",
     operatingSystem: "Web",
+    browserRequirements: "Modern web tarayıcısı ve JavaScript desteği gerekir.",
     inLanguage: "tr",
     isAccessibleForFree: true,
+    dateModified: publicPageModified["/"],
+    softwareHelp: { "@type": "CreativeWork", url: `${origin}/help` },
+    featureList: [...applicationFeatures],
     offers: { "@type": "Offer", price: "0", priceCurrency: "TRY" },
     publisher: {
       "@type": "Organization",
       "@id": `${origin}/#organization`,
       name: "Navortal",
       url: `${origin}/`,
-      logo: `${origin}/icon-512.png`,
+      description:
+        "Görev yönetimi, gün planlama, çalışma sayacı, Pomodoro ve kişisel analiz araçları sunan ücretsiz, reklamsız Türkçe web planlayıcısı.",
+      // Google arama küçük görseli şeffaf köşeleri beyaza boyuyor; tam dolgu maskable kare köşe artığı bırakmaz.
+      logo: {
+        "@type": "ImageObject",
+        url: `${origin}/icon-maskable-512.png`,
+        width: 512,
+        height: 512,
+      },
       email: "info@navortal.com.tr",
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        email: "info@navortal.com.tr",
+        url: `${origin}/contact`,
+        availableLanguage: "tr",
+      },
     },
   };
-  // Metin kapanış etiketi gibi yorumlanamasın.
-  return JSON.stringify(data).replace(/</g, "\\u003c");
+  return serializeJsonLd(data);
 }
 
 /** Google'ın arama sonucunda site adını "Navortal" göstermesi için ana sayfada kullanılır. */
 export function websiteData(env: Environment = process.env) {
   const { origin } = siteSettings(env);
   if (!origin) return null;
-  return JSON.stringify({
+  return serializeJsonLd({
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${origin}/#website`,
     name: "Navortal",
     alternateName: ["Navortal Planlayıcı"],
+    description: siteDescription,
     url: `${origin}/`,
     inLanguage: "tr",
     publisher: { "@id": `${origin}/#organization` },
+  });
+}
+
+/** İç sayfalarda varlık grafiğini ana site ve uygulama kimliğine bağlar. */
+export function webPageData(
+  path: PublicPath,
+  name: string,
+  description: string,
+  type: "WebPage" | "ContactPage" | "CollectionPage" = "WebPage",
+  env: Environment = process.env,
+) {
+  const { origin } = siteSettings(env);
+  if (!origin) return null;
+  const url = new URL(path, origin).href;
+  return serializeJsonLd({
+    "@context": "https://schema.org",
+    "@type": type,
+    "@id": `${url}#webpage`,
+    name,
+    description,
+    url,
+    inLanguage: "tr",
+    dateModified: publicPageModified[path],
+    isPartOf: { "@id": `${origin}/#website` },
+    about: { "@id": `${origin}/#application` },
+  });
+}
+
+/** İç sayfalarda hiyerarşi bağlantısını makine-okunur biçimde sunar. */
+export function breadcrumbData(items: readonly { name: string; path: PublicPath }[], env: Environment = process.env) {
+  const { origin } = siteSettings(env);
+  if (!origin || items.length === 0) return null;
+  return serializeJsonLd({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: new URL(item.path, origin).href,
+    })),
+  });
+}
+
+export type FaqItem = { readonly question: string; readonly answer: string };
+
+/** Yalnız sayfada görünür olarak sunulan soru-cevaplardan FAQPage JSON-LD üretir. */
+export function faqData(path: PublicPath, items: readonly FaqItem[], env: Environment = process.env) {
+  const { origin } = siteSettings(env);
+  if (!origin || items.length === 0) return null;
+  const url = new URL(path, origin).href;
+  return serializeJsonLd({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": `${url}#faq`,
+    inLanguage: "tr",
+    mainEntity: items.map(item => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  });
+}
+
+export type HowToStepItem = { readonly name: string; readonly text: string };
+
+/** Sayfada görünür adım listesiyle birebir eşleşen HowTo JSON-LD üretir. */
+export function howToData(
+  path: PublicPath,
+  name: string,
+  description: string,
+  steps: readonly HowToStepItem[],
+  env: Environment = process.env,
+) {
+  const { origin } = siteSettings(env);
+  if (!origin || steps.length === 0) return null;
+  const url = new URL(path, origin).href;
+  return serializeJsonLd({
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "@id": `${url}#howto`,
+    name,
+    description,
+    inLanguage: "tr",
+    step: steps.map((step, index) => ({
+      "@type": "HowToStep",
+      position: index + 1,
+      name: step.name,
+      text: step.text,
+    })),
   });
 }
 
@@ -126,7 +269,7 @@ export function publicMetadata(
 ): Metadata {
   const { origin, index: deploymentIndex } = siteSettings(env);
   const index = deploymentIndex && isIndexablePublicPath(path, env);
-  const fullTitle = path === "/" ? `${title} | Görev Yönetimi, Gün Planlama ve Pomodoro` : `${title} | Navortal`;
+  const fullTitle = path === "/" ? siteTitle : `${title} | Navortal`;
   return {
     title: { absolute: fullTitle },
     description,
@@ -142,7 +285,7 @@ export function publicMetadata(
             title: fullTitle,
             description,
             url: new URL(path, origin).href,
-            images: [{ url: shareImage, width: 1200, height: 630, alt: "Navortal: Görev ve gün planı" }],
+            images: [{ url: shareImage, width: 1200, height: 630, alt: siteTitle }],
           },
           twitter: { card: "summary_large_image", title: fullTitle, description, images: [shareImage] },
         }
