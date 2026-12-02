@@ -1,5 +1,5 @@
 import { PreviewIcon } from "./preview-icons";
-import { ChevronRight, FileText, Folder, Plus, Search } from "lucide-react";
+import { ChevronRight, Crosshair, FileText, Folder, List, Plus, Search } from "lucide-react";
 import { kindIcon } from "../special-days/icons";
 import styles from "./landing.module.css";
 
@@ -110,6 +110,15 @@ export function PlanScene() {
         <PreviewIcon name="right" size={16} />
         <span className={styles.dayBarEnd}>
           <Segment items={["Liste", "Tek görev"]} />
+          {/* Telefonda uygulamadaki gibi ikonlu küçük seçici. */}
+          <span className={styles.segment + " " + styles.iconSegment}>
+            <span className={styles.segmentOn}>
+              <List size={15} aria-hidden="true" />
+            </span>
+            <span>
+              <Crosshair size={15} aria-hidden="true" />
+            </span>
+          </span>
           <PreviewIcon name="more" size={16} />
         </span>
       </div>
@@ -172,92 +181,6 @@ export function PlanScene() {
         ))}
       </section>
     </div>
-  );
-}
-
-type TreeRow = {
-  title: string;
-  depth?: number;
-  estimate?: string;
-  progress?: [number, number];
-  open?: boolean;
-  done?: boolean;
-};
-// Gerçek Görevler ağacı: üst görev açılır, alt görevler girintili; tahmin ve ilerleme sağda.
-const tree: TreeRow[] = [
-  { title: "Ürün sunumu", progress: [1, 4], estimate: "1 sa 50 dk", open: true },
-  { title: "Gün için üç iş seç", depth: 1, estimate: "20 dk", done: true },
-  { title: "Sunumun girişini yaz", depth: 1, estimate: "45 dk" },
-  { title: "Kaynak notlarını düzenle", depth: 1, estimate: "30 dk" },
-  { title: "Slaytları gözden geçir", depth: 1, estimate: "15 dk" },
-  { title: "Faturayı öde", estimate: "10 dk" },
-  { title: "Bütçe tablosunu güncelle", estimate: "25 dk" },
-  { title: "Ev taşınması", progress: [6, 14], estimate: "9 sa" },
-  { title: "Ece için hediye bak" },
-  { title: "Kitap listesini topla" },
-];
-
-export function TasksScene() {
-  return (
-    <>
-      <div className={styles.tasksHead}>
-        <p className={styles.sceneTitle}>Görevler</p>
-        <span className={styles.tasksSearch}>
-          <PreviewIcon name="search" size={14} />
-          Görevlerde ara
-        </span>
-        <span className={styles.tasksFilter}>Filtreler</span>
-        <span className={styles.tasksAdd}>
-          <PreviewIcon name="plus" size={15} />
-          Görev ekle
-        </span>
-      </div>
-      <div className={styles.tasksChips}>
-        <span className={styles.tasksChipOn}>Tümü</span>
-        <span>Bugün</span>
-        <span>Bu hafta</span>
-      </div>
-      <div className={styles.treeList}>
-        {tree.map(row => (
-          <span
-            key={row.title}
-            className={styles.treeRow + (row.done ? " " + styles.treeDone : "")}
-            style={row.depth ? { paddingLeft: 12 + row.depth * 24 } : undefined}
-          >
-            <span className={styles.treeToggle}>
-              {row.progress ? (
-                <span className={row.open ? styles.treeOpen : undefined}>
-                  <ChevronRight size={14} aria-hidden="true" />
-                </span>
-              ) : row.done ? (
-                <PreviewIcon name="check" size={12} />
-              ) : (
-                <i />
-              )}
-            </span>
-            <span className={styles.treeTitle}>{row.title}</span>
-            {row.progress && (
-              <span className={styles.treeProgress}>
-                <span>
-                  <i style={{ width: `${(row.progress[0] / row.progress[1]) * 100}%` }} />
-                </span>
-                {row.progress[0]}/{row.progress[1]}
-              </span>
-            )}
-            {row.estimate && (
-              <span className={styles.treeEstimate}>
-                <PreviewIcon name="timer" size={12} />
-                {row.estimate}
-              </span>
-            )}
-          </span>
-        ))}
-        <span className={styles.treeAdd}>
-          <PreviewIcon name="plus" size={14} />
-          Görev ekle
-        </span>
-      </div>
-    </>
   );
 }
 

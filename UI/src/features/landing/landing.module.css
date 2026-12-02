@@ -438,6 +438,14 @@ button.mockNavActive:hover {
   color: var(--muted);
   white-space: nowrap;
 }
+.iconSegment {
+  display: none;
+}
+.iconSegment > span {
+  justify-content: center;
+  width: 36px;
+  padding: 0;
+}
 .segment > .segmentOn {
   background: var(--surface);
   color: var(--text);
@@ -805,147 +813,6 @@ button.mockNavActive:hover {
   color: var(--text);
 }
 
-/* Görevler örneği: gerçek ağaç satırları gibi yumuşak, ince ayırıcılı. */
-.tasksHead {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-.tasksHead .sceneTitle {
-  margin: 0 auto 0 0;
-}
-.tasksSearch,
-.tasksFilter,
-.tasksAdd {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: var(--radius);
-  font-size: 13px;
-  white-space: nowrap;
-}
-.tasksSearch {
-  width: 170px;
-  border: 1px solid var(--control);
-  color: var(--muted);
-}
-.tasksFilter {
-  border: 1px solid var(--control);
-  font-weight: 500;
-}
-.tasksAdd {
-  background: var(--primary);
-  color: var(--on-primary);
-  font-weight: 650;
-}
-.tasksChips {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-.tasksChips > span {
-  display: inline-flex;
-  align-items: center;
-  height: 26px;
-  padding: 0 10px;
-  border: 1px solid var(--divider);
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 12px;
-}
-.tasksChips > .tasksChipOn {
-  border-color: transparent;
-  background: var(--primary-soft);
-  color: var(--primary-text);
-}
-.treeList {
-  display: flex;
-  flex-direction: column;
-}
-.treeRow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 36px;
-  padding: 0 12px;
-  border-bottom: 1px solid var(--divider);
-  font-size: 14px;
-}
-.treeToggle {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 16px;
-  color: var(--muted);
-}
-.treeToggle i {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--control);
-}
-.treeOpen {
-  display: flex;
-  transform: rotate(90deg);
-}
-.treeTitle {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.treeDone .treeTitle {
-  color: var(--muted);
-  font-weight: 500;
-  text-decoration: line-through;
-}
-.treeDone .treeToggle {
-  color: var(--primary-text);
-}
-.treeProgress {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-.treeProgress > span {
-  width: 64px;
-  height: 4px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: var(--raised);
-}
-.treeProgress i {
-  display: block;
-  height: 100%;
-  background: var(--primary);
-}
-.treeEstimate {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 64px;
-  justify-content: flex-end;
-  color: var(--muted);
-  font-size: 12px;
-  white-space: nowrap;
-}
-.treeAdd {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 12px;
-  color: var(--muted);
-  font-size: 13px;
-}
 .addRow {
   display: flex;
   align-items: center;
@@ -2166,10 +2033,22 @@ button.mockNavActive:hover {
   .dayBar strong {
     font-size: 14px;
   }
+  /* Uygulamadaki gibi: tarih satırı tek başına, ikonlu seçici ve menü başlığın sağında. */
+  .planZoom {
+    position: relative;
+  }
   .dayBarEnd {
-    width: 100%;
-    justify-content: space-between;
-    margin: 2px 0 0;
+    position: absolute;
+    top: 0;
+    right: 0;
+    gap: 2px;
+    margin: 0;
+  }
+  .dayBarEnd .segment:not(.iconSegment) {
+    display: none;
+  }
+  .dayBarEnd .iconSegment {
+    display: inline-flex;
   }
   .capacity {
     margin-top: 14px;
@@ -2353,9 +2232,6 @@ button.mockNavActive:hover {
   .planZoom {
     zoom: 0.8;
   }
-  .tasksSearch {
-    display: none;
-  }
 }
 @media (max-width: 760px) {
   .planZoom {
@@ -2387,27 +2263,44 @@ button.mockNavActive:hover {
   .planFive {
     display: none;
   }
+  /* Telefonda Sıradaki kartı yok: pencerede plan listesinin kendisi görünsün. */
+  .planZoom .nowCard {
+    display: none;
+  }
+  /* Gerçek telefon görünümü gibi sade satırlar: renkli zemin, sol çizgi ve dolu Başlat yok. */
+  .planZoom .planRow {
+    background: transparent;
+    box-shadow: none;
+  }
+  .planZoom .planTitle,
+  .planZoom .planRowNext .planTitle {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 400;
+  }
+  .planZoom .planStart {
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    background: transparent;
+    color: var(--primary);
+    font-size: 0;
+  }
+  /* Telefonda notlar satırı uzatmasın: tek not, ince hap. */
+  .planHints {
+    gap: 2px;
+    margin-top: 3px;
+  }
   .planHint {
+    padding: 0 6px;
     font-size: 11px;
+    line-height: 18px;
+  }
+  .planHint + .planHint {
+    display: none;
   }
   .suggestCard {
     padding-inline: 12px;
-  }
-  .tasksAdd span,
-  .tasksProgressBar {
-    display: none;
-  }
-  .tasksAdd {
-    width: 32px;
-    justify-content: center;
-    padding: 0;
-    font-size: 0;
-  }
-  .treeProgress > span {
-    display: none;
-  }
-  .treeRow {
-    gap: 8px;
-    padding-inline: 6px;
   }
 }

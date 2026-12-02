@@ -3,12 +3,11 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { BrandMark } from "../../components/ui/brand-mark";
 import { PreviewIcon, type PreviewIconName } from "./preview-icons";
 import { RoutineAnalyticsScene } from "./preview-analytics";
-import { CalendarScene, NotesScene, PlanScene, ProjectsScene, RoutinesScene, TasksScene } from "./preview-scenes";
+import { CalendarScene, NotesScene, PlanScene, ProjectsScene, RoutinesScene } from "./preview-scenes";
 import styles from "./landing.module.css";
 
 const pages = [
   { label: "Gün Planlama", caption: "Gün Planlama: saatli ve saatsiz işlerin, günün kalanıyla birlikte." },
-  { label: "Görevler", caption: "Görevler: büyük işleri küçük adımlara böl, hepsini tek ağaçta gör." },
   { label: "Takvim", caption: "Takvim: ayın planını ve özel günlerini tek bakışta gör." },
   { label: "Notlar", caption: "Notlar: aklındakini bırak, renkli kategorilerle bul." },
   { label: "Rutin", caption: "Rutin: tekrar eden işlerini bir kez kur, günlerine kendisi gelsin." },
@@ -19,25 +18,25 @@ type NavItem = { label: string; icon: PreviewIconName; page?: number; count?: nu
 // Yan menü sırası ve sayılar gerçek uygulamayla aynı: yalnız Görevler (açık alt görevler) ve Havuz sayılır.
 const sidebar: NavItem[] = [
   { label: "Gün Planlama", icon: "sun", page: 0 },
-  { label: "Görevler", icon: "tasks", page: 1, count: 12 },
-  { label: "Takvim", icon: "calendar", page: 2 },
+  { label: "Görevler", icon: "tasks", count: 12 },
+  { label: "Takvim", icon: "calendar", page: 1 },
   { label: "Pomodoro", icon: "timer" },
   { label: "Eisenhower Matrisi", icon: "matrix" },
 ];
 const organize: NavItem[] = [
   { label: "Havuz", icon: "inbox", count: 3 },
-  { label: "Projeler", icon: "folder", page: 5 },
+  { label: "Projeler", icon: "folder", page: 4 },
   { label: "Kategoriler", icon: "shapes" },
-  { label: "Notlar", icon: "notes", page: 3 },
-  { label: "Rutin", icon: "repeat", page: 4 },
-  { label: "Analiz", icon: "chart", page: 6 },
+  { label: "Notlar", icon: "notes", page: 2 },
+  { label: "Rutin", icon: "repeat", page: 3 },
+  { label: "Analiz", icon: "chart", page: 5 },
   { label: "Hatırlatmalar", icon: "alarm" },
 ];
 const bottom: NavItem[] = [
   { label: "Gün Planlama", icon: "sun", page: 0 },
-  { label: "Görevler", icon: "tasks", page: 1 },
-  { label: "Takvim", icon: "calendar", page: 2 },
-  { label: "Notlar", icon: "notes", page: 3 },
+  { label: "Görevler", icon: "tasks" },
+  { label: "Takvim", icon: "calendar", page: 1 },
+  { label: "Notlar", icon: "notes", page: 2 },
   { label: "Daha fazla", icon: "more" },
 ];
 
@@ -60,7 +59,6 @@ function ProfilePortrait() {
 export function ProductPreview() {
   const scenes = [
     <PlanScene key="plan" />,
-    <TasksScene key="tasks" />,
     <CalendarScene key="calendar" />,
     <NotesScene key="notes" />,
     <RoutinesScene key="routines" />,
@@ -188,7 +186,7 @@ export function ProductPreview() {
                 hidden={selected !== index}
                 tabIndex={0}
                 // Analizde yalnızca önizleme penceresine sığan bölüm gösterilir.
-                className={styles.scene + (index === 6 ? " " + styles.sceneClipped : "")}
+                className={styles.scene + (index === 5 ? " " + styles.sceneClipped : "")}
               >
                 {scene}
               </div>

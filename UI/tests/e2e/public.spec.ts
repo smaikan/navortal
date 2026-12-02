@@ -122,8 +122,6 @@ for (const [path, title, meaningful] of pages) {
       const tablist = page.getByRole("tablist", { name: "Örnek sayfa" });
       await tablist.getByRole("tab", { name: "Gün Planlama", exact: true }).focus();
       await page.keyboard.press("ArrowRight");
-      await expect(tablist.getByRole("tab", { name: "Görevler", exact: true })).toBeFocused();
-      await page.keyboard.press("ArrowRight");
       await expect(tablist.getByRole("tab", { name: "Takvim", exact: true })).toBeFocused();
       const calendar = page.getByRole("tabpanel", { name: "Takvim", exact: true });
       await expect(calendar).toContainText("Kasım 2026");
@@ -284,7 +282,6 @@ test("public help remains readable at 320px and with the stored dark preference"
 });
 for (const [label, stem] of [
   ["Gün Planlama", "plan"],
-  ["Görevler", "tasks"],
   ["Takvim", "calendar"],
   ["Notlar", "notes"],
   ["Rutin", "routines"],
