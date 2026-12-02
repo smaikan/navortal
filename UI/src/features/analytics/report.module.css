@@ -1,4 +1,5 @@
 .page {
+  --page-content-gap: 32px;
   --analytics-task: var(--primary);
   --analytics-general: var(--teal);
   display: grid;

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useTaskPanel } from "../../../components/layout/task-panel";
+import { useVisibleReadError } from "../../work/coordinator";
 import type { Task } from "../model";
 import { duration, percentage, workFailure } from "./model";
 import { useWorkComponents, useWorkReport } from "./queries";
@@ -15,11 +16,12 @@ export function TaskWorkSection({ task, edit }: { task: Task; edit: (trigger: HT
 }
 function WorkReport({ task, edit }: { task: Task; edit: (trigger: HTMLElement) => void }) {
   const report = useWorkReport(task.id);
+  const reportError = useVisibleReadError(report.isError, report.error);
   const [components, setComponents] = useState(false);
   const data = report.data;
   return (
     <div className="task-work-content">
-      {report.isError && (
+      {reportError && (
         <div role="alert" className="form-error">
           <p>
             {workFailure(report.error)}
@@ -28,7 +30,7 @@ function WorkReport({ task, edit }: { task: Task; edit: (trigger: HTMLElement) =
           <button onClick={() => void report.refetch()}>Süreleri yeniden yükle</button>
         </div>
       )}
-      {!data && !report.isError && <p role="status">Süre ve ilerleme okunuyor…</p>}
+      {!data && !reportError && <p role="status">Süre ve ilerleme okunuyor…</p>}
       {data && (
         <>
           <dl className="task-metrics" aria-label="İş yükü">
@@ -107,6 +109,7 @@ function WorkReport({ task, edit }: { task: Task; edit: (trigger: HTMLElement) =
 function WorkComponents({ id }: { id: string }) {
   const [offset, setOffset] = useState(0);
   const query = useWorkComponents(id, offset);
+  const queryError = useVisibleReadError(query.isError, query.error);
   const open = useTaskPanel();
   const data = query.data;
   return (
@@ -115,13 +118,13 @@ function WorkComponents({ id }: { id: string }) {
         Yalnız çalışılabilir durumdaki açık kendi işleridir. Kapsayıcılar ve kapanmış işler burada yer almaz.
         Yanlarındaki süre tahmindir; kalan süre veya takvim tahsisi değildir.
       </p>
-      {query.isError && (
+      {queryError && (
         <div role="alert">
           <p>{workFailure(query.error)}</p>
           <button onClick={() => void query.refetch()}>İş bileşenlerini yeniden yükle</button>
         </div>
       )}
-      {!data && !query.isError && <p role="status">İş bileşenleri okunuyor…</p>}
+      {!data && !queryError && <p role="status">İş bileşenleri okunuyor…</p>}
       {data && (
         <>
           <p role="status">

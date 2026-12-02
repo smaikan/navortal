@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useDisplayPreferences } from "../workspace/queries";
+import { useVisibleReadError } from "../work/coordinator";
 import { useSession } from "../auth/provider";
 import { useTask } from "../tasks/queries";
 import { useNotifications } from "./queries";
@@ -57,6 +58,7 @@ export function NotificationPanel({
   const [offset, setOffset] = useState(0),
     [open, setOpen] = useState<string | null>(null);
   const list = useNotifications(offset);
+  const listError = useVisibleReadError(list.isError, list.error);
   const prefs = useDisplayPreferences();
   useNotificationCache(true);
   const { state } = useSession();
@@ -103,12 +105,12 @@ export function NotificationPanel({
             </button>
           </p>
         )}
-        {list.isPending && (
+        {(list.isPending || (!data && !listError)) && (
           <p role="status" className="r2-hint bell-panel-note">
             Bildirimler okunuyor…
           </p>
         )}
-        {list.isError && (
+        {listError && (
           <div role="alert" className="form-error bell-panel-note">
             {failure(list.error)}
             <button type="button" onClick={() => void list.refetch()}>
@@ -282,7 +284,8 @@ function Row({
 /** Görevi yalnız satır açıldığında bir kere okuyoruz. */
 function TaskLink({ id, navigate }: { id: string; navigate: () => void }) {
   const task = useTask(id);
-  return task.isError ? (
+  const taskError = useVisibleReadError(task.isError, task.error);
+  return taskError ? (
     <span className="r2-hint">İlgili görev artık erişilebilir değil.</span>
   ) : (
     <Link className="button primary" href={`/tasks?taskId=${id}`} prefetch={false} onClick={navigate}>

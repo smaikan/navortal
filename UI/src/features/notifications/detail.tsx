@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Surface } from "../../components/ui/surface";
 import { Menu } from "../../components/ui/menu";
 import { useSession } from "../auth/provider";
+import { useVisibleReadError } from "../work/coordinator";
 import { useTask } from "../tasks/queries";
 import { useDialogGuard } from "../work/draft-guard";
 import { useNotification, useNotificationDelivery } from "./queries";
@@ -22,6 +23,7 @@ export function NotificationDetail({
   close: () => void;
 }) {
   const query = useNotification(id);
+  const queryError = useVisibleReadError(query.isError, query.error);
   const { session } = useSession();
   const cache = useNotificationCache();
   const [pending, setPending] = useState(false),
@@ -83,8 +85,8 @@ export function NotificationDetail({
       closeDisabled={pending}
       onClose={guard.requestClose}
     >
-      {!n && query.isPending && <p role="status">Bildirim okunuyor…</p>}
-      {query.isError && (
+      {!n && (query.isPending || !queryError) && <p role="status">Bildirim okunuyor…</p>}
+      {queryError && (
         <p role="alert">
           {failure(query.error)}
           <button onClick={() => void check()} disabled={pending}>
@@ -155,11 +157,12 @@ export function NotificationDetail({
 }
 function DeliveryStatus({ id, zone }: { id: string; zone: string }) {
   const status = useNotificationDelivery(id);
+  const statusError = useVisibleReadError(status.isError, status.error);
   return (
     <details className="notification-delivery">
       <summary>Teslim durumu</summary>
-      {status.isPending && <p role="status">Teslim bilgisi okunuyor…</p>}
-      {status.isError && (
+      {(status.isPending || (!status.data && !statusError)) && <p role="status">Teslim bilgisi okunuyor…</p>}
+      {statusError && (
         <p role="status">
           Teslim bilgisi okunamadı.{" "}
           <button type="button" onClick={() => void status.refetch()}>
@@ -195,6 +198,7 @@ function DeliveryStatus({ id, zone }: { id: string; zone: string }) {
 }
 function TaskSource({ id, pending }: { id: string; pending: boolean }) {
   const task = useTask(id);
+  const taskError = useVisibleReadError(task.isError, task.error);
   return task.data ? (
     pending ? (
       <p>{task.data.title}</p>
@@ -203,7 +207,7 @@ function TaskSource({ id, pending }: { id: string; pending: boolean }) {
         Görevi aç: {task.data.title}
       </Link>
     )
-  ) : task.isError ? (
+  ) : taskError ? (
     <p>İlgili görev artık erişilebilir değil.</p>
   ) : (
     <p>İlgili görev okunuyor…</p>

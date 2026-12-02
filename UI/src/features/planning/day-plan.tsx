@@ -1,7 +1,7 @@
 "use client";
 import { useRunningTaskId } from "../work/running";
 import { lazy, Suspense, useEffect, useId, useState, type ComponentProps } from "react";
-import { ArrowRight, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import { Menu, openRowMenu } from "../../components/ui/menu";
 import { useDonePop } from "../../lib/done-pop";
 import { estimateText, priorities } from "../tasks/model";
@@ -10,6 +10,8 @@ import { shortTime, type Phase } from "./agenda-blocks";
 import { entryId, type DayActions, type Entry } from "./day-actions";
 import { kinds, type DayItem, type Schedule } from "./model";
 import type { Hint } from "./glance";
+import { stepAction, stepDraft, stepModes, type StepDraft } from "./step-model";
+import { StepHints } from "./step-hints";
 import { calibratedMinutes } from "./calibration";
 import "./styles.css";
 
@@ -42,6 +44,21 @@ export function entryTiming(entry: Entry) {
         endsAt: entry.item.endsAt ?? null,
         urgent: entry.item.isUrgent === true,
       };
+}
+/** Bitişi olmayan geçmiş başlangıç için sürüyor varsayımı yapılmaz. */
+export function entryPhase(entry: Entry, now: number): Phase | null {
+  const { startsAt, endsAt } = entryTiming(entry);
+  if (!startsAt) return null;
+  if (endsAt && Date.parse(endsAt) <= now) return "past";
+  if (Date.parse(startsAt) > now) return "next";
+  return endsAt ? "current" : null;
+}
+
+export function nextTimedEntry(entries: Entry[], now: number) {
+  const open = entries.filter(entry => !!entryFacts(entry).taskId && !entryFacts(entry).done);
+  return (
+    open.find(entry => entryPhase(entry, now) === "current") ?? open.find(entry => entryPhase(entry, now) === "next")
+  );
 }
 /** Yalnız görünüm sırası. Eksik aralığın sunucudan gelen başlangıcını koruyoruz. */
 export function orderEntries(blocks: Schedule[], items: DayItem[]) {
@@ -113,7 +130,7 @@ export function PlanRow({
     hint?.energyDemand ?? (entry.kind === "item" ? entry.item.energyDemand : entry.block.taskSnapshot?.energyDemand);
   const key = entryId(entry);
   const [editing, setEditing] = useState(false);
-  const [step, setStep] = useState<"first" | "important" | null>(null);
+  const [step, setStep] = useState<StepDraft | null>(null);
   const busy = actions.pending === key;
   const failure = actions.failure?.id === key ? actions.failure.text : "";
   // Yalnız istek sürerken yerel durum gösterilir; tamamlanınca sunucu önbelleği belirler.
@@ -125,20 +142,20 @@ export function PlanRow({
   const runningId = useRunningTaskId();
   const running = !!facts.taskId && facts.taskId === runningId && !facts.done;
   const current = phase === "current" && !facts.done;
-  const left = block && current ? Math.max(0, Math.ceil((Date.parse(block.endsAt) - now) / 60000)) : 0;
+  const left = timing.endsAt && current ? Math.max(0, Math.ceil((Date.parse(timing.endsAt) - now) / 60000)) : 0;
   const progress =
-    block && current
+    timing.startsAt && timing.endsAt && current
       ? Math.min(
           100,
           Math.max(
             0,
-            ((now - Date.parse(block.startsAt)) / (Date.parse(block.endsAt) - Date.parse(block.startsAt))) * 100,
+            ((now - Date.parse(timing.startsAt)) / (Date.parse(timing.endsAt) - Date.parse(timing.startsAt))) * 100,
           ),
         )
       : 0;
   return (
     <li
-      className={`r2-plan-row${timing.urgent ? " urgent" : ""}${done ? " done" : ""}${pop ? " r2-done-pop" : ""}${dim ? " dim" : ""}${current ? " now" : ""}${running ? " running" : ""}${next ? " next" : ""}${phase === "past" && !facts.done ? " past" : ""}`}
+      className={`r2-plan-row${timing.startsAt ? " timed" : ""}${timing.urgent ? " urgent" : ""}${done ? " done" : ""}${pop ? " r2-done-pop" : ""}${dim ? " dim" : ""}${current ? " now" : ""}${running ? " running" : ""}${next ? " next" : ""}${phase === "past" && !facts.done ? " past" : ""}`}
       aria-current={current ? "time" : undefined}
       aria-busy={busy || undefined}
     >
@@ -234,15 +251,29 @@ export function PlanRow({
         <Menu
           label={`${facts.title} plan öğesi menüsü`}
           items={[
+            work &&
+              !!facts.taskId &&
+              !facts.done && {
+                label: "Başlat",
+                ariaLabel: `Başlat: ${facts.title}`,
+                disabled: !canStart,
+                onSelect: start,
+              },
             !!facts.taskId && { label: "Görev ayrıntısı", onSelect: openTask },
             { label: "Başka güne taşı", separator: true, disabled: busy, onSelect: move },
             !!pool && { label: "Bu işi havuzda beklet", disabled: busy, onSelect: pool },
-            !!facts.taskId && !facts.done && { label: "İlk adımı yaz", onSelect: () => setStep("first") },
+            ...stepModes.map(
+              mode =>
+                !!facts.taskId &&
+                !facts.done && {
+                  label: stepAction(hint, mode),
+                  onSelect: () => setStep(stepDraft(mode, hint)),
+                },
+            ),
             !!facts.taskId &&
               !facts.done &&
               supportsEnabled &&
               !!five && { label: "Sadece 5 dakika", disabled: !canStart, onSelect: five },
-            !!facts.taskId && !facts.done && { label: "Önemli not ekle", onSelect: () => setStep("important") },
             {
               label: "Plandan kaldır",
               danger: true,
@@ -264,25 +295,30 @@ export function PlanRow({
           )[entry.item.timingIssue] ?? "Plan saatini kontrol et."}
         </p>
       )}
-      {hint?.nextStep && !facts.done && !step && (
+      {/* Düzenlenen tür kendi yerinde düzenleyiciye dönüşür; diğer adım etiketleri görünür kalır. */}
+      {!facts.done && ((step && facts.taskId) || hint?.nextStep || hint?.followUpStep || hint?.note) && (
         <div className="r2-plan-chips">
-          <span className="r2-chip step">
-            <ArrowRight aria-hidden="true" size={12} />
-            <span>
-              <span className="r2-chip-label">Not: </span>
-              {hint.nextStep.text.replace(/^Sıradaki küçük adım:\s*/i, "")}
-            </span>
-          </span>
+          <StepHints
+            hint={hint}
+            compact
+            editing={
+              step && facts.taskId
+                ? {
+                    mode: step.prompt,
+                    editor: (
+                      <Suspense fallback={null}>
+                        <FirstStepEditor taskId={facts.taskId} {...step} close={() => setStep(null)} />
+                      </Suspense>
+                    ),
+                  }
+                : undefined
+            }
+          />
         </div>
-      )}
-      {step && facts.taskId && (
-        <Suspense fallback={null}>
-          <FirstStepEditor taskId={facts.taskId} prompt={step} close={() => setStep(null)} />
-        </Suspense>
       )}
       {current && (
         <div className="r2-now-progress" aria-hidden="true">
-          <span style={{ width: `${progress}%` }} />
+          <span style={{ transform: `scaleX(${progress / 100})` }} />
         </div>
       )}
       {editing && (

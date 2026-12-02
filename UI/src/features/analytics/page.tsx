@@ -4,6 +4,7 @@ import { startTransition, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDisplayPreferences } from "../workspace/queries";
+import { useVisibleReadError } from "../work/coordinator";
 import { localToday } from "../preferences/model";
 import { periods, rangeText, readView, viewUrl, type Period, type View } from "./period";
 import { useActual } from "./queries";
@@ -19,6 +20,7 @@ export function AnalyticsPage() {
     search = useSearchParams();
   // Ayarlar ilk geldiğinde rapor ekrana parça parça ekleniyor.
   const values = useFirstData(prefs.data)?.values;
+  const prefsError = useVisibleReadError(prefs.isError, prefs.error);
   let view: View | undefined,
     error = "";
   if (values) {
@@ -37,8 +39,8 @@ export function AnalyticsPage() {
       <header className="page-header">
         <h1 tabIndex={-1}>Analiz</h1>
       </header>
-      {!values && !prefs.isError && <p role="status">Tercihler okunuyor…</p>}
-      {prefs.isError && (
+      {!values && !prefsError && <p role="status">Tercihler okunuyor…</p>}
+      {prefsError && (
         <div role="alert">
           <p>Tercihler okunamadı.</p>
           <button onClick={() => void prefs.refetch()}>Yeniden dene</button>

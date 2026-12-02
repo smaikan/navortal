@@ -3,6 +3,7 @@ import { lazy, Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { validTaskId } from "../../components/layout/task-panel-url";
 import { useDisplayPreferences } from "../workspace/queries";
+import { useVisibleReadError } from "../work/coordinator";
 import { recurrenceFailure, routineState, shortSummary, weekOrder } from "./model";
 import { localToday } from "../preferences/model";
 
@@ -17,9 +18,10 @@ import { ListSkeleton } from "../../components/ui/skeleton";
 const Dialog = lazy(() => import("./dialog").then(m => ({ default: m.RecurrenceDialog })));
 export function RecurrencePage() {
   const p = useDisplayPreferences();
+  const prefsError = useVisibleReadError(p.isError, p.error);
   return p.data ? (
     <Board zone={p.data.values.timeZoneId} />
-  ) : p.isError ? (
+  ) : prefsError ? (
     <p role="alert">
       Tercihler okunamadı.<button onClick={() => void p.refetch()}>Tercihleri yeniden oku</button>
     </p>
@@ -39,6 +41,7 @@ function Board({ zone }: { zone: string }) {
     setSelected(validTaskId(requested ?? "") ? requested : null);
   }
   const q = useTemplates(offset);
+  const qError = useVisibleReadError(q.isError, q.error);
   const today = localToday(zone);
   const empty = q.isSuccess && Number(q.data.total) === 0 && !offset && !selected;
   return (
@@ -57,8 +60,8 @@ function Board({ zone }: { zone: string }) {
               </button>
             </div>
           )}
-          {q.isPending && <p role="status">Şablonlar okunuyor…</p>}
-          {q.isError && <p role="alert">{recurrenceFailure(q.error)}</p>}
+          {(q.isPending || (!q.data && !qError)) && <p role="status">Şablonlar okunuyor…</p>}
+          {qError && <p role="alert">{recurrenceFailure(q.error)}</p>}
           {empty && (
             <RecurrenceEmpty
               locked={!!intent}

@@ -1,5 +1,6 @@
 /* Takvim ay görünümüyle başlıyor. Hafta sütunları ve salt okunur gün penceresi var. Renkler yalnız globals.css'ten geliyor. */
 .r2-calendar {
+  --page-content-gap: 16px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -434,7 +435,6 @@
 }
 /* Telefonda ay satırları daha kısa. Masaüstünün 96px alt sınırını kullanmıyoruz. */
 @media (max-width: 767px) {
-  .r2-cal-today,
   .r2-cal-menu {
     display: none;
   }
@@ -459,4 +459,36 @@
 .r2-cal-title h1 {
   margin: 0;
   line-height: 1.1;
+}
+
+/* ‹ dönem etiketi › birlikte durur; masaüstünde satır içinde, telefonda altta tam genişlikte. */
+.r2-cal-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+@media (max-width: 767px) {
+  .r2-cal-head .r2-segment {
+    order: 1;
+  }
+  .r2-cal-head .r2-cal-today {
+    order: 2;
+  }
+  .r2-cal-nav {
+    order: 4;
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+  .r2-cal-nav .r2-icon {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .r2-cal-nav .r2-cal-label {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .r2-cal-head .r2-cal-today {
+    min-height: 44px;
+  }
 }

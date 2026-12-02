@@ -9,6 +9,7 @@ import { AppearanceSection } from "./appearance";
 import { PreferencesForm } from "./form";
 import { ProfileSection } from "./profile-section";
 import { usePreferences } from "./queries";
+import { useVisibleReadError } from "../work/coordinator";
 import { changeSettings, settingsSections, type SettingsSection, type SettingsView } from "./settings-url";
 import { SupportsSection } from "./supports";
 import "./settings.css";
@@ -134,8 +135,9 @@ function SectionContent({ section, onDirty }: { section: SettingsSection; onDirt
 
 function HoursSection({ onDirty }: { onDirty: (dirty: boolean) => void }) {
   const preferences = usePreferences();
+  const showError = useVisibleReadError(preferences.isError, preferences.error);
   if (preferences.data) return <PreferencesForm initial={preferences.data} onDirty={onDirty} />;
-  if (preferences.isPending)
+  if (preferences.isPending || !showError)
     return (
       <p role="status" className="preference-empty">
         Tercihler okunuyor…

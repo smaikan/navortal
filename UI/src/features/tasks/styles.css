@@ -707,3 +707,138 @@
     padding-bottom: calc(18px + env(safe-area-inset-bottom));
   }
 }
+
+/* Görevler başlığı ve hızlı filtreler, mevcut yumuşak satır düzeniyle aynı aralıkta. */
+.r2-tasks .r2-head {
+  gap: 12px;
+}
+.r2-tasks .r2-head h1 {
+  margin: 0;
+}
+.r2-tasks .r2-tools {
+  gap: 8px;
+}
+.r2-tasks .r2-add-task {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Başlıktaki Filtreler düğmesi arama kutusu ve Görev ekle ile aynı yükseklik ve köşede durur. */
+.r2-tasks .r2-head .r2-filter-box > summary {
+  min-height: 36px;
+  padding: 0 12px;
+  border-color: var(--control);
+  border-radius: var(--radius);
+  font-weight: 500;
+}
+.r2-tasks .r2-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 10px;
+}
+.r2-tasks .r2-quick button {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--divider);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.r2-tasks .r2-quick button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.r2-tasks .r2-quick button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+/* Tarih rozetleri mevcut efor rozetinin ölçülerini kullanır. */
+.r2-tasks .r2-meta > .r2-range.today {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+.r2-tasks .r2-meta > .r2-deadline {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.r2-tasks .r2-meta > .r2-estimate {
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.r2-tasks .r2-empty-state {
+  list-style: none;
+}
+@media (pointer: coarse), (max-width: 767px) {
+  .r2-tasks .r2-search input,
+  .r2-tasks .r2-filter-box > summary,
+  .r2-tasks .r2-head .r2-filter-box > summary,
+  .r2-tasks .r2-add-task,
+  .r2-tasks .r2-quick button,
+  .r2-tasks .r2-add > .r2-add-trigger,
+  .r2-tasks .r2-title,
+  .r2-tasks .r2-menu .menu-trigger,
+  .r2-tasks .r2-toggle {
+    min-height: 44px;
+  }
+  .r2-tasks .r2-toggle {
+    min-width: 44px;
+    margin-inline: -10px;
+  }
+}
+@media (max-width: 640px) {
+  .r2-tasks .r2-tools {
+    width: 100%;
+  }
+  .r2-tasks .r2-search {
+    flex: 1 1 100%;
+  }
+  .r2-tasks .r2-search input {
+    width: 100%;
+  }
+}
+
+/* Kök görevler eski tasarımdaki belirgin başlık ağırlığını korur. */
+.r2-tasks .r2-tree > .r2-list > .r2-node > .r2-row .r2-text {
+  font-weight: 600;
+}
+
+/* Görev ve alt görev satırlarındaki menü düğmesi yumuşak yuvarlak vurgu kullanır. */
+.r2-tasks .r2-menu,
+.r2-panel .r2-menu {
+  justify-self: center;
+}
+.r2-tasks .r2-menu .menu-trigger,
+.r2-panel .r2-menu .menu-trigger,
+.r2-tasks .r2-draft-menu .menu-trigger {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+}
+.r2-tasks .r2-menu .menu-trigger:hover,
+.r2-tasks .r2-menu .menu-trigger[aria-expanded="true"],
+.r2-panel .r2-menu .menu-trigger:hover,
+.r2-panel .r2-menu .menu-trigger[aria-expanded="true"],
+.r2-tasks .r2-draft-menu .menu-trigger:hover,
+.r2-tasks .r2-draft-menu .menu-trigger[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+}
+@media (pointer: coarse), (max-width: 767px) {
+  .r2-tasks .r2-menu .menu-trigger,
+  .r2-panel .r2-menu .menu-trigger,
+  .r2-tasks .r2-draft-menu .menu-trigger {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+}

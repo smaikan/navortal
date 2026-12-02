@@ -3,6 +3,7 @@ import { lazy, Suspense, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Plus } from "lucide-react";
 import type { MenuItem } from "../../components/ui/menu";
+import { useVisibleReadError } from "../work/coordinator";
 import { NoteComposer } from "./composer";
 import { NoteCard } from "./note-card";
 import { useNoteRemoval } from "./actions";
@@ -55,6 +56,7 @@ function NoteList({
     [detail, setDetail] = useState<{ note: Note; trigger: HTMLElement; editing: boolean } | null>(null);
   const add = useRef<HTMLButtonElement>(null);
   const items = notes.data?.items ?? [];
+  const notesError = useVisibleReadError(notes.isError, notes.error);
   const menu = (note: Note): MenuItem[] => [
     { label: "Düzenle", onSelect: t => setDetail({ note, trigger: t, editing: true }) },
     { label: "Sil", danger: true, separator: true, onSelect: () => void remove(note) },
@@ -66,7 +68,7 @@ function NoteList({
           Notlar okunuyor…
         </p>
       )}
-      {notes.isError && (
+      {notesError && (
         <p role="alert" className="field-error">
           {noteFailure(notes.error)}
           <button type="button" onClick={() => void notes.refetch()}>

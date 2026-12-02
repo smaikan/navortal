@@ -2,6 +2,7 @@
 import { TemporalInput } from "../../components/ui/temporal-input";
 import { useEffect, useId, useRef, useState } from "react";
 import { useSession } from "../auth/provider";
+import { useVisibleReadError } from "../work/coordinator";
 import {
   failure,
   mustReconcile,
@@ -47,8 +48,9 @@ const minutesText = (seconds: number) =>
 /** Her tercih mevcut sürümle hemen kaydolur. Çatışmada seçimler kalır, kullanıcıdan güncel kayıt kontrolü istenir. */
 export function NotificationSettings({ onDirty }: { onDirty?: (dirty: boolean) => void } = {}) {
   const query = useNotificationPreferences();
+  const queryError = useVisibleReadError(query.isError, query.error);
   if (!query.data)
-    return query.isError ? (
+    return queryError ? (
       <p role="alert">
         {failure(query.error)}
         <button onClick={() => void query.refetch()}>Tercihleri yeniden yükle</button>

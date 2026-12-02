@@ -486,14 +486,22 @@
 }
 .r2-plan-chips {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
   gap: 6px;
   padding: 0 0 6px 36px;
 }
 
 .r2-chip.step {
-  background: var(--teal-soft);
-  color: var(--teal);
+  max-width: 100%;
+  min-width: 0;
+}
+.r2-chip.step > svg {
+  flex-shrink: 0;
+}
+.r2-chip.step .r2-chip-label {
+  font-weight: 600;
 }
 .r2-chip span {
   overflow: hidden;
@@ -549,8 +557,21 @@
   align-items: start;
   padding: 14px 16px;
   border-radius: 12px;
+}
+.r2-chip.step-primary,
+.one-thing-step.step-primary {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+.r2-chip.step-teal,
+.one-thing-step.step-teal {
   background: var(--teal-soft);
   color: var(--teal);
+}
+.r2-chip.step-amber,
+.one-thing-step.step-amber {
+  background: var(--amber-soft);
+  color: var(--amber);
 }
 .one-thing-step > div {
   display: flex;
@@ -558,6 +579,7 @@
   gap: 2px;
 }
 .one-thing-step > div > span:last-child {
+  white-space: pre-wrap;
   color: var(--text);
   font-size: 16px;
   overflow-wrap: anywhere;
@@ -584,7 +606,7 @@
   margin: 0;
   font-size: 13px;
 }
-/* İlk adım ve 5 dakika aynı boyda iki ikincil düğme; ana eylemlerin altında yan yana. */
+/* Adımlar, not ve 5 dakika aynı ikincil düğme tasarımını paylaşır. */
 .one-thing-small {
   display: flex;
   flex-wrap: wrap;
@@ -662,8 +684,12 @@
 .resume-card .primary {
   align-self: flex-start;
 }
-.resume-step {
-  color: var(--teal);
+.resume-steps {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
 }
 .nudge {
   position: sticky;
@@ -821,16 +847,34 @@
   grid-column: 5;
   grid-row: 1;
   min-width: 0;
+  justify-self: center;
 }
 .r2-plan-line > .menu > .menu-trigger {
-  width: 100%;
-  min-width: 0;
-  padding-inline: 0;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
 }
 .r2-plan-line > .menu > .menu-trigger:hover,
 .r2-plan-line > .menu > .menu-trigger[aria-expanded="true"] {
-  background: var(--surface);
-  color: var(--primary-text);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+}
+.r2-plan-row:not(.next) .r2-icon-start {
+  justify-self: center;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+}
+.r2-plan-row:not(.next) .r2-icon-start:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
 }
 .r2-plan-facts {
   display: flex;
@@ -866,6 +910,13 @@
 @media (pointer: coarse) {
   .r2-plan-line {
     grid-template-columns: 44px minmax(0, 1fr) 60px 44px 44px;
+  }
+  .r2-plan-line > .menu > .menu-trigger,
+  .r2-plan-row:not(.next) .r2-icon-start {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
   }
 }
 @media (max-width: 640px) {
@@ -1221,4 +1272,37 @@
 }
 .r2-welcome > .r2-quiet-link {
   justify-self: center;
+}
+
+/* Sıradaki satırdaki Başlat ve 5 dakika satır boyunca uzamaz; başlık satırına ortalı, kompakt ve yumuşak durur. */
+.r2-plan-row.next .r2-plan-line > .r2-icon-start,
+.r2-plan-row.next .r2-next-five {
+  align-self: center;
+  height: 30px;
+  min-height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  transition: background-color var(--dur-fast) ease;
+}
+.r2-plan-row.next .r2-next-five {
+  background: var(--surface);
+  color: var(--primary-text);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+.r2-plan-row.next .r2-next-five:hover:not(:disabled) {
+  background: var(--primary-soft);
+}
+.r2-plan-row.next .r2-plan-line > .r2-icon-start:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+@media (pointer: coarse), (max-width: 640px) {
+  .r2-plan-row.next .r2-plan-line > .r2-icon-start,
+  .r2-plan-row.next .r2-next-five {
+    height: 40px;
+    min-height: 40px;
+  }
 }

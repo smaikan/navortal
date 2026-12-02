@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
-import { ArrowRight, Check, Pencil, Play, Timer } from "lucide-react";
-import { entryFacts } from "./day-plan";
+import { Check, Play, Timer } from "lucide-react";
+import { entryFacts, entryTiming } from "./day-plan";
 import type { Hint } from "./glance";
 import { FirstStepEditor } from "./first-step";
+import { StepHints, stepIcons } from "./step-hints";
+import { stepAction, stepDraft, stepModes, type StepDraft } from "./step-model";
 import { shortTime } from "./agenda-blocks";
 
 type Entry = Parameters<typeof entryFacts>[0];
@@ -55,7 +57,7 @@ export function OneThing({
 }) {
   const [later, setLater] = useState<Record<string, number>>(() => readLater(date));
   const [skipped, setSkipped] = useState<string[]>([]);
-  const [editing, setEditing] = useState<"first" | "important" | null>(null);
+  const [draft, setEditing] = useState<(StepDraft & { taskId: string }) | null>(null);
   const keyOf = (entry: Entry) => `${entry.kind}:${entry.kind === "block" ? entry.block.id : entry.item.id}`;
   const open = entries.filter(entry => !entryFacts(entry).done);
   const ordered = [
@@ -71,49 +73,40 @@ export function OneThing({
       </section>
     );
   const facts = entryFacts(entry);
-  const block = entry.kind === "block" ? entry.block : null;
+  const editing = draft?.taskId === facts.taskId ? draft : null;
   const isNow = keyOf(entry) === currentKey;
-  const step = facts.taskId ? hints.get(facts.taskId)?.nextStep : undefined;
+  const hint = facts.taskId ? hints.get(facts.taskId) : undefined;
+  const timing = entryTiming(entry);
   const next = visible.find(x => keyOf(x) !== keyOf(entry));
   const laterCount = facts.taskId ? (later[facts.taskId] ?? 0) : 0;
-  const left = block && isNow ? Math.max(0, Math.ceil((Date.parse(block.endsAt) - now) / 60000)) : 0;
+  const left = timing.endsAt && isNow ? Math.max(0, Math.ceil((Date.parse(timing.endsAt) - now) / 60000)) : 0;
   const time = (iso: string) => shortTime(iso, zone, format);
   return (
     <section className="one-thing" aria-labelledby="one-thing-title">
       <p className="one-thing-meta">
         <span className="one-thing-badge">{isNow ? "Şimdi" : "Sıradaki"}</span>
-        <span className="muted">
-          {block ? `${time(block.startsAt)}–${time(block.endsAt)}` : "Saatsiz"}
-          {isNow ? ` · ${left} dk kaldı` : facts.estimate ? ` · ${facts.estimate}` : ""}
-        </span>
+        {timing.startsAt && (
+          <span className="muted">
+            {time(timing.startsAt)}
+            {timing.endsAt ? `–${time(timing.endsAt)}` : ""}
+            {isNow && timing.endsAt ? ` · ${left} dk kaldı` : facts.estimate ? ` · ${facts.estimate}` : ""}
+          </span>
+        )}
       </p>
       {facts.parent && <p className="muted one-thing-parent">{facts.parent}</p>}
       <h2 id="one-thing-title">{facts.title}</h2>
-      {editing && facts.taskId ? (
-        <FirstStepEditor taskId={facts.taskId} prompt={editing} close={() => setEditing(null)} />
-      ) : step ? (
-        <div className="one-thing-step">
-          <ArrowRight aria-hidden="true" size={18} />
-          <div>
-            <span className="one-thing-step-label">İlk adım</span>
-            <span>{step.text}</span>
-          </div>
-          <button
-            type="button"
-            className="ghost icon"
-            aria-label="İlk adımı düzenle"
-            onClick={() => setEditing("first")}
-          >
-            <Pencil aria-hidden="true" size={15} />
-          </button>
-        </div>
-      ) : null}
+      <StepHints
+        hint={hint}
+        edit={mode => setEditing({ ...stepDraft(mode, hint), taskId: facts.taskId! })}
+        editing={
+          editing && facts.taskId
+            ? { mode: editing.prompt, editor: <FirstStepEditor {...editing} close={() => setEditing(null)} /> }
+            : undefined
+        }
+      />
       {laterCount >= 2 && !editing && facts.taskId && (
         <p className="one-thing-hint">
-          Aklında kalması gereken bir şey var mı?{" "}
-          <button type="button" className="r2-quiet-link" onClick={() => setEditing("important")}>
-            Önemli not ekle
-          </button>
+          Aklında kalması gereken bir şey var mı? Not yapıştır ile görevine ekleyebilirsin.
         </p>
       )}
       <div className="one-thing-actions">
@@ -134,20 +127,29 @@ export function OneThing({
               setLater(value);
               writeLater(date, value);
             }
+            setEditing(null);
             setSkipped([...skipped, keyOf(entry)]);
           }}
         >
           Sonra bak
         </button>
       </div>
-      {facts.taskId && !editing && (!step || supportsEnabled) && (
+      {facts.taskId && !editing && (
         <div className="one-thing-small">
-          {!step && (
-            <button type="button" className="one-thing-chip" onClick={() => setEditing("first")}>
-              <Pencil aria-hidden="true" size={14} />
-              İlk adımı yaz
-            </button>
-          )}
+          {stepModes.map(mode => {
+            const Icon = stepIcons[mode];
+            return (
+              <button
+                key={mode}
+                type="button"
+                className="one-thing-chip"
+                onClick={() => setEditing({ ...stepDraft(mode, hint), taskId: facts.taskId! })}
+              >
+                <Icon aria-hidden="true" size={14} />
+                {stepAction(hint, mode)}
+              </button>
+            );
+          })}
           {supportsEnabled && (
             <button
               type="button"

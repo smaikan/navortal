@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { Surface } from "../../components/ui/surface";
 import { areas, type Quadrant } from "./model";
 import { useCandidates } from "./queries";
+import { useVisibleReadError } from "../work/coordinator";
 export function MatrixPicker({
   area,
   trigger,
@@ -51,6 +52,7 @@ export function MatrixPicker({
     return () => clearTimeout(timer);
   }, [text]);
   const q = useCandidates(search, offset);
+  const qError = useVisibleReadError(q.isError, q.error);
   return (
     <Surface
       title="Matrise görev seç"
@@ -78,8 +80,8 @@ export function MatrixPicker({
             disabled={locked}
           />
         </div>
-        {q.isPending && <p role="status">Görevler okunuyor…</p>}
-        {q.isError && (
+        {(q.isPending || (!q.data && !qError)) && <p role="status">Görevler okunuyor…</p>}
+        {qError && (
           <p role="alert">
             Görevler okunamadı.{" "}
             <button type="button" onClick={() => void q.refetch()}>

@@ -5,6 +5,7 @@ import { CalendarDays, ChevronDown, Link2, Plus, X } from "lucide-react";
 import { Menu } from "../../components/ui/menu";
 import { TemporalInput } from "../../components/ui/temporal-input";
 import { useTasks } from "../tasks/queries";
+import { useVisibleReadError } from "../work/coordinator";
 import { dueAt, dueLabel, dueParts, noteFailure, type Category } from "./model";
 
 /** Kategori noktayla ve adla gösteriliyor. Tek işaret renk değil. */
@@ -210,6 +211,7 @@ function TaskSearch({ select }: { select: (task: { id: string; title: string }) 
     return () => clearTimeout(timer);
   }, [text]);
   const q = useTasks({ offset: 0, limit, search: search || undefined, includeArchived: false, orderBy: "Title" });
+  const qError = useVisibleReadError(q.isError, q.error);
   const items = q.data?.items ?? [];
   return (
     <div className="note-task-search">
@@ -228,8 +230,8 @@ function TaskSearch({ select }: { select: (task: { id: string; title: string }) 
           setLimit(10);
         }}
       />
-      {q.isPending && <p className="r2-hint">Görevler okunuyor…</p>}
-      {q.isError && (
+      {(q.isPending || (!q.data && !qError)) && <p className="r2-hint">Görevler okunuyor…</p>}
+      {qError && (
         <p role="alert" className="field-error">
           {noteFailure(q.error)}
         </p>

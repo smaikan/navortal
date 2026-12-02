@@ -2,6 +2,7 @@
 import { lazy, Suspense, useId, useRef } from "react";
 import { Plus } from "lucide-react";
 import { Menu } from "../../components/ui/menu";
+import { useVisibleReadError } from "../work/coordinator";
 import { useNoteRemoval } from "./actions";
 import { noteFailure, type Note } from "./model";
 import { useNoteFeed, useNotesCache } from "./queries";
@@ -32,7 +33,8 @@ export function DayNotes({
   useNotesCache(true);
   const remove = useNoteRemoval();
   const notes = feed.data?.pages.flatMap(page => page.items) ?? [];
-  if (!inDialog && !editor && !notes.length && !feed.isError) return null;
+  const feedError = useVisibleReadError(feed.isError, feed.error);
+  if (!inDialog && !editor && !notes.length && !feedError) return null;
   function closeEditor() {
     const trigger = editor?.trigger;
     setEditor(null);
@@ -73,7 +75,7 @@ export function DayNotes({
           Gün notları okunuyor…
         </p>
       )}
-      {feed.isError && (
+      {feedError && (
         <div role="alert" className="form-error">
           <p>{noteFailure(feed.error)}</p>
           <button type="button" onClick={() => void feed.refetch()}>

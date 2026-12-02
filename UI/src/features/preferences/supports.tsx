@@ -18,7 +18,7 @@ export const defaultSupports: Supports = {
 };
 export const supportLabels: Record<keyof Supports, { label: string; hint: string }> = {
   calmView: {
-    label: "Sakin görünüm",
+    label: "Zamansız görünüm",
     hint: "Sayılar, süre farkları ve animasyonlar gizlenir; her şey çalışmaya devam eder.",
   },
   dayBar: { label: "Gün çubuğu", hint: "Günün ve planın kalanını Bugün'ün üstünde gösterir." },
@@ -49,7 +49,7 @@ export function useSupports() {
   const stored: Supports = { ...defaultSupports, ...(prefs.data?.values.uiSupports ?? {}) };
   const supports: Supports = { ...stored, ...shown };
   async function set(patch: Partial<Supports>) {
-    if (!prefs.data || pending) return;
+    if (!prefs.data || pending) return false;
     setPending(true);
     setShown(patch);
     setFailure("");
@@ -72,6 +72,7 @@ export function useSupports() {
       if (session.getIdentity().epoch !== epoch || session.getSnapshot().user?.id !== state.user!.id) return;
       client.setQueryData(key, saved);
       await updateDisplayPreferences(client, state.user!.id, saved);
+      return true;
     } catch (error) {
       if (session.getIdentity().epoch !== epoch || session.getSnapshot().user?.id !== state.user!.id) return;
       setFailure(
@@ -83,6 +84,7 @@ export function useSupports() {
         client.invalidateQueries({ queryKey: key }),
         client.invalidateQueries({ queryKey: queryKeys.resource(state.user!.id, "workspace-snapshot") }),
       ]);
+      return false;
     } finally {
       setShown({});
       setPending(false);

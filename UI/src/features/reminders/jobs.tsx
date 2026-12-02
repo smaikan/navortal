@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { components } from "../../lib/api/generated/schema";
 import { queryKeys } from "../../lib/api/query-client";
 import { useSession } from "../auth/provider";
+import { useVisibleReadError } from "../work/coordinator";
 import { mustReconcile, stamp } from "../notifications/model";
 import { canRetry, jobStates, pageSize, readJob, reminderFailure, type Job, type JobState } from "./model";
 import { useJobs, useReminderCache } from "./queries";
@@ -15,6 +16,7 @@ export function JobsPanel({ zone }: { zone: string }) {
     [issue, setIssue] = useState(""),
     [message, setMessage] = useState("");
   const jobs = useJobs(offset, filter);
+  const jobsError = useVisibleReadError(jobs.isError, jobs.error);
   const { session, state } = useSession();
   const cache = useReminderCache();
   const client = useQueryClient();
@@ -87,8 +89,8 @@ export function JobsPanel({ zone }: { zone: string }) {
       <button disabled={!!pending} onClick={() => void check()}>
         Güncel işleri kontrol et
       </button>
-      {jobs.isPending && <p role="status">İşler okunuyor…</p>}
-      {jobs.isError && <p role="alert">{reminderFailure(jobs.error)}</p>}
+      {(jobs.isPending || (!jobs.data && !jobsError)) && <p role="status">İşler okunuyor…</p>}
+      {jobsError && <p role="alert">{reminderFailure(jobs.error)}</p>}
       {jobs.data && (
         <>
           <ul className="task-list" aria-label="Arka plan işleri">

@@ -2,6 +2,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { Plus, X } from "lucide-react";
 import { useSession } from "../auth/provider";
+import { useVisibleReadError } from "../work/coordinator";
 import { ApiError } from "../../lib/api/errors";
 import { useCollectionTasks, ResourceTaskTree } from "./task-tree";
 import { duration } from "../tasks/work/model";
@@ -38,6 +39,7 @@ export function ResourceDetail({
 }) {
   const meta = resourceKinds[kind];
   const resource = useResource(kind, id);
+  const resourceError = useVisibleReadError(resource.isError, resource.error);
   const sections = useRef({ tasks: { dirty: false, pending: false }, editor: { dirty: false, pending: false } });
   const reportSection = useCallback(
     (section: "tasks" | "editor", change: { dirty?: boolean; pending?: boolean }) => {
@@ -76,7 +78,7 @@ export function ResourceDetail({
           {data && <p className="resource-state">{data.archivedAt ? "Arşivlendi · düzenlenemez" : "Etkin"}</p>}
         </div>
       </div>
-      {resource.isError && !data && (
+      {resourceError && !data && (
         <div role="alert" className="form-error">
           <p>{resourceFailure(resource.error)}</p>
           {!(resource.error instanceof ApiError && resource.error.status === 404) && (
@@ -86,7 +88,7 @@ export function ResourceDetail({
           )}
         </div>
       )}
-      {!data && !resource.isError && <p role="status">{meta.singular} okunuyor…</p>}
+      {!data && !resourceError && <p role="status">{meta.singular} okunuyor…</p>}
       {data && (
         <>
           {data.description && <p className="task-description resource-description">{data.description}</p>}
@@ -101,11 +103,12 @@ export function ResourceDetail({
 
 function WorkloadSummary({ kind, id }: { kind: ResourceKind; id: string }) {
   const workload = useResourceWorkload(kind, id);
+  const workloadError = useVisibleReadError(workload.isError, workload.error);
   const values = workload.data?.values;
   return (
     <section className="resource-block resource-workload" aria-labelledby={`${kind}-workload-heading`}>
       <h3 id={`${kind}-workload-heading`}>İş yükü</h3>
-      {workload.isError && (
+      {workloadError && (
         <div role="alert" className="form-error">
           <p>
             {resourceFailure(workload.error)}
@@ -116,7 +119,7 @@ function WorkloadSummary({ kind, id }: { kind: ResourceKind; id: string }) {
           </button>
         </div>
       )}
-      {!values && !workload.isError && <p role="status">İş yükü okunuyor…</p>}
+      {!values && !workloadError && <p role="status">İş yükü okunuyor…</p>}
       {values && (
         <dl className="resource-metrics" aria-label={`${resourceKinds[kind].singular} iş yükü`}>
           <div>
@@ -137,16 +140,6 @@ function WorkloadSummary({ kind, id }: { kind: ResourceKind; id: string }) {
           </div>
         </dl>
       )}
-      <details className="resource-workload-note">
-        <summary>İş yükü nasıl hesaplanır?</summary>
-        <p className="muted form-hint">
-          {kind === "tags"
-            ? "Arşivlenmemiş görevler sayılır."
-            : "Alt görevi olan ana görev sayılmaz; alt görevler ve tekil görevler sayılır."}{" "}
-          Üst görev ve alt görevi aynı gruptaysa iş bir kez sayılır. Tahminsiz iş sıfır sayılmaz; gerçek çalışma ve plan
-          burada yer almaz.
-        </p>
-      </details>
     </section>
   );
 }
@@ -175,6 +168,7 @@ function ResourceTasks({
     [report],
   );
   const tasks = useCollectionTasks(kind, id, offset, resourceTaskPageSize);
+  const tasksError = useVisibleReadError(tasks.isError, tasks.error);
   const data = tasks.data;
   const count = data?.items.length ?? 0;
   const parentIds = new Set(data?.nodes.map(task => task.parentTaskId));
@@ -216,7 +210,7 @@ function ResourceTasks({
           </Suspense>
         </div>
       )}
-      {tasks.isError && (
+      {tasksError && (
         <div role="alert" className="form-error">
           <p>Görevler alınamadı. Bağlantını kontrol edip yeniden yükle.</p>
           <button type="button" onClick={() => void tasks.refetch()}>
@@ -224,7 +218,7 @@ function ResourceTasks({
           </button>
         </div>
       )}
-      {!data && !tasks.isError && <p role="status">Görevler okunuyor…</p>}
+      {!data && !tasksError && <p role="status">Görevler okunuyor…</p>}
       {data && (
         <>
           <p className="muted relation-count">{data.total} ana / tekil görev grubu</p>
@@ -292,6 +286,7 @@ function ResourceEditor({ kind, initial, report }: { kind: ResourceKind; initial
   // Sunucunun yeni kopyası yalnız dokunulmamış formu yeniliyor. Taslağın üstüne yazmıyoruz.
   const [seen, setSeen] = useState(initial.version);
   const [editOpen, setEditOpen] = useState(false);
+  const [archiveConfirm, setArchiveConfirm] = useState(false);
   const opened = useRef(false);
   // Bölüm açılınca düğmeyle birlikte odak kaybolmasın, ilk alana geçsin.
   useLayoutEffect(() => {
@@ -323,13 +318,7 @@ function ResourceEditor({ kind, initial, report }: { kind: ResourceKind; initial
       setFailure(resourceFailure(error));
       return;
     }
-    if (
-      archive &&
-      !window.confirm(
-        `${base.name} arşivlenecek. Bu sürümde arşivden geri açma yok. Görevler silinmez ve bağları korunur; kaydedilmemiş değişiklikler uygulanmaz. Devam edilsin mi?`,
-      )
-    )
-      return;
+    setArchiveConfirm(false);
     busy.current = true;
     setPending(true);
     setFailure("");
@@ -392,106 +381,132 @@ function ResourceEditor({ kind, initial, report }: { kind: ResourceKind; initial
   }
   const label = `${meta.accusative.charAt(0).toLocaleUpperCase("tr") + meta.accusative.slice(1)} düzenle`;
   const pinned = dirty || !!failure || !!latest || pending || !!done;
-  if (!base.archivedAt && !pinned && !editOpen)
-    return (
-      <section className="resource-block resource-edit-closed" aria-label={label}>
-        <button
-          type="button"
-          className="ghost disclosure"
-          aria-expanded="false"
-          onClick={() => {
-            opened.current = true;
-            setEditOpen(true);
-          }}
-        >
-          {label}
-        </button>
-      </section>
-    );
   return (
-    <section className="resource-block" aria-labelledby={`${kind}-edit-heading`}>
-      <h3 id={`${kind}-edit-heading`}>{base.archivedAt ? "Arşivlenmiş kayıt" : "Düzenle"}</h3>
-      {base.archivedAt && (
-        <p className="muted form-hint">Arşivlenmiş kayıt düzenlenemez. Görevler ve geçmiş kayıtlar korunur.</p>
-      )}
-      {!base.archivedAt && (
-        <form onSubmit={save} noValidate aria-label={`${meta.singular} bilgilerini düzenle`}>
-          <fieldset disabled={pending || !!base.archivedAt}>
-            <div className="hours-field">
-              <label htmlFor={`${kind}-edit-name`}>{meta.singular} adı</label>
-              <input
-                id={`${kind}-edit-name`}
-                maxLength={nameLimit}
-                value={draft.name}
-                onChange={event => {
-                  setDraft({ ...draft, name: event.target.value });
-                  setDone("");
-                }}
-              />
-            </div>
-            <div className="hours-field">
-              <label htmlFor={`${kind}-edit-description`}>Açıklama</label>
-              <textarea
-                id={`${kind}-edit-description`}
-                rows={4}
-                maxLength={descriptionLimit}
-                value={draft.description}
-                onChange={event => {
-                  setDraft({ ...draft, description: event.target.value });
-                  setDone("");
-                }}
-              />
-            </div>
-            {!base.archivedAt && (
-              <div className="actions">
-                <button className="primary" disabled={!dirty || blocked}>
-                  {pending ? "Kaydediliyor…" : `${meta.singular} bilgilerini kaydet`}
-                </button>
-              </div>
-            )}
-          </fieldset>
-        </form>
-      )}
-      {failure && (
-        <div ref={errorBox} role="alert" tabIndex={-1} className="form-error">
-          <p>{failure}</p>
-          {blocked && (
-            <button type="button" disabled={pending} onClick={() => void check()}>
-              Sunucudaki kaydı kontrol et
-            </button>
-          )}
+    <section className="resource-block" aria-label={label}>
+      {!base.archivedAt && !pinned && !editOpen ? (
+        <div className="resource-edit-closed">
+          <button
+            type="button"
+            className="ghost disclosure"
+            aria-expanded="false"
+            onClick={() => {
+              opened.current = true;
+              setEditOpen(true);
+            }}
+          >
+            {label}
+          </button>
         </div>
+      ) : (
+        <>
+          <h3 id={`${kind}-edit-heading`}>{base.archivedAt ? "Arşivlenmiş kayıt" : "Düzenle"}</h3>
+          {base.archivedAt && (
+            <p className="muted form-hint">Arşivlenmiş kayıt düzenlenemez. Görevler ve geçmiş kayıtlar korunur.</p>
+          )}
+          {!base.archivedAt && (
+            <form onSubmit={save} noValidate aria-label={`${meta.singular} bilgilerini düzenle`}>
+              <fieldset disabled={pending || !!base.archivedAt}>
+                <div className="hours-field">
+                  <label htmlFor={`${kind}-edit-name`}>{meta.singular} adı</label>
+                  <input
+                    id={`${kind}-edit-name`}
+                    maxLength={nameLimit}
+                    value={draft.name}
+                    onChange={event => {
+                      setDraft({ ...draft, name: event.target.value });
+                      setDone("");
+                    }}
+                  />
+                </div>
+                <div className="hours-field">
+                  <label htmlFor={`${kind}-edit-description`}>Açıklama</label>
+                  <textarea
+                    id={`${kind}-edit-description`}
+                    rows={4}
+                    maxLength={descriptionLimit}
+                    value={draft.description}
+                    onChange={event => {
+                      setDraft({ ...draft, description: event.target.value });
+                      setDone("");
+                    }}
+                  />
+                </div>
+                {!base.archivedAt && (
+                  <div className="actions">
+                    <button className="primary" disabled={!dirty || blocked}>
+                      {pending ? "Kaydediliyor…" : `${meta.singular} bilgilerini kaydet`}
+                    </button>
+                  </div>
+                )}
+              </fieldset>
+            </form>
+          )}
+          {failure && (
+            <div ref={errorBox} role="alert" tabIndex={-1} className="form-error">
+              <p>{failure}</p>
+              {blocked && (
+                <button type="button" disabled={pending} onClick={() => void check()}>
+                  Sunucudaki kaydı kontrol et
+                </button>
+              )}
+            </div>
+          )}
+          {latest && (
+            <section aria-label="Sunucudaki güncel kayıt" className="reconcile-panel">
+              <h3>Sunucudaki güncel kayıt</h3>
+              <p className="resource-name">{latest.name}</p>
+              <p className="task-description">{latest.description || "Açıklama yok"}</p>
+              {latest.archivedAt && <p>Arşivlendi</p>}
+              <p className="muted">Önceki istek kaydedilmiş olabilir; hiçbir işlem otomatik tekrarlanmaz.</p>
+              <div className="actions">
+                <button type="button" disabled={pending} onClick={() => reconcile(false)}>
+                  Sunucudaki kaydı kullan
+                </button>
+                {!latest.archivedAt && (
+                  <button type="button" disabled={pending} onClick={() => reconcile(true)}>
+                    Taslağımı güncel kayıtla düzenle
+                  </button>
+                )}
+              </div>
+            </section>
+          )}
+          <p role="status" className="task-feedback">
+            {done}
+          </p>
+        </>
       )}
-      {latest && (
-        <section aria-label="Sunucudaki güncel kayıt" className="reconcile-panel">
-          <h3>Sunucudaki güncel kayıt</h3>
-          <p className="resource-name">{latest.name}</p>
-          <p className="task-description">{latest.description || "Açıklama yok"}</p>
-          {latest.archivedAt && <p>Arşivlendi</p>}
-          <p className="muted">Önceki istek kaydedilmiş olabilir; hiçbir işlem otomatik tekrarlanmaz.</p>
-          <div className="actions">
-            <button type="button" disabled={pending} onClick={() => reconcile(false)}>
-              Sunucudaki kaydı kullan
-            </button>
-            {!latest.archivedAt && (
-              <button type="button" disabled={pending} onClick={() => reconcile(true)}>
-                Taslağımı güncel kayıtla düzenle
-              </button>
-            )}
-          </div>
-        </section>
-      )}
-      <p role="status" className="task-feedback">
-        {done}
-      </p>
       {!base.archivedAt && (
         <div className="task-archive">
-          <button type="button" disabled={pending || blocked} onClick={() => void command(true)}>
-            {meta.accusative.charAt(0).toLocaleUpperCase("tr") + meta.accusative.slice(1)} arşivle
-          </button>
-          <p className="muted form-hint">
-            Arşivlenen {meta.lower} listede gizlenir; görevler ve geçmiş kayıtlar silinmez. Bu sürümde geri açma yok.
-          </p>
+          {!archiveConfirm ? (
+            <button
+              type="button"
+              className="resource-archive-button"
+              disabled={pending || blocked}
+              onClick={() => setArchiveConfirm(true)}
+            >
+              {meta.accusative.charAt(0).toLocaleUpperCase("tr") + meta.accusative.slice(1)} arşivle
+            </button>
+          ) : (
+            <div role="group" aria-label={`${meta.singular} arşivleme onayı`}>
+              <p>
+                {base.name} arşivlenecek. Görevler ve geçmiş korunur; arşivden geri açma yok. Kaydedilmemiş
+                değişiklikler uygulanmaz.
+              </p>
+              <div className="actions">
+                <button
+                  type="button"
+                  className="resource-archive-button"
+                  disabled={pending || blocked}
+                  onClick={() => void command(true)}
+                >
+                  Arşivlemeyi onayla
+                </button>
+                <button type="button" onClick={() => setArchiveConfirm(false)}>
+                  Vazgeç
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </section>

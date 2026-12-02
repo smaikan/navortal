@@ -2,15 +2,20 @@
 import { useRunningTaskId } from "../../work/running";
 import { lazy, Suspense, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
-import { Calendar, Check, ChevronRight, Clock, Plus } from "lucide-react";
+import { Calendar, Check, ChevronRight, Clock, ListTodo, Plus } from "lucide-react";
 import { Menu, openRowMenu } from "../../../components/ui/menu";
 import { useDonePop } from "../../../lib/done-pop";
 import { useFirstData } from "../../../lib/first-data";
 import { ListSkeleton } from "../../../components/ui/skeleton";
+import { EmptyState } from "../../../components/ui/empty-state";
 import type { Task } from "../model";
 import { RowLevels } from "../row-levels";
 import { rowFacts, treeMessage, type RowSummary } from "./model";
 import { useBranch } from "./queries";
+import { useDisplayPreferences } from "../../workspace/queries";
+import { useVisibleReadError } from "../../work/coordinator";
+import { localToday } from "../../preferences/model";
+import { rowDates } from "./row-dates";
 import { useTree } from "./view";
 import "./styles.css";
 import "../styles.css";
@@ -31,6 +36,7 @@ export function Branch({
 }) {
   const tree = useTree();
   const page = useBranch(parent?.id ?? null, parent ? undefined : false, true, true);
+  const pageError = useVisibleReadError(page.isError, page.error);
   // Yalnız ilk kök liste parça parça çizilir. Kullanıcının veya klavyenin açtığı dal
   // hemen görünür; odak ve sonraki hareket onu beklemeden bulsun.
   const first = useFirstData(page.data);
@@ -49,7 +55,7 @@ export function Branch({
       style={style}
       aria-label={parent ? `${parent.title} alt görevleri` : "Görevler"}
     >
-      {page.isError && (
+      {pageError && (
         <li className="r2-state">
           <span role="alert">{treeMessage(page.error)}</span>{" "}
           <button type="button" onClick={() => void page.refetch()}>
@@ -58,7 +64,7 @@ export function Branch({
         </li>
       )}
       {!data &&
-        !page.isError &&
+        !pageError &&
         (parent ? (
           <li className="r2-state">
             <span role="status">Görevler okunuyor…</span>
@@ -69,7 +75,27 @@ export function Branch({
             <ListSkeleton label="Görevler okunuyor…" rows={6} />
           </li>
         ))}
-      {!parent && !!data && !items.length && <li className="r2-empty">Henüz görev yok. İlk işini aşağıya yaz.</li>}
+      {!parent && !!data && !items.length && (
+        <li className="r2-empty-state">
+          <EmptyState
+            icon={ListTodo}
+            title="Henüz görev yok"
+            headingLevel={2}
+            actions={
+              <button
+                type="button"
+                className="primary"
+                aria-label="Yeni görev ekle"
+                onClick={() => tree.setAdding("root")}
+              >
+                Görev ekle
+              </button>
+            }
+          >
+            İlk işini yaz; alt görevlere sonra bölersin.
+          </EmptyState>
+        </li>
+      )}
       {items.map((task, index) => (
         <Node
           key={task.id}
@@ -98,7 +124,7 @@ export function Branch({
         </li>
       )}
       {/* Kök ekleme satırı liste veya hata görünürken gelir, sonradan aşağı itilmez. */}
-      {(parent ? page.isSuccess : !!data || page.isError) && <AddRow parentId={parent?.id ?? null} />}
+      {(parent ? page.isSuccess : !!data || pageError) && <AddRow parentId={parent?.id ?? null} />}
     </ul>
   );
 }
@@ -172,6 +198,14 @@ function Node({ task, summary, depth, index, parent, prevId, nextId, nextNextId,
     const saved = done ? await tree.actions.reopen(task) : await tree.actions.complete(task);
     if (!saved) tree.unlinger(task.id);
   }
+  const zone = useDisplayPreferences().data?.values.timeZoneId ?? "Europe/Istanbul";
+  const dates = rowDates({
+    from: summary ? summary.effectiveFrom : task.plannedFrom,
+    to: summary ? summary.effectiveTo : task.plannedTo,
+    deadlineAt: task.deadlineAt,
+    today: localToday(zone),
+    zone,
+  });
   const pop = useDonePop(done);
   const running = useRunningTaskId() === task.id && !done;
   const classes = [
@@ -254,24 +288,26 @@ function Node({ task, summary, depth, index, parent, prevId, nextId, nextNextId,
             </span>
           )}
           <RowLevels priority={facts.priority} effort={task.energyDemand} />
-          <span className="r2-range">
-            {facts.range && !done && (
-              <>
-                <Calendar aria-hidden="true" size={12} />
-                <span className="sr-only">Tarih: </span>
-                {facts.range}
-              </>
-            )}
-          </span>
-          <span className="r2-estimate">
-            {facts.estimate && !done && (
-              <>
-                <Clock aria-hidden="true" size={12} />
-                <span className="sr-only">Tahmini süre: </span>
-                {facts.estimate}
-              </>
-            )}
-          </span>
+          {facts.range && !done && (
+            <span className={`r2-range${dates.planToday ? " today" : ""}`}>
+              <Calendar aria-hidden="true" size={12} />
+              <span className="sr-only">Tarih: </span>
+              {dates.planToday ? "Bugün" : facts.range}
+            </span>
+          )}
+          {!done && dates.deadline && (
+            <span className={`r2-deadline${dates.deadline.late ? " late" : ""}`}>
+              <span className="sr-only">Son teslim: </span>
+              {dates.deadline.text}
+            </span>
+          )}
+          {facts.estimate && !done && (
+            <span className="r2-estimate">
+              <Clock aria-hidden="true" size={12} />
+              <span className="sr-only">Tahmini süre: </span>
+              {facts.estimate}
+            </span>
+          )}
         </span>
         <Menu
           className="r2-menu"
@@ -324,6 +360,7 @@ function AddRow({ parentId }: { parentId: string | null }) {
       <li className="r2-add">
         <button
           type="button"
+          className="r2-add-trigger"
           onPointerEnter={parentId ? undefined : () => void loadDraft()}
           onFocus={parentId ? undefined : () => void loadDraft()}
           onClick={() => {

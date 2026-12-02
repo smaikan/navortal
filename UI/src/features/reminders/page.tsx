@@ -3,6 +3,7 @@ import { lazy, Suspense, useState } from "react";
 import { Bell, Clock3, Plus, Repeat } from "lucide-react";
 import { Menu } from "../../components/ui/menu";
 import { useDisplayPreferences } from "../workspace/queries";
+import { useVisibleReadError } from "../work/coordinator";
 import {
   groupReminders,
   pageSize,
@@ -35,6 +36,8 @@ export function RemindersPage() {
   } | null>(null);
   const query = useReminders(),
     prefs = useDisplayPreferences();
+  const queryError = useVisibleReadError(query.isError, query.error);
+  const prefsError = useVisibleReadError(prefs.isError, prefs.error);
   useReminderCache(true);
   const items = query.data?.pages.flatMap(page => page.slice(0, pageSize));
   const now = useMinute();
@@ -65,13 +68,13 @@ export function RemindersPage() {
       {offerPush?.owner === owner && offerPush.epoch === epoch && (
         <ReminderPushNudge key={`${owner}:${epoch}:${offerPush.intent}`} />
       )}
-      {prefs.isError && (
+      {prefsError && (
         <p role="alert">
           Tercihler okunamadı.<button onClick={() => void prefs.refetch()}>Tercihleri yeniden oku</button>
         </p>
       )}
-      {query.isPending && <p role="status">Hatırlatmalar okunuyor…</p>}
-      {query.isError && <p role="alert">{reminderFailure(query.error)}</p>}
+      {(query.isPending || (!query.data && !queryError)) && <p role="status">Hatırlatmalar okunuyor…</p>}
+      {queryError && <p role="alert">{reminderFailure(query.error)}</p>}
       {items && (
         <>
           <QuickReminder

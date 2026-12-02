@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { isCancelledError, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "../auth/provider";
-import { ApiError } from "../../lib/api/errors";
+import { ApiError, isConnectivityError } from "../../lib/api/errors";
 import { queryKeys } from "../../lib/api/query-client";
 import { announcements, readWork, resyncAfter, workFailure, type Work, type WorkAction } from "./model";
 import type { Status } from "../sync/model";
@@ -29,6 +29,8 @@ export type WorkState = {
   work: Work | null;
   receivedAt: number;
   online: boolean;
+  apiUnreachable: boolean;
+  connectivityLost: boolean;
   busy: boolean;
   failure: string;
   uncertain: Pending | null;
@@ -56,6 +58,14 @@ export function useOptionalWork() {
   return useContext(Context);
 }
 
+/** Çalışma alanı üst göstergesi etkinken ağ kaynaklı okuma hatalarını gizler; gerçek sunucu hatalarını korur. */
+export function useVisibleReadError(isError: boolean, error: unknown): boolean {
+  const work = useOptionalWork();
+  if (!isError) return false;
+  if (work && (isConnectivityError(error) || (work.connectivityLost && error instanceof TypeError))) return false;
+  return true;
+}
+
 /** Sekme başına tek eşitleme sayacı. Bileşen sayacı yok, gizliyken veya çevrimdışıyken tarama yok. */
 export function WorkProvider({ children, enabled = true }: { children: React.ReactNode; enabled?: boolean }) {
   const { session, state } = useSession();
@@ -67,14 +77,20 @@ export function WorkProvider({ children, enabled = true }: { children: React.Rea
   const bootstrapFlight = useRef<Promise<void> | null>(null);
   const [receivedAt, setReceivedAt] = useState(0);
   const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine !== false);
+  const [apiUnreachable, setApiUnreachable] = useState(false);
+  const apiUnreachableRef = useRef(false);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
   const [uncertain, setUncertain] = useState<Pending | null>(null);
+  const uncertainRef = useRef<Pending | null>(null);
+  uncertainRef.current = uncertain;
   const [announcement, setAnnouncement] = useState("");
   const [notice, setNotice] = useState("");
   const [origin, setOrigin] = useState<WorkState["origin"]>("player");
   const [immediate, setImmediate] = useState<Immediate | null>(null);
   const [syncStatus, setSyncStatus] = useState<Status>(enabled ? "connecting" : "paused");
+  const syncStatusRef = useRef(syncStatus);
+  syncStatusRef.current = syncStatus;
   const [syncAttempt, setSyncAttempt] = useState(0);
   const realtime = useRef<{ dispose: () => void; retry: () => void; refresh: () => void } | null>(null);
   const busyRef = useRef(false);
@@ -113,20 +129,41 @@ export function WorkProvider({ children, enabled = true }: { children: React.Rea
     },
     [accept, current],
   );
+  const markUnreachable = useCallback(() => {
+    if (!current() || apiUnreachableRef.current) return;
+    apiUnreachableRef.current = true;
+    setApiUnreachable(true);
+  }, [current]);
+  const markReachable = useCallback(() => {
+    if (!current() || !apiUnreachableRef.current) return;
+    apiUnreachableRef.current = false;
+    setApiUnreachable(false);
+    if (syncStatusRef.current === "fallback") realtime.current?.retry();
+    void client.refetchQueries({
+      queryKey: queryKeys.user(owner),
+      type: "active",
+      predicate: query => query.state.status === "error",
+    });
+  }, [client, current, owner]);
   useEffect(
     () =>
       client.getQueryCache().subscribe(event => {
-        if (
-          event.type === "updated" &&
-          event.action.type === "success" &&
-          !event.action.manual &&
-          event.query.queryKey[0] === "user" &&
-          event.query.queryKey[1] === owner &&
-          event.query.queryKey[2] === "workspace-snapshot"
+        if (event.type !== "updated") return;
+        if (event.action.type === "success" && !event.action.manual) {
+          if (
+            event.query.queryKey[0] === "user" &&
+            event.query.queryKey[1] === owner &&
+            event.query.queryKey[2] === "workspace-snapshot"
+          )
+            acceptWorkspace(event.query.state.data as WorkspaceSnapshot);
+          markReachable();
+        } else if (
+          (event.action.type === "error" || event.action.type === "failed") &&
+          isConnectivityError(event.action.error)
         )
-          acceptWorkspace(event.query.state.data as WorkspaceSnapshot);
+          markUnreachable();
       }),
-    [client, owner, acceptWorkspace],
+    [client, owner, acceptWorkspace, markReachable, markUnreachable],
   );
   const readCurrent = useCallback(async () => {
     try {
@@ -137,16 +174,20 @@ export function WorkProvider({ children, enabled = true }: { children: React.Rea
         networkMode: "always",
       });
       acceptWorkspace(snapshot);
+      markReachable();
+      if (current() && !uncertainRef.current) setFailure("");
       if (current())
         void client.invalidateQueries(
           { queryKey: queryKeys.resource(owner, "focus-current"), refetchType: "active" },
           { cancelRefetch: false },
         );
     } catch (error) {
-      if (current() && !isCancelledError(error) && !(error instanceof ApiError && error.kind === "canceled"))
-        setFailure(workFailure(error));
+      if (current() && !isCancelledError(error) && !(error instanceof ApiError && error.kind === "canceled")) {
+        if (isConnectivityError(error)) markUnreachable();
+        else setFailure(workFailure(error));
+      }
     }
-  }, [session, acceptWorkspace, current, client, owner]);
+  }, [session, acceptWorkspace, markReachable, markUnreachable, current, client, owner]);
   const queue = useMemo(
     () => readQueue(readCurrent, () => enabled && current() && navigator.onLine !== false),
     [readCurrent, enabled, current],
@@ -174,8 +215,10 @@ export function WorkProvider({ children, enabled = true }: { children: React.Rea
       void client.cancelQueries({ queryKey: workspaceKey(owner), exact: true });
     };
     const network = () => {
-      setOnline(navigator.onLine !== false);
-      if (navigator.onLine === false || document.visibilityState !== "visible") abortReads();
+      const nextOnline = navigator.onLine !== false;
+      setOnline(nextOnline);
+      if (!nextOnline || document.visibilityState !== "visible") abortReads();
+      else if (apiUnreachableRef.current || !readyRef.current) void refresh();
     };
     const stopNativeResume = listenNativeTimerResume(() => {
       nativeResumeRequested.current = true;
@@ -422,6 +465,21 @@ export function WorkProvider({ children, enabled = true }: { children: React.Rea
     setNotice("");
     setFailure("");
   };
+  // Canlı bağlantı açık görünürken yalnız HTTP erişimi kesildiyse bağlantı dönünce gösterge kendiliğinden kalksın.
+  useEffect(() => {
+    if (!enabled || !apiUnreachable || !online || syncStatus !== "connected") return;
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible" && navigator.onLine !== false) void refresh();
+    }, 10_000);
+    return () => window.clearInterval(id);
+  }, [enabled, apiUnreachable, online, syncStatus, refresh]);
+  const connectivityLost =
+    enabled &&
+    (!online ||
+      apiUnreachable ||
+      syncStatus === "offline" ||
+      syncStatus === "reconnecting" ||
+      syncStatus === "fallback");
   return (
     <Context.Provider
       value={{
@@ -431,6 +489,8 @@ export function WorkProvider({ children, enabled = true }: { children: React.Rea
         work,
         receivedAt,
         online,
+        apiUnreachable,
+        connectivityLost,
         busy: busy || !ready,
         failure,
         uncertain,

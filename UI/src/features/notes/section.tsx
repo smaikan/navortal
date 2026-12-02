@@ -1,10 +1,12 @@
 "use client";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, isValidElement, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../lib/api/query-client";
 import { useSession } from "../auth/provider";
+import { EmptyState } from "../../components/ui/empty-state";
 import type { MenuItem } from "../../components/ui/menu";
 import { useTaskPanel } from "../../components/layout/task-panel";
+import { useVisibleReadError } from "../work/coordinator";
 import { CategoryDot } from "./attach";
 import { NoteCard } from "./note-card";
 import { noteFailure, type Category, type CategoryList, type Note, type ViewMode } from "./model";
@@ -41,6 +43,7 @@ export function NoteSection({
   onCount?: (scopeKey: string, count: number | undefined) => void;
 }) {
   const feed = useNoteFeed(scope);
+  const feedError = useVisibleReadError(feed.isError, feed.error);
   const openTask = useTaskPanel();
   const client = useQueryClient();
   const { state } = useSession();
@@ -95,12 +98,12 @@ export function NoteSection({
         <span>{heading}</span>
         {feed.data && total > 0 && <span className="notes-count">· {total}</span>}
       </h2>
-      {feed.isPending && (
+      {(feed.isPending || (!feed.data && !feedError)) && (
         <p role="status" className="r2-hint">
           Notlar okunuyor…
         </p>
       )}
-      {feed.isError && (
+      {feedError && (
         <div role="alert" className="form-error">
           <p>{noteFailure(feed.error)}</p>
           <button type="button" onClick={() => void feed.refetch()}>
@@ -108,7 +111,9 @@ export function NoteSection({
           </button>
         </div>
       )}
-      {feed.data && !items.length && <div className="notes-empty">{empty}</div>}
+      {feed.data &&
+        !items.length &&
+        (isValidElement(empty) && empty.type === EmptyState ? empty : <div className="notes-empty">{empty}</div>)}
       {groupByTask ? (
         groups.map(group => (
           <Fragment key={`${group.taskId}-${group.notes[0].id}`}>

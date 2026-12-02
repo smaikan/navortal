@@ -7,6 +7,7 @@ import { useSession } from "../auth/provider";
 import { queryKeys } from "../../lib/api/query-client";
 import { useCurrentTask, useTaskPanel } from "../../components/layout/task-panel";
 import { useDisplayPreferences } from "../workspace/queries";
+import { useVisibleReadError } from "../work/coordinator";
 import { readPage, type Task } from "./model";
 import { useTreeActions } from "./tree/actions";
 
@@ -70,6 +71,7 @@ export function CompletedTasksPage() {
   }
   const time = (at: string) =>
     new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: zone }).format(new Date(at));
+  const listError = useVisibleReadError(list.isError, list.error);
   return (
     <main id="main" className="workspace-main r2-tasks" tabIndex={-1}>
       <header className="r2-head">
@@ -81,9 +83,9 @@ export function CompletedTasksPage() {
           <h1 tabIndex={-1}>Biten görevler</h1>
         </div>
       </header>
-      {list.isPending ? (
+      {list.isPending || (!list.data && !listError) ? (
         <p role="status">Biten görevler okunuyor…</p>
-      ) : list.isError && !list.data ? (
+      ) : listError && !list.data ? (
         <div role="alert" className="form-error">
           <p>Biten görevler alınamadı.</p>
           <button onClick={() => void list.refetch()}>Yeniden yükle</button>

@@ -2,9 +2,11 @@
 import type { Task } from "../model";
 import { actionNames, stateAlreadyMatches, type LifeCommand } from "./model";
 import { useCompletionScope } from "./queries";
+import { useVisibleReadError } from "../../work/coordinator";
 export function TaskLifecycleActions({ task, open }: { task: Task; open: (command: LifeCommand) => void }) {
   const inactive = ["Deferred", "Skipped", "Canceled"].includes(task.state);
   const scope = useCompletionScope(task.id, task.state === "Completed");
+  const scopeError = useVisibleReadError(scope.isError, scope.error);
   return (
     <section aria-label="Durum ve tamamlanma" className="task-lifecycle">
       <label className="support-toggle">
@@ -38,8 +40,10 @@ export function TaskLifecycleActions({ task, open }: { task: Task; open: (comman
       {task.state === "Completed" && scope.data?.hasOpenDescendants && (
         <p className="form-notice">Bu üst görev tamamlandı; altında açık görevler duruyor.</p>
       )}
-      {task.state === "Completed" && scope.isPending && <p role="status">Alt işlerin tamamlanma durumu okunuyor…</p>}
-      {task.state === "Completed" && scope.isError && (
+      {task.state === "Completed" && (scope.isPending || (!scope.data && !scopeError)) && (
+        <p role="status">Alt işlerin tamamlanma durumu okunuyor…</p>
+      )}
+      {task.state === "Completed" && scopeError && (
         <div role="alert" className="form-error">
           <p>Alt işlerin güncel durumu alınamadı. Üstün tamamlanması bütün altların kapandığı anlamına gelmez.</p>
           <button onClick={() => void scope.refetch()}>Tamamlanma kapsamını yeniden yükle</button>

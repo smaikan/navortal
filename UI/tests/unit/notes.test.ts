@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   dueInput,
+  kindNames,
   noteFields,
   readConversion,
   readNote,
@@ -37,6 +38,7 @@ const empty: ReturnContext = {
   lastWork: null,
   lastNote: null,
   nextStepNote: null,
+  followUpStepNote: null,
   lastCompletion: null,
   suggestedStep: null,
   openDirectTaskCount: 0,
@@ -49,6 +51,7 @@ describe("note context and wire facts", () => {
   });
   it.each([
     { kind: "Task", taskId: null },
+    { kind: "FollowUpStep", taskId: null },
     { kind: "Daily", localDate: null },
     { localDate: "2026-10-21" },
     { timeZoneId: undefined },
@@ -67,6 +70,11 @@ describe("note context and wire facts", () => {
     expect(() => readNotes(p, 25, { kind: "Daily" })).toThrow();
     expect(() => readNotes({ ...p, items: [{ ...note, kind: "NextStep" }] })).toThrow();
     expect(readNotes({ ...p, items: [{ ...note, kind: "NextStep" }] }, 25, { kind: "NextStep" }).items).toHaveLength(1);
+    expect(() => readNotes({ ...p, items: [{ ...note, kind: "FollowUpStep" }] })).toThrow();
+    expect(
+      readNotes({ ...p, items: [{ ...note, kind: "FollowUpStep" }] }, 25, { kind: "FollowUpStep" }).items,
+    ).toHaveLength(1);
+    expect(kindNames.FollowUpStep).toBe("Sonraki adım");
     expect(() => readNotes(p, 25, { date: "2026-10-21" })).toThrow();
     expect(() => readNotes({ ...p, items: [{ ...note, deletedAt: note.updatedAt }] })).toThrow();
   });
@@ -83,6 +91,8 @@ describe("note context and wire facts", () => {
     expect(() => noteFields("Daily", "Bugün", {}, "2026-10-21", null)).toThrow();
     expect(() => noteFields("Task", "Adım", {}, "", null)).toThrow();
     expect(noteFields("NextStep", "Dosyayı aç", { taskId }, "", null).kind).toBe("NextStep");
+    expect(noteFields("FollowUpStep", "Başlığı yaz", { taskId }, "", null).kind).toBe("FollowUpStep");
+    expect(() => noteFields("FollowUpStep", "Başlığı yaz", {}, "", null)).toThrow();
   });
   it("rejects an unrelated conversion receipt and preserves exact independent versions", () => {
     const r = { noteId: id, taskId, noteVersion: note.version, planningVersion: "9007199254740995", replayed: true };
@@ -118,9 +128,12 @@ describe("note dates and return context", () => {
       },
       lastNote: note,
       nextStepNote: { ...note, kind: "NextStep" as const },
+      followUpStepNote: { ...note, kind: "FollowUpStep" as const },
     };
     expect(readReturn(r, taskId).lastWork!.taskId).toBe(id);
+    expect(readReturn(r, taskId).followUpStepNote!.kind).toBe("FollowUpStep");
     expect(() => readReturn({ ...r, nextStepNote: note }, taskId)).toThrow();
+    expect(() => readReturn({ ...r, followUpStepNote: note }, taskId)).toThrow();
     expect(() => readReturn({ ...r, lastWork: { ...r.lastWork, endedAt: "2026-10-21T09:00:00Z" } }, taskId)).toThrow();
   });
 });

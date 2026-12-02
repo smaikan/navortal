@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { validTaskId } from "../../components/layout/task-panel-url";
 import { queryKeys } from "../../lib/api/query-client";
 import { useSession } from "../auth/provider";
+import { useVisibleReadError } from "./coordinator";
 import { CorrectionDialog } from "./correction-dialog";
 import {
   correctionKinds,
@@ -88,6 +89,7 @@ export function WorkLogPage() {
       ),
   });
   const data = list.data;
+  const listError = useVisibleReadError(list.isError, list.error);
   return (
     <main id="main" className="workspace-main work-log" tabIndex={-1}>
       <header className="page-header">
@@ -108,7 +110,7 @@ export function WorkLogPage() {
           ))}
         </select>
       </div>
-      {list.isError && (
+      {listError && (
         <div role="alert" className="form-error">
           <p>{workFailure(list.error)}</p>
           <button type="button" onClick={() => void list.refetch()}>
@@ -116,7 +118,7 @@ export function WorkLogPage() {
           </button>
         </div>
       )}
-      {!data && !list.isError && <p role="status">Çalışma kayıtları okunuyor…</p>}
+      {!data && !listError && <p role="status">Çalışma kayıtları okunuyor…</p>}
       {data && (
         <>
           <p role="status" className="task-count">
@@ -251,6 +253,9 @@ function SessionDetail({ id, close }: { id: string; close: () => void }) {
   });
   const reread = () => Promise.all([detail.refetch(), segments.refetch(), journal.refetch()]);
   const work = detail.data;
+  const detailError = useVisibleReadError(detail.isError, detail.error);
+  const segmentsError = useVisibleReadError(segments.isError, segments.error);
+  const journalError = useVisibleReadError(journal.isError, journal.error);
   const zone = work?.timeZoneId ?? "UTC";
   const covered =
     work && segments.data && segments.data.total <= segmentLimit
@@ -262,7 +267,7 @@ function SessionDetail({ id, close }: { id: string; close: () => void }) {
       <h2 id="work-detail-heading" tabIndex={-1} ref={heading}>
         {work?.taskAtStart?.title ?? "Oturum ayrıntısı"}
       </h2>
-      {detail.isError && (
+      {detailError && (
         <div role="alert" className="form-error">
           <p>{workFailure(detail.error)}</p>
           <button type="button" onClick={() => void detail.refetch()}>
@@ -270,7 +275,7 @@ function SessionDetail({ id, close }: { id: string; close: () => void }) {
           </button>
         </div>
       )}
-      {!work && !detail.isError && <p role="status">Oturum okunuyor…</p>}
+      {!work && !detailError && <p role="status">Oturum okunuyor…</p>}
       {work && (
         <>
           <dl className="task-metrics" aria-label="Oturum süreleri">
@@ -290,7 +295,7 @@ function SessionDetail({ id, close }: { id: string; close: () => void }) {
             Aktif çalışma yalnız geçerli aralıkların toplamıdır; geçersiz sayılan aralık ve düzeltme geçmişi eklenmez.
           </p>
           <h3>Aralıklar</h3>
-          {segments.isError && (
+          {segmentsError && (
             <div role="alert" className="form-error">
               <p>{workFailure(segments.error)}</p>
               <button type="button" onClick={() => void segments.refetch()}>
@@ -323,7 +328,7 @@ function SessionDetail({ id, close }: { id: string; close: () => void }) {
             </p>
           )}
           <h3>Düzeltme geçmişi</h3>
-          {journal.isError && (
+          {journalError && (
             <div role="alert" className="form-error">
               <p>{workFailure(journal.error)}</p>
               <button type="button" onClick={() => void journal.refetch()}>

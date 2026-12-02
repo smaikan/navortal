@@ -1,24 +1,25 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ListPlus, MoreHorizontal, Plus } from "lucide-react";
 import { Account } from "../../features/auth/account";
 import { BrandMark } from "../ui/brand-mark";
 import { Surface } from "../ui/surface";
-import { destinations, NavigationLinks } from "./navigation";
+import { NavigationLinks } from "./navigation";
 import { TaskPanelProvider } from "./task-panel";
 import { closeSettings, readSettingsView, settingsTrigger } from "../../features/preferences/settings-url";
 import { useOptionalWork, WorkProvider } from "../../features/work/coordinator";
 import { WorkPlayer } from "../../features/work/player";
-import { statusLabels } from "../../features/sync/model";
 import { ToastProvider } from "../ui/toast";
 import { PushBridge } from "../../features/push/runtime";
 import { AlertBridge } from "../../features/notifications/alert-bridge";
 import { NotificationBell } from "../../features/notifications/bell";
 import { MiniPlayerBridge } from "../../features/mini-player/bridge";
 import "../../features/tasks/brain-dump.css";
+import "./sidebar.css";
+import "./connectivity.css";
 const CommandPalette = lazy(() => import("./command-palette").then(m => ({ default: m.CommandPalette })));
 const BrainDump = lazy(() => import("../../features/tasks/brain-dump").then(m => ({ default: m.BrainDump })));
 const QuickAdd = lazy(() => import("../../features/tasks/quick-add").then(m => ({ default: m.QuickAdd })));
@@ -47,7 +48,14 @@ function ShellFrame({ children, player }: { children: React.ReactNode; player?: 
   const [quick, setQuick] = useState<HTMLElement | null>(null);
   const [palette, setPalette] = useState<HTMLElement | null>(null);
   const [dump, setDump] = useState<HTMLElement | null>(null);
-  const quickButton = useRef<HTMLButtonElement>(null);
+  const sidebarQuickButton = useRef<HTMLButtonElement>(null);
+  const headerQuickButton = useRef<HTMLButtonElement>(null);
+  const quickButton = useCallback(
+    () =>
+      [sidebarQuickButton.current, headerQuickButton.current].find(button => button && button.offsetParent !== null) ??
+      null,
+    [],
+  );
   // Ctrl/⌘+K yazarken de paleti açar ama başka pencerenin üstüne açmaz.
   // Odak önceki alana dönüyor. Başlıkta ayrıca arama düğmesi yok.
   useEffect(() => {
@@ -56,11 +64,11 @@ function ShellFrame({ children, player }: { children: React.ReactNode; player?: 
       if (document.querySelector("dialog[open]")) return;
       event.preventDefault();
       const from = document.activeElement;
-      setPalette(from instanceof HTMLElement && from !== document.body ? from : quickButton.current);
+      setPalette(from instanceof HTMLElement && from !== document.body ? from : quickButton());
     };
     document.addEventListener("keydown", open);
     return () => document.removeEventListener("keydown", open);
-  }, []);
+  }, [quickButton]);
   // N hızlı eklemeyi açar. Yazarken, başka tuşla birlikteyken veya pencere açıkken çalışmaz.
   useEffect(() => {
     const open = (event: KeyboardEvent) => {
@@ -80,11 +88,11 @@ function ShellFrame({ children, player }: { children: React.ReactNode; player?: 
       )
         return;
       event.preventDefault();
-      setQuick(quickButton.current);
+      setQuick(quickButton());
     };
     document.addEventListener("keydown", open);
     return () => document.removeEventListener("keydown", open);
-  }, []);
+  }, [quickButton]);
   const search = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
@@ -101,59 +109,38 @@ function ShellFrame({ children, player }: { children: React.ReactNode; player?: 
     if (window.history.state?.adhdMenu === base) router.back();
     else window.history.replaceState({}, "", base);
   }
-  const pageLabel = destinations.find(d => pathname === d.path || pathname.startsWith(`${d.path}/`))?.label;
+  const desktop = useSyncExternalStore(subscribeDesktop, isDesktop, () => false);
   const shown = player ?? (live ? <WorkPlayer /> : null);
   return (
     <div className={`workspace-shell${shown ? " has-player" : ""}`}>
       <aside className="workspace-sidebar">
-        <Link className="workspace-brand" href="/planning" prefetch={false}>
-          <BrandMark size={25} />
-          <span>Navortal</span>
-        </Link>
+        {/* Masaüstünde zil marka satırında durur; sayfa başlıklarıyla ve görev paneliyle çakışmaz. */}
+        <div className="sidebar-brand-row">
+          <Link className="workspace-brand" href="/planning" prefetch={false}>
+            <BrandMark size={25} />
+            <span>Navortal</span>
+          </Link>
+          {!player && desktop && <NotificationBell />}
+        </div>
+        <button
+          type="button"
+          ref={sidebarQuickButton}
+          className="sidebar-quick-add"
+          aria-label="Hızlı ekle"
+          aria-keyshortcuts="N"
+          onClick={event => setQuick(event.currentTarget)}
+        >
+          <Plus aria-hidden="true" size={16} />
+          <span>Hızlı ekle</span>
+          <kbd aria-hidden="true">N</kbd>
+        </button>
         <nav aria-label="Çalışma alanı" className="sidebar-links">
           <NavigationLinks />
         </nav>
         <Account />
       </aside>
       <div className="workspace-area">
-        <header className="workspace-header">
-          <Link className="mobile-brand" href="/planning" prefetch={false}>
-            <BrandMark size={22} />
-            <span className="mobile-brand-name">Navortal</span>
-          </Link>
-          {/* Telefonda hangi ekranda olduğun üst çubukta da görünür; sayfanın kendi başlığı h1 olarak kalır. */}
-          {pageLabel && (
-            <span className="mobile-page-title" aria-hidden="true">
-              {pageLabel}
-            </span>
-          )}
-          {!player && work && (
-            // Çalışan bağlantı sessiz kalıyor; ekran okuyucu durumunu yine duyuyor. Yalnız sorun gösteriliyor.
-            // İlk bağlantı da sorun sayılmıyor. Onu kısa süre göstermek başlığı kaydırıyordu.
-            <div
-              className={`sync-status${["connected", "paused", "connecting"].includes(work.syncStatus) ? " quiet" : ""}`}
-              data-sync-state={work.syncStatus}
-            >
-              <span className="sync-dot" aria-hidden="true" />
-              <span role="status">{statusLabels[work.syncStatus]}</span>
-              {work.syncStatus === "fallback" && (
-                <button onClick={work.retrySync}>Canlı bağlantıyı yeniden dene</button>
-              )}
-            </div>
-          )}
-          {!player && <NotificationBell />}
-          <button
-            ref={quickButton}
-            className="quick-open"
-            aria-keyshortcuts="N"
-            onClick={event => setQuick(event.currentTarget)}
-          >
-            <Plus aria-hidden="true" size={16} />
-            <span className="quick-label">Görev</span>
-            <kbd aria-hidden="true">N</kbd>
-          </button>
-        </header>
-        {!player && work && !work.ready && work.failure && (
+        {!player && work && !work.ready && work.failure && !work.connectivityLost && (
           <div role="alert" className="form-error">
             <p>{work.failure}</p>
             <button disabled={!work.online} onClick={() => void work.refresh()}>
@@ -172,6 +159,38 @@ function ShellFrame({ children, player }: { children: React.ReactNode; player?: 
             </div>
           }
         >
+          <header className="workspace-header">
+            <Link className="mobile-brand" href="/planning" prefetch={false}>
+              <BrandMark size={22} />
+              <span className="mobile-brand-name">Navortal</span>
+            </Link>
+            {!player && !desktop && <NotificationBell />}
+            <button
+              ref={headerQuickButton}
+              className="quick-open"
+              aria-keyshortcuts="N"
+              onClick={event => setQuick(event.currentTarget)}
+            >
+              <Plus aria-hidden="true" size={16} />
+              <span className="quick-label">Görev</span>
+              <kbd aria-hidden="true">N</kbd>
+            </button>
+          </header>
+          {!player && work && (
+            <div
+              className={`connectivity-bar${work.connectivityLost ? "" : " quiet"}`}
+              data-sync-state={work.syncStatus}
+            >
+              <div className="connectivity-pill" role="status" aria-live="polite">
+                {work.connectivityLost && (
+                  <>
+                    <span className="connectivity-dot" aria-hidden="true" />
+                    <span>Bağlantı kontrol ediliyor…</span>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
           {children}
         </TaskPanelProvider>
       </div>
@@ -220,8 +239,8 @@ function ShellFrame({ children, player }: { children: React.ReactNode; player?: 
           <CommandPalette
             trigger={palette}
             close={() => setPalette(null)}
-            quickAdd={() => setQuick(quickButton.current)}
-            brainDump={() => setDump(quickButton.current)}
+            quickAdd={() => setQuick(quickButton())}
+            brainDump={() => setDump(quickButton())}
           />
         </Suspense>
       )}
@@ -254,4 +273,15 @@ function ShellFrame({ children, player }: { children: React.ReactNode; player?: 
       )}
     </div>
   );
+}
+
+/** Kenar çubuğunun göründüğü genişlik. Zil tek yerde durur: masaüstünde kenar çubuğunda, telefonda üst çubukta. */
+const desktopQuery = "(min-width: 768px)";
+function subscribeDesktop(onChange: () => void) {
+  const media = window.matchMedia(desktopQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+function isDesktop() {
+  return window.matchMedia(desktopQuery).matches;
 }

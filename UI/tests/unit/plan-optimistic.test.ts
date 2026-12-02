@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { dayActionRefreshResources } from "../../src/features/planning/day-actions";
 import {
   patchGlance,
   removeEntry,
@@ -92,5 +93,24 @@ describe("optimistic removal from the day plan", () => {
     const once = restoreEntry(hit.overview, hit.removed);
     expect(restoreEntry(once, hit.removed)).toBe(once);
     expect(once.untimed.items.map(r => r.id)).toEqual(["i1", "i2", "i3"]);
+  });
+});
+
+describe("day action cache invalidation", () => {
+  it("invalidates task tree, completed lists, detail sub-queries, and collections after plan writes", () => {
+    for (const resource of [
+      "day-overview",
+      "day-overview-page",
+      "tasks",
+      "task",
+      "task-detail",
+      "task-tree",
+      "task-work",
+      "task-lifecycle-progress",
+      "collections",
+      "collection-task-tree",
+      "collection-workload",
+    ])
+      expect(dayActionRefreshResources).toContain(resource);
   });
 });

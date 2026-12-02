@@ -3,6 +3,7 @@ import { useTaskDetail } from "./read-queries";
 import { TaskReadContext } from "./read-context";
 import { taskFailure } from "./model";
 import { useDisplayPreferences } from "../workspace/queries";
+import { useVisibleReadError } from "../work/coordinator";
 import { TaskEditor } from "./editor";
 
 export function TaskDetail({
@@ -14,14 +15,16 @@ export function TaskDetail({
 }) {
   const task = useTaskDetail(id);
   const preferences = useDisplayPreferences();
-  if (task.isError && !task.data)
+  const taskError = useVisibleReadError(task.isError, task.error);
+  const prefsError = useVisibleReadError(preferences.isError, preferences.error);
+  if (taskError && !task.data)
     return surface(
       <div role="alert" className="form-error">
         <p>{taskFailure(task.error)}</p>
         <button onClick={() => void task.refetch()}>Görevi yeniden yükle</button>
       </div>,
     );
-  if (preferences.isError && !preferences.data)
+  if (prefsError && !preferences.data)
     return surface(
       <div role="alert" className="form-error">
         <p>Tercihlerin alınamadı. Görev bilgilerini düzenlemek için yeniden yükle.</p>

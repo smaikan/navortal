@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "../auth/provider";
+import { useVisibleReadError } from "../work/coordinator";
 import { useResources } from "../collections/queries";
 import { useTaskCache } from "../tasks/queries";
 import { isOffline, offlineWrite, readTask } from "../tasks/model";
@@ -55,6 +56,7 @@ export function LightenPool({
         ),
       ),
   });
+  const readError = useVisibleReadError(pools.isError || tasks.isError, pools.error ?? tasks.error);
   useEffect(() => {
     pending(locked);
     return () => pending(false);
@@ -199,7 +201,7 @@ export function LightenPool({
           </button>
         </div>
       )}
-      {(pools.isError || tasks.isError) && (
+      {readError && (
         <p role="alert">
           Güncel kayıtlar okunamadı.{" "}
           <button

@@ -4,6 +4,7 @@ import { lazy, Suspense, useState } from "react";
 import type { Day } from "../planning/model";
 import { localToday } from "../preferences/model";
 import { useDisplayPreferences } from "../workspace/queries";
+import { useVisibleReadError } from "../work/coordinator";
 import { CriticalNames } from "./critical-choice";
 import { energies, quickSettings, supportFailure } from "./model";
 import { useSupportDay } from "./queries";
@@ -14,6 +15,7 @@ const Start = lazy(() => import("../focus/start-dialog").then(m => ({ default: m
 export function SupportPanel({ day, format }: { day: Day; format: string }) {
   const q = useSupportDay(day.localDate);
   const prefs = useDisplayPreferences();
+  const qError = useVisibleReadError(q.isError, q.error);
   const [action, setAction] = useState<{ kind: "edit" | "start" | "rescue" | "end"; trigger: HTMLElement } | null>(
     null,
   );
@@ -24,7 +26,7 @@ export function SupportPanel({ day, format }: { day: Day; format: string }) {
     <div className="support-panel">
       <p>İstersen bugün için küçük bir destek seç. Efor ve kritik iş seçimi zorunlu değil.</p>
       {q.isPending && <p role="status">Günlük destekler okunuyor…</p>}
-      {q.isError && (
+      {qError && (
         <p role="alert">
           {supportFailure(q.error)}
           <button onClick={() => void q.refetch()}>Destekleri yeniden oku</button>

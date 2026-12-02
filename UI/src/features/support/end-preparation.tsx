@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Surface } from "../../components/ui/surface";
 import { queryKeys } from "../../lib/api/query-client";
 import { useSession } from "../auth/provider";
+import { useVisibleReadError } from "../work/coordinator";
 import { readCalendarDay, calendarFailure, pageSize, uniqueCompletions } from "../calendar/model";
 import { shortTime } from "../planning/agenda-blocks";
 import { useGlance } from "../planning/glance";
@@ -47,6 +48,7 @@ export function EndPreparationDialog({
         { plan: 0, actual, completions },
       ),
   });
+  const qError = useVisibleReadError(q.isError, q.error);
   const d = q.data,
     summary = d?.summary;
   const same = summary && glance.data && String(summary.planningVersion) === String(glance.data.planningVersion);
@@ -70,8 +72,8 @@ export function EndPreparationDialog({
             Yenile
           </button>
         </div>
-        {q.isPending && <p role="status">Günün ayrıntıları okunuyor…</p>}
-        {q.isError && (
+        {(q.isPending || (!q.data && !qError)) && <p role="status">Günün ayrıntıları okunuyor…</p>}
+        {qError && (
           <p role="alert" className="field-error">
             {calendarFailure(q.error)}
           </p>

@@ -10,7 +10,7 @@ import { shiftDate } from "../../lib/time/date-only";
 import { useSession } from "../auth/provider";
 import { localToday, validDate } from "../preferences/model";
 import { isOffline, offlineWrite } from "../tasks/model";
-import { useWork } from "../work/coordinator";
+import { useVisibleReadError, useWork } from "../work/coordinator";
 import { useDialogGuard } from "../work/draft-guard";
 import { entryFacts, orderEntries } from "./day-plan";
 import { planFailure, type Day } from "./model";
@@ -34,6 +34,10 @@ export function TaskDeferralDialog({ day, trigger, close }: { day: Day; trigger:
   const source = useOverviewDay(day.localDate),
     blocks = useOverviewSchedules(day.localDate),
     items = useOverviewItems(day.localDate);
+  const readError = useVisibleReadError(
+    blocks.isError || items.isError || source.isError,
+    blocks.error ?? items.error ?? source.error,
+  );
   const version = useRef(day.planningVersion),
     sending = useRef(false);
   const [dates, setDates] = useState<Record<string, string>>({}),
@@ -153,8 +157,8 @@ export function TaskDeferralDialog({ day, trigger, close }: { day: Day; trigger:
     <Surface title="Görev Ertele" modal returnTo={trigger} onClose={guard.requestClose} closeDisabled={busy}>
       <form className="day-defer" onSubmit={submit}>
         <p className="muted">Ertelemek istediğin görevleri ve tarihlerini seç.</p>
-        {!loaded && !blocks.isError && !items.isError && <p role="status">Bitmemiş görevler okunuyor…</p>}
-        {(blocks.isError || items.isError || source.isError) && (
+        {!loaded && !readError && <p role="status">Bitmemiş görevler okunuyor…</p>}
+        {readError && (
           <p role="alert">
             Görevler okunamadı.{" "}
             <button

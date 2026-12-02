@@ -2,14 +2,16 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, LayoutGrid, Link2, List, Plus, Search, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, LayoutGrid, Link2, List, NotebookPen, Plus, Search, SlidersHorizontal } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { EmptyState } from "../../components/ui/empty-state";
 import { Menu, type MenuItem } from "../../components/ui/menu";
 import { useToast } from "../../components/ui/toast";
 import { useTaskPanel } from "../../components/layout/task-panel";
 import { queryKeys } from "../../lib/api/query-client";
 import { useSession } from "../auth/provider";
 import { useDisplayPreferences } from "../workspace/queries";
+import { useVisibleReadError } from "../work/coordinator";
 import { isOffline, offlineWrite } from "../tasks/model";
 import { CategoryDot } from "./attach";
 import { NoteComposer } from "./composer";
@@ -52,6 +54,8 @@ const isPhone = () => window.matchMedia(phoneQuery).matches;
 export function NotesPage() {
   const prefs = useDisplayPreferences();
   const categories = useNoteCategories();
+  const prefsError = useVisibleReadError(prefs.isError, prefs.error);
+  const categoriesError = useVisibleReadError(categories.isError, categories.error);
   const zone = prefs.data?.values.timeZoneId;
   return (
     <main className="workspace-main notes-page" id="main" tabIndex={-1}>
@@ -62,10 +66,10 @@ export function NotesPage() {
           <header className="page-header">
             <h1 tabIndex={-1}>Notlar</h1>
           </header>
-          {prefs.isError || categories.isError ? (
+          {prefsError || categoriesError ? (
             <div role="alert" className="form-error">
-              <p>{prefs.isError ? "Tercihler okunamadı." : noteFailure(categories.error)}</p>
-              <button type="button" onClick={() => void (prefs.isError ? prefs.refetch() : categories.refetch())}>
+              <p>{prefsError ? "Tercihler okunamadı." : noteFailure(categories.error)}</p>
+              <button type="button" onClick={() => void (prefsError ? prefs.refetch() : categories.refetch())}>
                 Yeniden dene
               </button>
             </div>
@@ -189,15 +193,22 @@ function Library({ zone, list }: { zone: string; list: CategoryList }) {
   // Telefonda kart ve liste aynı görünüyor; kayıtlı seçim masaüstü için korunur.
   const phone = useSyncExternalStore(watchPhone, isPhone, () => false);
   const common = { mode: phone ? ("List" as const) : mode, zone, categories: list, menu, open };
-  const addFirst = (
-    <>
-      <p>{query ? `“${query}” için not bulunamadı.` : "Henüz not yok."}</p>
-      {!query && (
-        <button type="button" className="r2-soft" onClick={() => setAdding(true)}>
-          İlk notunu ekle
+  const addFirst = query ? (
+    <p>{`“${query}” için not bulunamadı.`}</p>
+  ) : (
+    <EmptyState
+      icon={NotebookPen}
+      title="Henüz not yok"
+      tone="primary"
+      actions={
+        <button type="button" className="primary" onClick={() => setAdding(true)}>
+          <Plus aria-hidden="true" size={16} />
+          İlk notu yaz
         </button>
-      )}
-    </>
+      }
+    >
+      Aklına geleni yaz; bir göreve ya da güne sonra bağlarsın.
+    </EmptyState>
   );
   return (
     <>

@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import { useSession } from "../../auth/provider";
 import { estimateText, isOffline, offlineWrite, readTask, type Task } from "../model";
 import { useTaskCache } from "../queries";
+import { useVisibleReadError } from "../../work/coordinator";
 import { workFailure } from "./model";
 import { useWorkReport } from "./queries";
 import { useSupports } from "../../preferences/supports";
@@ -30,6 +31,7 @@ export function EstimateSection({ task, hasChildren }: { task: Task; hasChildren
   const { session } = useSession();
   const cache = useTaskCache();
   const report = useWorkReport(task.id);
+  const reportError = useVisibleReadError(report.isError, report.error);
   const { supports } = useSupports();
   const id = useId();
   const [text, setText] = useState(() => estimateMinutes(task));
@@ -192,7 +194,7 @@ export function EstimateSection({ task, hasChildren }: { task: Task; hasChildren
           </div>
         ))}
       </dl>
-      {report.isError && (
+      {reportError && (
         <p role="alert" className="field-error">
           Süreler alınamadı.{" "}
           <button type="button" className="r2-quiet" onClick={() => void report.refetch()}>

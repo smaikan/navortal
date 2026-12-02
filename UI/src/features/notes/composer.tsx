@@ -90,7 +90,7 @@ export function NoteComposer({
   const dirty = (["text", "title", "categoryId", "taskId", "dueAt"] as const).some(k => draft[k] !== initial[k]);
   useEffect(() => onDirty?.(dirty), [dirty, onDirty]);
   const issues = tried ? draftIssues(draft) : {};
-  const nextStep = note?.kind === "NextStep";
+  const nextStep = note?.kind === "NextStep" || note?.kind === "FollowUpStep";
   const set = (patch: Partial<Draft>) => {
     setDraft(current => ({ ...current, ...patch }));
     setFailure("");
@@ -184,7 +184,8 @@ export function NoteComposer({
           query: {
             taskId: base.taskId ?? undefined,
             categoryId: base.categoryId ?? undefined,
-            kind: base.kind === "NextStep" || base.kind === "Daily" ? base.kind : undefined,
+            kind:
+              base.kind === "NextStep" || base.kind === "FollowUpStep" || base.kind === "Daily" ? base.kind : undefined,
             date: base.localDate ?? undefined,
             offset: 0,
             limit: 100,

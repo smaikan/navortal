@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Surface } from "../../components/ui/surface";
 import { useSession } from "../auth/provider";
 import { queryKeys } from "../../lib/api/query-client";
+import { useVisibleReadError } from "./coordinator";
 import { clock, coveredSeconds, readSegments, segmentLimit, spoken, workFailure, type Work } from "./model";
 import { WorkTimer } from "./player";
 
@@ -35,6 +36,7 @@ export function SegmentsDialog({
       ),
   });
   const zone = work.timeZoneId;
+  const segmentsError = useVisibleReadError(segments.isError, segments.error);
   const time = new Intl.DateTimeFormat("tr", { timeZone: zone, dateStyle: "short", timeStyle: "medium" });
   const data = segments.data;
   const sinceRead = (openedAt - receivedAt) / 1000;
@@ -71,7 +73,7 @@ export function SegmentsDialog({
           Aktif çalışma yalnız aralıkların içindeki süredir. Kapsanan süre ilk başlangıçtan son bitişe kadardır; aradaki
           duraklamalar çalışma sayılmaz.
         </p>
-        {segments.isError && (
+        {segmentsError && (
           <div role="alert" className="form-error">
             <p>{workFailure(segments.error)}</p>
             <button type="button" onClick={() => void segments.refetch()}>
@@ -79,7 +81,7 @@ export function SegmentsDialog({
             </button>
           </div>
         )}
-        {!data && !segments.isError && <p role="status">Aralıklar okunuyor…</p>}
+        {!data && !segmentsError && <p role="status">Aralıklar okunuyor…</p>}
         {data && (
           <ol className="work-segment-list" aria-label="Aralıklar">
             {data.items.map((segment, index) => (

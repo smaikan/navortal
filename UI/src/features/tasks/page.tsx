@@ -1,16 +1,19 @@
 "use client";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Calendar, Check, Clock, Search } from "lucide-react";
+import { Calendar, Check, Clock, Plus, Search } from "lucide-react";
 import { useCurrentTask, useTaskPanel } from "../../components/layout/task-panel";
 import { ListSkeleton } from "../../components/ui/skeleton";
 import { ActiveFilterChips, activeFilters, FilterPanel } from "./filter-panel";
 import { useDisplayPreferences } from "../workspace/queries";
+import { useVisibleReadError } from "../work/coordinator";
 import { localToday } from "../preferences/model";
 import { changedFilters, maxTaskOffset, taskFilters, type TaskQuery } from "./model";
 import { useTasks } from "./queries";
 import { rowFacts } from "./tree/model";
 import { RowLevels } from "./row-levels";
+import { QuickFilters } from "./quick-filters";
+import { requestTaskAdd } from "./tree/add-request";
 import "./styles.css";
 const TaskTree = lazy(() => import("./tree/view").then(module => ({ default: module.TaskTree })));
 
@@ -64,10 +67,9 @@ export function TasksPage() {
   }, [term, committed, pathname]);
   return (
     <main id="main" className="workspace-main r2-tasks wide-scale" tabIndex={-1}>
-      <header className="r2-head">
+      <header className="page-header r2-head">
         <h1 tabIndex={-1}>Görevler</h1>
         <div className="r2-tools">
-          <FilterPanel params={params} today={today} setFilters={setFilters} />
           <label className="r2-search">
             <Search aria-hidden="true" size={14} />
             <span className="sr-only">Görevlerde ara</span>
@@ -79,8 +81,23 @@ export function TasksPage() {
               onChange={event => setTerm(event.target.value)}
             />
           </label>
+          <FilterPanel params={params} today={today} setFilters={setFilters} />
+          <button
+            type="button"
+            className="primary r2-add-task"
+            aria-label="Yeni görev ekle"
+            onClick={() => {
+              // Süzülmüş listede ağaç yok; filtreyi kaldırıp ağaçtaki ekleme satırını açıyoruz.
+              requestTaskAdd();
+              if (filtered) clear();
+            }}
+          >
+            <Plus aria-hidden="true" size={16} />
+            Görev ekle
+          </button>
         </div>
       </header>
+      <QuickFilters params={params} today={today} setFilters={setFilters} />
       <ActiveFilterChips chips={chips} setFilters={setFilters} />
       {filters.issue ? (
         <p role="alert" className="form-error">
@@ -126,7 +143,8 @@ function SearchResults({ query, setOffset }: { query: TaskQuery; setOffset: (off
   const open = useTaskPanel();
   const currentTaskId = useCurrentTask();
   const results = useTasks(query);
-  if (results.isPending) return <p role="status">Aranıyor…</p>;
+  const showError = useVisibleReadError(results.isError, results.error);
+  if (results.isPending || (!results.data && !showError)) return <p role="status">Aranıyor…</p>;
   if (!results.data)
     return (
       <div role="alert" className="form-error">

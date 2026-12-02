@@ -15,6 +15,7 @@ import { Surface } from "../../components/ui/surface";
 import { queryKeys } from "../../lib/api/query-client";
 import { useSession } from "../auth/provider";
 import { useDisplayPreferences } from "../workspace/queries";
+import { useVisibleReadError } from "../work/coordinator";
 import { localToday } from "../preferences/model";
 import { shortTime } from "../planning/agenda-blocks";
 import { DayNotes, type DayNoteEditor } from "../notes/day-section";
@@ -63,18 +64,21 @@ const specialLabel = (items: Occurrence[]) => (items.length ? `, ${items.map(occ
 
 function CalendarTitle() {
   return (
-    <header className="page-header r2-cal-title">
+    <div className="r2-cal-title">
       <h1 tabIndex={-1}>Takvim</h1>
-    </header>
+    </div>
   );
 }
 
 export function CalendarPage() {
   const prefs = useDisplayPreferences();
-  if (prefs.isError)
+  const prefsError = useVisibleReadError(prefs.isError, prefs.error);
+  if (prefsError)
     return (
       <>
-        <CalendarTitle />
+        <header className="page-header">
+          <CalendarTitle />
+        </header>
         <p role="alert">
           Takvim tercihleri okunamadı.<button onClick={() => void prefs.refetch()}>Tercihleri yeniden oku</button>
         </p>
@@ -83,7 +87,9 @@ export function CalendarPage() {
   if (!prefs.data)
     return (
       <>
-        <CalendarTitle />
+        <header className="page-header">
+          <CalendarTitle />
+        </header>
         <ListSkeleton label="Takvim hazırlanıyor…" rows={6} />
       </>
     );
@@ -157,6 +163,7 @@ function Workspace({ zone, format, weekStartsOn }: { zone: string; format: strin
   const weekItems = useCalendarItems(range.from, range.to, view === "week");
   const overview = useMonthOverview(range.from, range.to, view === "month");
   const items = view === "month" ? overview : weekItems;
+  const itemsError = useVisibleReadError(items.isError, items.error);
   const days = byDay(weekItems.data?.pages.flatMap(page => page.items) ?? []);
   const monthDays = new Map(overview.data?.days.map(day => [day.localDate, day]));
   // Görünen aralığın tekrarlarını bir kere okuyoruz. Okuma hata verirse plan görünümü yerinde kalıyor.
@@ -178,7 +185,7 @@ function Workspace({ zone, format, weekStartsOn }: { zone: string; format: strin
   const order = Array.from({ length: 7 }, (_, i) => shortWeekdays[(weekStartsOn + i) % 7]);
   return (
     <div className="r2-calendar">
-      <div className="r2-cal-head">
+      <header className="page-header r2-cal-head">
         {/* Başlık, Ay/Hafta ve tarih seçimi tek satırda ve aynı dikey ortada. */}
         <CalendarTitle />
         <span className="r2-spacer" />
@@ -190,25 +197,28 @@ function Workspace({ zone, format, weekStartsOn }: { zone: string; format: strin
             Hafta
           </button>
         </div>
-        <button
-          type="button"
-          className="r2-icon"
-          aria-label={view === "month" ? "Önceki ay" : "Önceki hafta"}
-          onClick={() => go({ date: shiftAnchor(anchor, view, -1) })}
-        >
-          <ChevronLeft aria-hidden="true" size={16} />
-        </button>
-        <span className="r2-cal-label" aria-live="polite">
-          {label}
-        </span>
-        <button
-          type="button"
-          className="r2-icon"
-          aria-label={view === "month" ? "Sonraki ay" : "Sonraki hafta"}
-          onClick={() => go({ date: shiftAnchor(anchor, view, 1) })}
-        >
-          <ChevronRight aria-hidden="true" size={16} />
-        </button>
+        {/* Önceki, dönem etiketi ve sonraki tek grupta; telefonda tam genişlikte ayrı satır. */}
+        <div role="group" aria-label="Dönem" className="r2-cal-nav">
+          <button
+            type="button"
+            className="r2-icon"
+            aria-label={view === "month" ? "Önceki ay" : "Önceki hafta"}
+            onClick={() => go({ date: shiftAnchor(anchor, view, -1) })}
+          >
+            <ChevronLeft aria-hidden="true" size={16} />
+          </button>
+          <span className="r2-cal-label" aria-live="polite">
+            {label}
+          </span>
+          <button
+            type="button"
+            className="r2-icon"
+            aria-label={view === "month" ? "Sonraki ay" : "Sonraki hafta"}
+            onClick={() => go({ date: shiftAnchor(anchor, view, 1) })}
+          >
+            <ChevronRight aria-hidden="true" size={16} />
+          </button>
+        </div>
         <button type="button" className="r2-cal-today" onClick={() => go({ date: today })}>
           Bugün
         </button>
@@ -218,8 +228,8 @@ function Workspace({ zone, format, weekStartsOn }: { zone: string; format: strin
             items={[{ label: "Özel günler", onSelect: () => router.push("/reminders/special-days") }]}
           />
         </span>
-      </div>
-      {items.isError && (
+      </header>
+      {itemsError && (
         <div role="alert" className="form-error">
           {calendarFailure(items.error)}
           <button onClick={() => void items.refetch()}>Takvimi yeniden oku</button>
@@ -435,6 +445,7 @@ function DayDialog({
   const canLeave = () => !noteDirty || window.confirm("Kaydedilmemiş notu bırakmak istiyor musun?");
   const past = date < today;
   const page = useCalendarItems(date, date);
+  const pageError = useVisibleReadError(page.isError, page.error);
   const items = page.data?.pages.flatMap(p => p.items) ?? [];
   const total = Number(page.data?.pages[0]?.total ?? counts?.itemCount ?? 0);
   const summary = useQuery({
@@ -448,6 +459,7 @@ function DayDialog({
         date,
       ).days[0],
   });
+  const summaryError = useVisibleReadError(summary.isError, summary.error);
   const timed = items.filter(item => !!item.startsAt),
     untimed = items.filter(item => !item.startsAt);
   const done = items.filter(item => item.completedAt).length;
@@ -506,7 +518,7 @@ function DayDialog({
             <p className="r2-actual">
               Gerçek çalışma: <strong>{actual}</strong>
             </p>
-          ) : summary.isError ? (
+          ) : summaryError ? (
             <p role="alert" className="field-error">
               Gerçek çalışma okunamadı.
             </p>
@@ -515,7 +527,7 @@ function DayDialog({
               Gerçek çalışma okunuyor…
             </p>
           ))}
-        {page.isError && (
+        {pageError && (
           <p role="alert">
             Gün öğeleri okunamadı. <button onClick={() => void page.refetch()}>Günü yeniden oku</button>
           </p>

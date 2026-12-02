@@ -5,6 +5,7 @@ import type { PlanFilters } from "./plan-model";
 import { usePlanReport } from "./plan-queries";
 import { accuracySentence, longDate, roughDuration, type View } from "./period";
 import { Failure } from "./failure";
+import { useVisibleReadError } from "../work/coordinator";
 import styles from "./report.module.css";
 /** Plan okumasındaki 60 saniyelik başlangıç toleransı korunuyor. Başlama farkı yalnız ayrıntıda listeleniyor. */
 export const planFiltersOf = (view: View): PlanFilters => ({
@@ -141,11 +142,12 @@ export function PlanSection({ view }: { view: View }) {
 export function AccuracySection({ view }: { view: View }) {
   const { report } = usePlanReport(planFiltersOf(view)),
     a = report.data?.current.accuracy;
+  const reportError = useVisibleReadError(report.isError, report.error);
   return (
     <section aria-labelledby="accuracy-title" className={styles.section}>
       <h2 id="accuracy-title">Tahmin isabeti</h2>
       {a && <p className={styles.sub}>{accuracySentence(a.sampleCount, a.meanErrorSeconds)}</p>}
-      {report.isError && !a && <p className={styles.sub}>Plan karşılaştırması okunamadığı için gösterilemiyor.</p>}
+      {reportError && !a && <p className={styles.sub}>Plan karşılaştırması okunamadığı için gösterilemiyor.</p>}
     </section>
   );
 }

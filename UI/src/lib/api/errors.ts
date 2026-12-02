@@ -51,6 +51,11 @@ export function parseRetryAfter(value: string | null, now = Date.now()): number 
   return Number.isFinite(instant) ? Math.max(0, Math.ceil((instant - now) / 1000)) : undefined;
 }
 
+/** Ağ veya çevrimdışı kaynaklı erişim hatası mı? Gerçek HTTP veya doğrulama hatalarını gizlemez. */
+export function isConnectivityError(error: unknown): boolean {
+  return error instanceof ApiError && (error.kind === "network" || error.kind === "offline");
+}
+
 /** Yalnız geçici okuma tekrar edilir. Yazılar bu kuralı kullanmaz. */
 export function retryRead(failureCount: number, error: unknown): boolean {
   return (

@@ -6,6 +6,7 @@ import { useSession } from "../auth/provider";
 import { queryKeys } from "../../lib/api/query-client";
 import { useWork } from "../work/coordinator";
 import { readTask } from "../tasks/model";
+import { StepHint } from "./step-hints";
 import { span } from "./glance";
 import { useDaySignals } from "./signals-queries";
 import { isUnread } from "../notifications/unread";
@@ -130,7 +131,12 @@ export function ResumeCard({ date, thresholdSeconds }: { date: string; threshold
         <span className="muted"> · {span(last!.activeSeconds)} çalıştın</span>
       </p>
       {ctx.lastNote && <p className="muted">Son not: {ctx.lastNote.text}</p>}
-      {step && <p className="resume-step">İlk adım: {step}</p>}
+      {(step || ctx.followUpStepNote) && (
+        <div className="resume-steps">
+          {step && <StepHint mode="first" text={step} compact />}
+          {ctx.followUpStepNote && <StepHint mode="followUp" text={ctx.followUpStepNote.text} compact />}
+        </div>
+      )}
       <button
         type="button"
         className="primary"

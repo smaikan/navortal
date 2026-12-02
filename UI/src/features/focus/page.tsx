@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronRight, Pencil } from "lucide-react";
 import { useDisplayPreferences } from "../workspace/queries";
-import { useWork } from "../work/coordinator";
+import { useVisibleReadError, useWork } from "../work/coordinator";
 import { clock } from "../work/model";
 import { FocusClock, FocusMetrics } from "./clock";
 import { FocusControls } from "./controls";
@@ -21,9 +21,10 @@ type View = { kind: "start" } | { kind: "new" } | { kind: "edit"; preset: Preset
 export function FocusPage() {
   const preferences = useDisplayPreferences(),
     current = useFocusCurrent();
+  const prefsError = useVisibleReadError(preferences.isError, preferences.error);
   return preferences.data ? (
     <Workspace zone={preferences.data.values.timeZoneId} current={current} />
-  ) : preferences.isError ? (
+  ) : prefsError ? (
     <p role="alert">
       Pomodoro tercihleri okunamadı.<button onClick={() => void preferences.refetch()}>Tercihleri yeniden oku</button>
     </p>
@@ -161,13 +162,16 @@ function Workspace({ zone, current }: { zone: string; current: ReturnType<typeof
     focusLater(".focus-start-button");
   }, []);
 
+  const currentError = useVisibleReadError(current.isError, current.error);
+  const presetsError = useVisibleReadError(presets.isError, presets.error);
+  const historyError = useVisibleReadError(history.isError, history.error);
   if (current.isPending) return <p role="status">Güncel pomodoro okunuyor…</p>;
   return (
     <div className="focus-page">
-      {(focus || current.isPending || current.isError || controlsOpen) && (
+      {(focus || current.isPending || currentError || controlsOpen) && (
         <section ref={stage} className="focus-stage" aria-label="Güncel pomodoro">
           {current.isPending && <p role="status">Güncel pomodoro okunuyor…</p>}
-          {current.isError && (
+          {currentError && (
             <p role="alert" className="form-error">
               {focusFailure(current.error)}
               <button onClick={() => void current.refetch()}>Güncel odağı yeniden oku</button>
@@ -202,13 +206,10 @@ function Workspace({ zone, current }: { zone: string; current: ReturnType<typeof
                 </p>
               )}
               {fullMessage && <p role="status">{fullMessage}</p>}
-              {!work.online && (
-                <p role="status">Bağlantı yok. Son sunucu durumu gösteriliyor; komutlar kuyruğa alınmaz.</p>
-              )}
             </>
           )}
           <FocusControls
-            focus={current.isError ? null : (focus ?? null)}
+            focus={currentError ? null : (focus ?? null)}
             refresh={() => {
               void current.refetch();
             }}
@@ -248,7 +249,7 @@ function Workspace({ zone, current }: { zone: string; current: ReturnType<typeof
             </FeatureInfo>
           </div>
           {presets.isPending && <p role="status">Ritimler okunuyor…</p>}
-          {presets.isError && (
+          {presetsError && (
             <p role="alert">
               {focusFailure(presets.error)}
               <button onClick={() => void presets.refetch()}>Ritimleri yeniden oku</button>
@@ -366,7 +367,7 @@ function Workspace({ zone, current }: { zone: string; current: ReturnType<typeof
         </button>
         {historyOpen && (
           <div id="focus-history-list">
-            {history.isError && (
+            {historyError && (
               <p role="alert">
                 {focusFailure(history.error)}
                 <button onClick={() => void history.refetch()}>Oturumları yeniden oku</button>

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useTasks } from "../tasks/queries";
+import { useVisibleReadError } from "../work/coordinator";
 import { proposalPageSize } from "./proposal-model";
 
 export function ProposalSelection({
@@ -23,6 +24,7 @@ export function ProposalSelection({
     includeArchived: false,
     orderBy: "Title",
   });
+  const tasksError = useVisibleReadError(tasks.isError, tasks.error);
   return (
     <section aria-label="Otomatik plan iş seçimi">
       <h3>Planlanacak işler</h3>
@@ -48,8 +50,8 @@ export function ProposalSelection({
           <button disabled={disabled}>Ara</button>
         </div>
       </form>
-      {tasks.isPending && <p role="status">Görevler okunuyor…</p>}
-      {tasks.isError && (
+      {(tasks.isPending || (!tasks.data && !tasksError)) && <p role="status">Görevler okunuyor…</p>}
+      {tasksError && (
         <div role="alert">
           Görevler alınamadı.
           <button disabled={disabled} onClick={() => void tasks.refetch()}>

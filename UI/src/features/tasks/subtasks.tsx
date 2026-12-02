@@ -5,6 +5,7 @@ import { Menu, openRowMenu } from "../../components/ui/menu";
 import { useTaskPanel } from "../../components/layout/task-panel";
 import { useDonePop } from "../../lib/done-pop";
 import { energies } from "../support/model";
+import { useVisibleReadError } from "../work/coordinator";
 import type { Task } from "./model";
 import { useTreeActions } from "./tree/actions";
 import { rowFacts, type RowSummary } from "./tree/model";
@@ -58,11 +59,12 @@ function SubtaskList({
   depth: number;
 }) {
   const branch = useBranch(parentId);
+  const branchError = useVisibleReadError(branch.isError, branch.error);
   const pages = branch.data?.pages ?? [];
   const items = pages.flatMap(page => page.items);
   const summaries = new Map(pages.flatMap(page => [...page.summaries]));
-  if (branch.isPending) return <p role="status">Alt görevler okunuyor…</p>;
-  if (branch.isError && !items.length)
+  if (branch.isPending || (!branch.data && !branchError)) return <p role="status">Alt görevler okunuyor…</p>;
+  if (branchError && !items.length)
     return (
       <div role="alert" className="form-error">
         <p>Alt görevler alınamadı.</p>

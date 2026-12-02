@@ -5,6 +5,7 @@ import type { Task } from "../model";
 import { treeMessage } from "../tree/model";
 import { visiblePath } from "./model";
 import { useAncestors } from "./queries";
+import { useVisibleReadError } from "../../work/coordinator";
 
 const separator = (
   <span aria-hidden="true" className="path-separator">
@@ -26,6 +27,7 @@ export function AncestorPath({ task, initiallyOpen = false }: { task: Task; init
 function AncestorContent({ task }: { task: Task }) {
   const [expanded, setExpanded] = useState(false);
   const path = useAncestors(task, true);
+  const pathError = useVisibleReadError(path.isError, path.error);
   const revealed = useRef<HTMLLIElement>(null);
   const moved = useRef(false);
   useLayoutEffect(() => {
@@ -47,7 +49,7 @@ function AncestorContent({ task }: { task: Task }) {
   const parts = ancestors ? visiblePath(ancestors, expanded) : null;
   return (
     <>
-      {path.isError && (
+      {pathError && (
         <div role="alert">
           <p>
             {treeMessage(path.error)}
@@ -65,7 +67,7 @@ function AncestorContent({ task }: { task: Task }) {
           </button>
         </div>
       )}
-      {!path.data && !path.isError && <p role="status">Üst görev yolu okunuyor…</p>}
+      {!path.data && !pathError && <p role="status">Üst görev yolu okunuyor…</p>}
       {parts && ancestors && (
         <ol
           className="ancestor-path"

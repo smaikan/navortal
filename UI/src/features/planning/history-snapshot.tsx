@@ -3,6 +3,7 @@ import type { components } from "../../lib/api/generated/schema";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "../auth/provider";
+import { useVisibleReadError } from "../work/coordinator";
 import { queryKeys } from "../../lib/api/query-client";
 import { states } from "../tasks/model";
 import { kinds, minutes, titleOf, type Schedule } from "./model";
@@ -113,11 +114,12 @@ export function RevisionSnapshot({
         dayId,
       ),
   });
+  const queryError = useVisibleReadError(query.isError, query.error);
   return (
     <section aria-label={label}>
       <h3>{label}</h3>
-      {query.isPending && <p role="status">Revizyon blokları okunuyor…</p>}
-      {query.isError && (
+      {(query.isPending || (!query.data && !queryError)) && <p role="status">Revizyon blokları okunuyor…</p>}
+      {queryError && (
         <div role="alert">
           {undoFailure(query.error)}
           <button onClick={() => void query.refetch()}>Blokları yeniden oku</button>
@@ -162,11 +164,12 @@ export function RevisionChanges({ id, zone, format }: { id: string; zone: string
         offset,
       ),
   });
+  const queryError = useVisibleReadError(query.isError, query.error);
   return (
     <section aria-label="Revizyonun değişiklikleri">
       <h3>Bu revizyonun önce/sonra farkları</h3>
-      {query.isPending && <p role="status">Farklar okunuyor…</p>}
-      {query.isError && (
+      {(query.isPending || (!query.data && !queryError)) && <p role="status">Farklar okunuyor…</p>}
+      {queryError && (
         <div role="alert">
           {undoFailure(query.error)}
           <button onClick={() => void query.refetch()}>Farkları yeniden oku</button>

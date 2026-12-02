@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useSession } from "../../auth/provider";
 import { ApiError } from "../../../lib/api/errors";
 import { queryKeys } from "../../../lib/api/query-client";
+import { useVisibleReadError } from "../../work/coordinator";
 import type { Task } from "../model";
 import { useTaskCache } from "../queries";
 import {
@@ -141,7 +142,8 @@ export function ClassificationContent({ task, state, pick }: { task: Task; state
       keep ? "Seçimlerin güncel sınıflandırma üzerine taşındı ve kaydediliyor." : "Sunucudaki sınıflandırma yüklendi.",
     );
   }
-  if (query.isError && !data)
+  const queryError = useVisibleReadError(query.isError, query.error);
+  if (queryError && !data)
     return (
       <div role="alert" className="form-error">
         <p>{classificationFailure(query.error)}</p>

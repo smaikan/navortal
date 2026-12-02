@@ -8,6 +8,7 @@ import { queryKeys } from "../../lib/api/query-client";
 import { useSession } from "../auth/provider";
 import { localToday, validDate } from "../preferences/model";
 import { useDisplayPreferences } from "../workspace/queries";
+import { useVisibleReadError } from "../work/coordinator";
 import { isOffline, offlineWrite } from "../tasks/model";
 import { dayItemLimit, readDay, readDayItems } from "./model";
 import { acceptTaskPlan, blocksTaskPlanRetry, taskPlanFailure } from "./plan-task-model";
@@ -27,6 +28,7 @@ export function PlanTask({
   const { session, state } = useSession();
   const client = useQueryClient();
   const preferences = useDisplayPreferences();
+  const prefsError = useVisibleReadError(preferences.isError, preferences.error);
   const [date, setDate] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [blocked, setBlocked] = useState(false);
@@ -158,7 +160,7 @@ export function PlanTask({
             }}
           />
         </label>
-        {preferences.isError && !preferences.data && (
+        {prefsError && !preferences.data && (
           <p role="alert">
             Gün bilgisi alınamadı.{" "}
             <button type="button" onClick={() => void preferences.refetch()}>

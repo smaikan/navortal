@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "../auth/provider";
-import { useWork } from "../work/coordinator";
+import { useVisibleReadError, useWork } from "../work/coordinator";
 import { queryKeys } from "../../lib/api/query-client";
 import { ApiError } from "../../lib/api/errors";
 import { useNotificationPreferences } from "../notifications/queries";
@@ -50,6 +50,9 @@ function BrowserPushPage() {
     queryFn: async ({ signal }) =>
       readSubscriptions(await session.api.read("/api/notifications/subscriptions", { signal })),
   });
+  const prefsError = useVisibleReadError(prefs.isError, prefs.error);
+  const configError = useVisibleReadError(config.isError, config.error);
+  const subsError = useVisibleReadError(subs.isError, subs.error);
   const [registration, setRegistration] = useState<ServiceWorkerRegistration | null>(null),
     [waiting, setWaiting] = useState(false),
     [pending, setPending] = useState(false),
@@ -436,7 +439,7 @@ function BrowserPushPage() {
           </div>
         </>
       )}
-      {(config.isError || prefs.isError || subs.isError || reconcile || issue || localIssue) && (
+      {(configError || prefsError || subsError || reconcile || issue || localIssue) && (
         <div className="form-error">
           <p role="alert">{issue || localIssue || "Bildirim durumu doğrulanamadı. Yenileyip tekrar kontrol et."}</p>
           <button disabled={pending} onClick={() => void action(reread)}>

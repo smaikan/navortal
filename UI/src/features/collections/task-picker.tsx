@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { useSession } from "../auth/provider";
+import { useVisibleReadError } from "../work/coordinator";
 import { ApiError } from "../../lib/api/errors";
 import { estimateText, isOffline, offlineWrite, priorities, states, type Task } from "../tasks/model";
 import { useTaskCache, useTasks } from "../tasks/queries";
@@ -48,6 +49,7 @@ export function ResourceTaskPicker({
     excludeRecurring: true,
     orderBy: "Title",
   });
+  const tasksError = useVisibleReadError(tasks.isError, tasks.error);
   useLayoutEffect(() => input.current?.focus(), []);
   useLayoutEffect(() => {
     const control = selectionFocus.current;
@@ -180,7 +182,7 @@ export function ResourceTaskPicker({
           )}
         </div>
       )}
-      {tasks.isError && (
+      {tasksError && (
         <div role="alert" className="form-error">
           <p>Görev listesi alınamadı.</p>
           <button type="button" onClick={() => void tasks.refetch()}>
@@ -188,7 +190,7 @@ export function ResourceTaskPicker({
           </button>
         </div>
       )}
-      {tasks.isPending && <p role="status">Görevler okunuyor…</p>}
+      {(tasks.isPending || (!tasks.data && !tasksError)) && <p role="status">Görevler okunuyor…</p>}
       <p role="status" className="resource-picker-feedback">
         {pending ? "Görev bağı kaydediliyor…" : done}
       </p>

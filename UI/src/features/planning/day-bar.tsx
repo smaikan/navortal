@@ -1,11 +1,12 @@
 "use client";
 import type { Glance } from "./glance";
-import { span } from "./glance";
-import { useGlance } from "./glance";
+import { span, useGlance } from "./glance";
+import { useVisibleReadError } from "../work/coordinator";
 
 export function LiveDayBar({ date, ...props }: { date: string } & Omit<Parameters<typeof DayBar>[0], "glance">) {
-  const { data, isError, refetch } = useGlance(date, false);
-  if (!data && isError)
+  const { data, isError, error, refetch } = useGlance(date, false);
+  const showError = useVisibleReadError(isError, error);
+  if (!data && showError)
     return (
       <p role="status">
         Gün özeti okunamadı.{" "}

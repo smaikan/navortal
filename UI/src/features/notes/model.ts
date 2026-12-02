@@ -13,7 +13,14 @@ export type CategoryColor = components["schemas"]["NoteCategoryColor"];
 export type ViewMode = components["schemas"]["NoteViewMode"];
 export type Context = { taskId?: string; workSessionId?: string };
 export type ReturnContext = components["schemas"]["ReturnContext"];
-const kindNames: Record<Kind, true> = { Task: true, Distraction: true, NextStep: true, Daily: true, General: true };
+export const kindNames: Record<Kind, string> = {
+  Task: "Görev notu",
+  Distraction: "Dikkat notu",
+  NextStep: "İlk adım",
+  FollowUpStep: "Sonraki adım",
+  Daily: "Günlük not",
+  General: "Genel not",
+};
 const displays: Record<Display, true> = { Short: true, Detailed: true, Toggle: true };
 const viewModes: Record<ViewMode, true> = { Cards: true, List: true };
 /** Kategori renk anahtarları palet sırasında. Asıl CSS renkleri globals.css'te. */
@@ -73,7 +80,7 @@ export function readNote(n: Note): Note {
     ![n.createdAt, n.updatedAt].every(instant) ||
     ![n.dueAt, n.deletedAt].every(v => v === null || instant(v)) ||
     (n.kind === "Daily" ? typeof n.localDate !== "string" : n.localDate !== null) ||
-    (["Task", "NextStep"].includes(n.kind) && !n.taskId)
+    (["Task", "NextStep", "FollowUpStep"].includes(n.kind) && !n.taskId)
   )
     invalid();
   try {
@@ -99,7 +106,7 @@ export function readNotes(p: components["schemas"]["NotePage"], limit = pageSize
     if (
       n.deletedAt !== null ||
       (scope.taskId && n.taskId !== scope.taskId) ||
-      (scope.kind ? n.kind !== scope.kind : n.kind === "NextStep") ||
+      (scope.kind ? n.kind !== scope.kind : ["NextStep", "FollowUpStep"].includes(n.kind)) ||
       (scope.date && n.localDate !== scope.date) ||
       (scope.categoryId && n.categoryId !== scope.categoryId) ||
       (scope.taskLinked && !n.taskId)
@@ -148,7 +155,7 @@ export function readSystemViews(v: components["schemas"]["NoteSystemViews"]) {
 export function noteFields(kind: Kind, text: string, context: Context, date: string, dueAt: string | null) {
   if (!text.trim() || text.trim().length > textLimit) throw new RangeError("Not 1–10000 karakter olmalı.");
   if (!Object.hasOwn(kindNames, kind) || kind === "Daily") throw new RangeError("Geçerli bir not türü seç.");
-  if (["Task", "NextStep"].includes(kind) && !context.taskId && !context.workSessionId)
+  if (["Task", "NextStep", "FollowUpStep"].includes(kind) && !context.taskId && !context.workSessionId)
     throw new RangeError("Bu not türü için bir görev seç.");
   if ((context.taskId && !id(context.taskId)) || (context.workSessionId && !id(context.workSessionId)))
     throw new RangeError("Not bağlamını yeniden seç.");
@@ -199,7 +206,7 @@ export function draftFields(d: Draft, dayDate?: string): components["schemas"]["
 }
 export function editFields(note: Note, d: Draft): components["schemas"]["EditNoteRequest"] {
   const body = draftFields(d);
-  if (note.kind === "NextStep" && (body.display !== "Short" || body.categoryId))
+  if (["NextStep", "FollowUpStep"].includes(note.kind) && (body.display !== "Short" || body.categoryId))
     throw new RangeError("Sonraki adım notu kısa ve kategorisiz kalır.");
   return {
     version: note.version,
@@ -282,6 +289,7 @@ export function readReturn(v: ReturnContext, taskId: string): ReturnContext {
     invalid();
   if (v.lastNote !== null) readNote(v.lastNote);
   if (v.nextStepNote !== null && readNote(v.nextStepNote).kind !== "NextStep") invalid();
+  if (v.followUpStepNote !== null && readNote(v.followUpStepNote).kind !== "FollowUpStep") invalid();
   if (v.suggestedStep !== null) readTask(v.suggestedStep);
   if (v.lastWork !== null) {
     const w = v.lastWork;
@@ -317,7 +325,8 @@ export function noteFailure(e: unknown) {
       note_title_invalid: "Ayrıntılı not başlığı 1–200 karakter olmalı.",
       note_display_invalid: "Not gösterimini yeniden seç.",
       note_kind_retired: "Günlük not artık oluşturulmuyor; genel not ekle.",
-      note_next_step_shape: "Sonraki adım notu kısa ve kategorisiz kalır.",
+      note_next_step_shape: "İlk adım notu kısa ve kategorisiz kalır.",
+      note_follow_up_step_shape: "Sonraki adım notu kısa ve kategorisiz kalır.",
       note_not_deleted: "Not zaten listede. Güncel notları kontrol et.",
       note_search_invalid: "Arama en çok 200 karakter olabilir.",
       note_invalid: "Notun bağlamını kontrol et.",

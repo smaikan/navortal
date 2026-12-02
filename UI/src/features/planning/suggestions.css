@@ -1,0 +1,121 @@
+/* Bugün için öneriler kartı: plan satırlarından ayrı yüzey; her genişlikte listenin altında, sayfa içeriğinin genişliğini aşmaz. */
+.day-plan-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 880px);
+  gap: 28px;
+  align-items: start;
+  margin-top: 12px;
+}
+.day-plan-layout > .r2-dayplan {
+  margin-top: 0;
+  min-width: 0;
+}
+.day-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.day-suggestions-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.workspace-main .day-suggestions h2,
+.day-suggestions h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--text);
+}
+.day-suggestions-lead {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.day-suggestions-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.day-suggestions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--divider);
+}
+.day-suggestions-row:last-child {
+  padding-bottom: 2px;
+}
+.day-suggestions-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.day-suggestions-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.day-suggestions-parent {
+  font-weight: 500;
+  color: var(--muted);
+}
+.day-suggestions-meta {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.day-suggestions-meta.urgent {
+  color: var(--amber);
+  font-weight: 500;
+}
+.day-suggestions-add {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.day-suggestions-more {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary-text);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: none;
+}
+.day-suggestions-more:hover:not(:disabled) {
+  background: transparent;
+  text-decoration: underline;
+}
+@media (pointer: coarse), (max-width: 767px) {
+  .day-suggestions-add {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+  .day-suggestions-more {
+    min-height: 44px;
+  }
+}

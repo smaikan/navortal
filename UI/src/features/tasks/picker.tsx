@@ -7,6 +7,7 @@ import { queryKeys } from "../../lib/api/query-client";
 import { readCoverage } from "../workspace/read-coverage";
 import { ApiError } from "../../lib/api/errors";
 import { useSession } from "../auth/provider";
+import { useVisibleReadError } from "../work/coordinator";
 import { estimateText, priorities } from "./model";
 import { energies } from "../support/model";
 import "../planning/styles.css";
@@ -151,6 +152,7 @@ export function TaskPicker({
       return [row, ...(collapsed.has(row.id) ? [] : flatten(row.children ?? [], depth + 1))];
     });
   const query = useTaskPicker(date, search, showing, hierarchical);
+  const queryError = useVisibleReadError(query.isError, query.error);
   const assignedRoots = pickerRows(query.data?.pages, "assigned", hierarchical ? empty : excluded),
     otherRoots = pickerRows(query.data?.pages, "other", hierarchical ? empty : excluded);
   const assigned = hierarchical ? flatten(assignedRoots) : assignedRoots,
@@ -353,7 +355,7 @@ export function TaskPicker({
               Görevler okunuyor…
             </p>
           )}
-          {query.isError && (
+          {queryError && (
             <p role="alert" className="r2-option-note">
               Görevler alınamadı.{" "}
               <button type="button" onClick={() => void query.refetch()}>

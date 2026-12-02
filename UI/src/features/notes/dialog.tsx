@@ -98,7 +98,7 @@ export function ConvertDialog({ note, trigger, close }: { note: Note; trigger: H
         query: {
           taskId: base.taskId ?? undefined,
           categoryId: base.categoryId ?? undefined,
-          kind: base.kind === "NextStep" ? "NextStep" : undefined,
+          kind: base.kind === "NextStep" || base.kind === "FollowUpStep" ? base.kind : undefined,
           offset: 0,
           limit: 100,
         },

@@ -1,10 +1,12 @@
 "use client";
 import type { UseQueryResult } from "@tanstack/react-query";
+import { useVisibleReadError } from "../work/coordinator";
 import { analyticsFailure } from "./model";
 import { planFailure } from "./plan-model";
 /** Bir bölüm okunamazsa diğerleri çalışmaya devam ediyor. Eski veri altta görünür kalıyor. */
 export function Failure({ query, what }: { query: UseQueryResult<unknown>; what: string }) {
-  if (!query.isError) return null;
+  const showError = useVisibleReadError(query.isError, query.error);
+  if (!showError) return null;
   return (
     <div role="alert">
       <p>

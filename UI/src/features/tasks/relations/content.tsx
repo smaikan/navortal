@@ -4,6 +4,7 @@ import { CircleAlert, CircleCheck, ListOrdered, Lock } from "lucide-react";
 import { useTaskPanel } from "../../../components/layout/task-panel";
 import { states, type Task } from "../model";
 import { useTask } from "../queries";
+import { useVisibleReadError } from "../../work/coordinator";
 import { AncestorPath } from "./ancestor-path";
 import { useRelationCommand } from "./command";
 import {
@@ -99,12 +100,13 @@ export function RelationFeedback({
 
 function StartEligibility({ id }: { id: string }) {
   const decision = useStartDecision(id);
+  const decisionError = useVisibleReadError(decision.isError, decision.error);
   const heading = useId();
   const data = decision.data;
   return (
     <section className="relation-group" aria-labelledby={heading}>
       <h3 id={heading}>Başlatılabilirlik</h3>
-      {decision.isError && (
+      {decisionError && (
         <div role="alert" className="form-error">
           <p>
             {relationFailure(decision.error)}
@@ -115,7 +117,7 @@ function StartEligibility({ id }: { id: string }) {
           </button>
         </div>
       )}
-      {!data && !decision.isError && <p role="status">Başlatılabilirlik denetleniyor…</p>}
+      {!data && !decisionError && <p role="status">Başlatılabilirlik denetleniyor…</p>}
       {data && (
         <>
           <p className={`start-status ${data.canStart ? "ready" : "blocked"}`}>
@@ -159,8 +161,9 @@ function StartEligibility({ id }: { id: string }) {
 }
 function BlockingRow({ id }: { id: string }) {
   const task = useTask(id);
+  const taskError = useVisibleReadError(task.isError, task.error);
   const open = useTaskPanel();
-  const title = task.data?.title ?? (task.isError ? "Erişilemeyen görev" : "Görev okunuyor…");
+  const title = task.data?.title ?? (taskError ? "Erişilemeyen görev" : "Görev okunuyor…");
   return (
     <li className="relation-row">
       <p className="relation-title">{title}</p>
@@ -192,6 +195,7 @@ function RelationList({
 }) {
   const [offset, setOffset] = useState(0);
   const page = useRelations(kind, task.id, offset);
+  const pageError = useVisibleReadError(page.isError, page.error);
   const heading = useRef<HTMLHeadingElement>(null);
   const headingId = useId();
   const meta = relationKinds[kind];
@@ -211,7 +215,7 @@ function RelationList({
         <span className="relation-badge">{meta.badge}</span>
       </h3>
       <p className="muted form-hint">{meta.help}</p>
-      {page.isError && (
+      {pageError && (
         <div role="alert" className="form-error">
           <p>
             {relationFailure(page.error)}
@@ -228,7 +232,7 @@ function RelationList({
           </button>
         </div>
       )}
-      {!data && !page.isError && <p role="status">{meta.title} okunuyor…</p>}
+      {!data && !pageError && <p role="status">{meta.title} okunuyor…</p>}
       {data &&
         (data.total === 0 ? (
           <p className="relation-empty">{meta.empty}</p>
@@ -296,9 +300,10 @@ function RelationRow({
   remove: (relation: Relation, title: string) => void;
 }) {
   const source = useTask(relation.sourceTaskId);
+  const sourceError = useVisibleReadError(source.isError, source.error);
   const open = useTaskPanel();
   const meta = relationKinds[kind];
-  const title = source.data?.title ?? (source.isError ? "Erişilemeyen görev" : "Görev okunuyor…");
+  const title = source.data?.title ?? (sourceError ? "Erişilemeyen görev" : "Görev okunuyor…");
   return (
     <li className="relation-row">
       <p className="relation-title">{title}</p>

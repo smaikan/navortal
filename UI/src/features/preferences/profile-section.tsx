@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "../auth/provider";
+import { useVisibleReadError } from "../work/coordinator";
 import { ProfileAvatar } from "../auth/avatar";
 import { queryKeys } from "../../lib/api/query-client";
 import { ApiError } from "../../lib/api/errors";
@@ -41,6 +42,7 @@ function ProfileEditor({ owner }: { owner: string }) {
   const [blocked, setBlocked] = useState<Intent>();
   const fileInput = useRef<HTMLInputElement>(null);
   const profile = query.data;
+  const queryError = useVisibleReadError(query.isError, query.error);
   const first = draft?.first ?? profile?.firstName ?? "";
   const last = draft?.last ?? profile?.lastName ?? "";
   const changed = !!profile && (first.trim() !== profile.firstName || last.trim() !== profile.lastName);
@@ -170,7 +172,7 @@ function ProfileEditor({ owner }: { owner: string }) {
     <section className="preferences-section profile-section" aria-labelledby="profile-title">
       <h2 id="profile-title">Profil</h2>
       {!profile ? (
-        query.isPending ? (
+        query.isPending || !queryError ? (
           <p role="status">Profil yükleniyor…</p>
         ) : (
           <div className="form-error">

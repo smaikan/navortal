@@ -1,6 +1,7 @@
 "use client";
 
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -18,6 +19,82 @@ import {
   Sun,
   type LucideIcon,
 } from "lucide-react";
+import { useSession } from "../../features/auth/provider";
+import { resourceApi } from "../../features/collections/queries";
+import { readResource } from "../../features/collections/model";
+import { readPage } from "../../features/tasks/model";
+import { ApiError } from "../../lib/api/errors";
+import { queryKeys } from "../../lib/api/query-client";
+
+type NavCounts = { tasks?: number; pools?: number };
+
+function useSidebarCounts(): NavCounts {
+  const { session, state } = useSession();
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 768px)");
+    let deferred = false;
+    let idle: number | undefined;
+    const update = () => setEnabled(deferred && desktop.matches);
+    // İlk ekranın okuma bütçesi korunur; sayaçlar en erken 30 saniye sonra (bootstrap-performance 10+ sn izler) boşta okunur.
+    const timer = window.setTimeout(() => {
+      const ready = () => {
+        deferred = true;
+        update();
+      };
+      if (window.requestIdleCallback) idle = window.requestIdleCallback(ready);
+      else ready();
+    }, 30_000);
+    desktop.addEventListener("change", update);
+    return () => {
+      window.clearTimeout(timer);
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+      desktop.removeEventListener("change", update);
+    };
+  }, []);
+  const options = { enabled, staleTime: 5 * 60_000, refetchOnWindowFocus: false, networkMode: "always" as const };
+  // Ana görevler hariç tutulur; total yalnız açık alt görevleri ve tekil görevleri sayar.
+  const taskQuery = {
+    offset: 0,
+    limit: 1,
+    includeCompleted: false,
+    includeArchived: false,
+    excludeRecurring: true,
+    excludeParents: true,
+  };
+  const tasks = useQuery({
+    ...options,
+    queryKey: queryKeys.resource(state.user!.id, "tasks", taskQuery),
+    queryFn: async ({ signal }) => readPage(await session.api.read("/api/tasks", { query: taskQuery, signal })),
+  });
+  const poolQuery = { offset: 0, limit: 1, includeArchived: false };
+  const pools = useQuery({
+    ...options,
+    queryKey: queryKeys.resource(state.user!.id, "collections", { kind: "pools", ...poolQuery }),
+    queryFn: async ({ signal }) => {
+      // useResources/readResourcePage sabit 25 kayıt bekliyor; sayaç yalnız bir kayıt ister.
+      const page = await resourceApi.list(session.api, "pools", poolQuery, signal);
+      if (
+        !page ||
+        Number(page.offset) !== 0 ||
+        Number(page.limit) !== 1 ||
+        !Array.isArray(page.items) ||
+        page.items.length > 1 ||
+        page.total == null ||
+        !/^\d+$/.test(String(page.total)) ||
+        !Number.isSafeInteger(Number(page.total)) ||
+        Number(page.total) < page.items.length
+      )
+        throw new ApiError("protocol", "Havuz sayısı eksik veya geçersiz.");
+      page.items.forEach(readResource);
+      return { total: Number(page.total) };
+    },
+  });
+  return {
+    tasks: enabled ? Number(tasks.data?.total) || undefined : undefined,
+    pools: enabled ? pools.data?.total : undefined,
+  };
+}
 
 // Biten görevler yan menüde yok, Görevler başlığından açılıyor.
 type Group = "main" | "organize" | "soon";
@@ -40,44 +117,79 @@ function Links({
   links,
   onNavigate,
   soonId,
+  counts,
 }: {
   links: typeof destinations;
   onNavigate?: () => void;
   soonId?: string;
+  counts?: NavCounts;
 }) {
   const pathname = usePathname();
-  return links.map(({ path, label, icon: Icon, group }) => (
-    <Link
-      key={path}
-      href={path}
-      prefetch={false}
-      onClick={onNavigate}
-      aria-current={
-        pathname === path || (["/analytics", "/reminders"].includes(path) && pathname.startsWith(path + "/"))
-          ? "page"
-          : undefined
-      }
-      className={group === "soon" ? "soon" : undefined}
-      aria-describedby={group === "soon" ? soonId : undefined}
-    >
-      <Icon size={18} aria-hidden="true" />
-      <span>{label}</span>
-      {group === "soon" && (
-        <span className="soon-badge" aria-hidden="true">
-          Yakında
-        </span>
-      )}
-    </Link>
-  ));
+  const countId = useId();
+  return links.map(({ path, label, icon: Icon, group }) => {
+    const count = path === "/tasks" ? counts?.tasks : path === "/pool" ? counts?.pools : undefined;
+    const descriptionId = count !== undefined && count > 0 ? `${countId}-${path.slice(1)}` : undefined;
+    return (
+      <Link
+        key={path}
+        href={path}
+        prefetch={false}
+        onClick={onNavigate}
+        aria-current={
+          pathname === path || (["/analytics", "/reminders"].includes(path) && pathname.startsWith(path + "/"))
+            ? "page"
+            : undefined
+        }
+        className={group === "soon" ? "soon" : undefined}
+        aria-describedby={[group === "soon" ? soonId : undefined, descriptionId].filter(Boolean).join(" ") || undefined}
+      >
+        <Icon size={18} aria-hidden="true" />
+        <span>{label}</span>
+        {descriptionId && (
+          <>
+            <span className="sidebar-link-count" aria-hidden="true">
+              {count}
+            </span>
+            <span className="sr-only" id={descriptionId} aria-hidden="true">
+              {count} {path === "/tasks" ? "açık görev" : "havuz"}
+            </span>
+          </>
+        )}
+        {group === "soon" && (
+          <span className="soon-badge" aria-hidden="true">
+            Yakında
+          </span>
+        )}
+      </Link>
+    );
+  });
 }
 
-/** primary mobil çubuk, more ek panel, all ise gruplu masaüstü menüsü için. */
+function SidebarNavigation({ onNavigate }: { onNavigate?: () => void }) {
+  const counts = useSidebarCounts();
+  return <NavigationContent subset="all" counts={counts} onNavigate={onNavigate} />;
+}
+
 export function NavigationLinks({
   subset = "all",
   onNavigate,
 }: {
   subset?: "all" | "primary" | "more";
   onNavigate?: () => void;
+}) {
+  if (subset === "all") return <SidebarNavigation onNavigate={onNavigate} />;
+  return <NavigationContent subset={subset} onNavigate={onNavigate} />;
+}
+
+/** primary mobil çubuk, more ek panel, all ise masaüstü menüsü için. */
+function NavigationContent({
+  subset,
+  onNavigate,
+  counts,
+}: {
+  subset: "all" | "primary" | "more";
+  onNavigate?: () => void;
+  counts?: NavCounts;
 }) {
   const soonId = useId();
   const of = (group: Group) => destinations.filter(d => d.group === group);
@@ -88,10 +200,14 @@ export function NavigationLinks({
     return <Links links={bar.map(path => destinations.find(d => d.path === path)!)} onNavigate={onNavigate} />;
   return (
     <>
-      {subset === "all" && <Links links={of("main")} onNavigate={onNavigate} />}
+      {subset === "all" && <Links links={of("main")} onNavigate={onNavigate} counts={counts} />}
       {subset === "more" && <Links links={of("main").filter(x => !inBar(x))} onNavigate={onNavigate} />}
       <hr className="nav-divider" />
-      <Links links={of("organize").filter(x => subset === "all" || !inBar(x))} onNavigate={onNavigate} />
+      <Links
+        links={of("organize").filter(x => subset === "all" || !inBar(x))}
+        onNavigate={onNavigate}
+        counts={counts}
+      />
       {of("soon").length > 0 && (
         <p className="nav-group-label" id={soonId}>
           Yakında

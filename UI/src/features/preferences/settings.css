@@ -153,7 +153,8 @@
   font-weight: 600;
 }
 .account-password-form > p,
-.account-sessions > p {
+.account-sessions > p,
+.account-delete > p {
   margin: 0 0 16px;
   font-size: 13px;
   line-height: 1.5;
@@ -172,10 +173,24 @@
   margin-top: 16px;
   color: var(--primary-text);
 }
-.account-sessions {
+.account-sessions,
+.account-delete {
   margin-top: 28px;
   padding-top: 20px;
   border-top: 1px solid var(--divider);
+}
+.account-delete > p {
+  max-width: 60ch;
+}
+.account-delete-form .form-field {
+  margin-top: 16px;
+}
+.account-delete-form .password-control input {
+  width: 100%;
+  min-width: 0;
+}
+.account-delete-form .actions {
+  margin-top: 20px;
 }
 @media (max-width: 640px) {
   .settings-content .r2-master {

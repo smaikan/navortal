@@ -39,7 +39,7 @@ export function AlertBridge() {
         }
       })
       .catch(() => {
-        if (live)
+        if (live && (typeof navigator === "undefined" || navigator.onLine !== false))
           alertHealth.report("Sesli hatırlatmalar yüklenemedi. Bağlantını kontrol edip Sesi dene ile yeniden dene.");
       });
     return () => {

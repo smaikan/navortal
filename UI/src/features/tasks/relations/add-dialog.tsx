@@ -5,6 +5,7 @@ import { subscribeTraversal } from "../../../lib/navigation/traversal";
 import { states, type Task } from "../model";
 import { useTask, useTasks } from "../queries";
 import { treeMessage } from "../tree/model";
+import { useVisibleReadError } from "../../work/coordinator";
 import { AncestorPath } from "./ancestor-path";
 import { useRelationCommand } from "./command";
 import { relationKinds, relationPageSize, type RelationKind } from "./model";
@@ -36,6 +37,7 @@ export function AddRelationDialog({
     includeArchived: false,
     orderBy: "Title",
   });
+  const pageError = useVisibleReadError(page.isError, page.error);
   const choice = useRef<HTMLHeadingElement>(null);
   const errorBox = useRef<HTMLDivElement>(null);
   const pending = useRef(false);
@@ -108,7 +110,7 @@ export function AddRelationDialog({
               <button>Ara</button>
             </div>
           </form>
-          {page.isError && (
+          {pageError && (
             <div role="alert" className="form-error">
               <p>{treeMessage(page.error)}</p>
               <button type="button" onClick={() => void page.refetch()}>
@@ -116,7 +118,7 @@ export function AddRelationDialog({
               </button>
             </div>
           )}
-          {!page.data && page.isPending && <p role="status">Görevler okunuyor…</p>}
+          {!page.data && (page.isPending || !pageError) && <p role="status">Görevler okunuyor…</p>}
           {page.data && (
             <>
               <p className="muted relation-count" role="status">
@@ -224,6 +226,7 @@ export function AddRelationDialog({
 /** Yalnız ilk sayfa okunur. Burada görünmemesi belirsiz yazının başarısız olduğunu kanıtlamaz. */
 function CurrentRelations({ kind, id }: { kind: RelationKind; id: string }) {
   const page = useRelations(kind, id, 0);
+  const pageError = useVisibleReadError(page.isError, page.error);
   const meta = relationKinds[kind];
   return (
     <section aria-label={`Güncel ${meta.title.toLocaleLowerCase("tr")}`} className="relation-current">
@@ -244,7 +247,7 @@ function CurrentRelations({ kind, id }: { kind: RelationKind; id: string }) {
             </ul>
           </>
         )
-      ) : page.isError ? (
+      ) : pageError ? (
         <p role="alert">Güncel liste alınamadı.</p>
       ) : (
         <p role="status">Güncel liste okunuyor…</p>
@@ -254,5 +257,6 @@ function CurrentRelations({ kind, id }: { kind: RelationKind; id: string }) {
 }
 function CurrentTitle({ id }: { id: string }) {
   const task = useTask(id);
-  return <li>{task.data?.title ?? (task.isError ? "Erişilemeyen görev" : "Görev okunuyor…")}</li>;
+  const taskError = useVisibleReadError(task.isError, task.error);
+  return <li>{task.data?.title ?? (taskError ? "Erişilemeyen görev" : "Görev okunuyor…")}</li>;
 }

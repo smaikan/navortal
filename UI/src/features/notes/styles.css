@@ -567,6 +567,7 @@
 
 /* Not sayfasının başlığı, görünüm çubuğu, bölümleri ve ızgaraları. */
 .notes-page {
+  --page-content-gap: 18px;
   display: grid;
   gap: 18px;
   align-content: start;
@@ -686,7 +687,7 @@
   gap: 8px;
   min-width: 0;
 }
-.notes-section-head {
+.notes-page .notes-section-head {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1083,6 +1084,48 @@
 @media (pointer: coarse) {
   .note-detail-head .menu-trigger {
     min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.notes-page > .nv-empty {
+  background: var(--surface);
+}
+@media (max-width: 767px) {
+  .notes-search input {
+    min-height: 44px;
+  }
+}
+
+.notes-page .nv-empty[data-tone="primary"] .nv-empty-icon {
+  background: var(--raised);
+  color: var(--muted);
+}
+
+/* Not kartı ve ayrıntı menü düğmeleri yuvarlak, yumuşak vurgulu kalır. */
+.note-card-row > .menu > .menu-trigger,
+.note-detail-head .menu-trigger {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+}
+.note-card-row > .menu > .menu-trigger:hover,
+.note-card-row > .menu > .menu-trigger[aria-expanded="true"],
+.note-detail-head .menu-trigger:hover,
+.note-detail-head .menu-trigger[aria-expanded="true"] {
+  background: var(--hover);
+  color: var(--text);
+}
+@media (pointer: coarse) {
+  .note-card-row > .menu > .menu-trigger,
+  .note-detail-head .menu-trigger {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
     min-height: 44px;
   }
 }

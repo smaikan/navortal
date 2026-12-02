@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { moveTarget, placementAt, readTreePage, rowFacts } from "../../src/features/tasks/tree/model";
 import { dayRange, estimateText, readTask, type Task } from "../../src/features/tasks/model";
 import { moveBody, treeCommandFailure } from "../../src/features/tasks/tree/command-model";
+import { rowDates } from "../../src/features/tasks/tree/row-dates";
+import { weekOf } from "../../src/features/tasks/quick-filters";
 import { ApiError } from "../../src/lib/api/errors";
 const task: Task = {
   id: "00000000-0000-0000-0000-000000000001",
@@ -110,7 +112,7 @@ describe("UI-R2 row facts", () => {
       progress: "1/3",
       percent: 33,
     });
-    expect(rowFacts(task).percent).toBe(0);
+    expect(rowFacts(task)).toMatchObject({ estimate: "", range: "", progress: "", percent: 0 });
     expect(rowFacts(task).priority).toBeNull();
     expect(
       rowFacts({ ...task, directEstimatedSeconds: 2700, plannedFrom: "2026-10-23", plannedTo: "2026-10-23" }),
@@ -190,5 +192,35 @@ describe("prepared tree commands", () => {
       "Kaydedilmiş olabilir",
     );
     expect(treeCommandFailure(new ApiError("http", "", 409, "parent_work_history"))).toContain("geçmişi");
+  });
+});
+
+describe("compact row date chips and quick filters", () => {
+  const base = { today: "2026-12-01", zone: "Europe/Istanbul", deadlineAt: null };
+  it("leaves unset properties empty and highlights a single planned day only when it is today", () => {
+    expect(rowDates(base)).toEqual({ planToday: false, deadline: null });
+    expect(rowDates({ ...base, from: base.today, to: base.today }).planToday).toBe(true);
+    expect(rowDates({ ...base, from: base.today, to: "2026-12-02" }).planToday).toBe(false);
+    expect(rowDates({ ...base, from: "2026-11-30", to: "2026-11-30" }).planToday).toBe(false);
+  });
+  it("compares deadlines in the user's time zone across midnight and month boundaries", () => {
+    expect(rowDates({ ...base, deadlineAt: "2026-11-30T22:30:00Z" }).deadline).toEqual({
+      text: "Bugün bitiyor",
+      late: false,
+    });
+    expect(rowDates({ ...base, deadlineAt: "2026-12-01T22:30:00Z" }).deadline).toEqual({
+      text: "Yarın bitiyor",
+      late: false,
+    });
+    expect(rowDates({ ...base, deadlineAt: "2026-11-30T12:00:00Z" }).deadline).toEqual({
+      text: "Gecikti",
+      late: true,
+    });
+    expect(rowDates({ ...base, deadlineAt: "2026-12-03T12:00:00Z" }).deadline).toBeNull();
+    expect(rowDates({ ...base, deadlineAt: "invalid" }).deadline).toBeNull();
+  });
+  it("keeps the Monday to Sunday quick filter range across the year boundary", () => {
+    expect(weekOf("2027-01-01")).toEqual({ from: "2026-12-28", to: "2027-01-03" });
+    expect(weekOf("2027-01-03")).toEqual({ from: "2026-12-28", to: "2027-01-03" });
   });
 });

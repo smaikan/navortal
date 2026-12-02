@@ -1,0 +1,164 @@
+.workspace-sidebar .sidebar-quick-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  width: 100%;
+  height: 40px;
+  min-height: 40px;
+  margin-top: 12px;
+  padding: 0 10px;
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.workspace-sidebar .sidebar-quick-add:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.sidebar-quick-add svg {
+  flex-shrink: 0;
+}
+.sidebar-quick-add kbd {
+  margin-left: auto;
+  padding: 0 5px;
+  border: 1px solid var(--divider);
+  border-radius: 4px;
+  background: var(--page);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+}
+.sidebar-links .sidebar-link-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.sidebar-links a[aria-current] .sidebar-link-count {
+  color: inherit;
+}
+/* Masaüstünde zil marka satırının sağında. Panel kenar çubuğundan içeriğe doğru açılır; sayfa başlıklarına ve görev paneline değmez. */
+.sidebar-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.sidebar-brand-row .workspace-brand {
+  min-width: 0;
+}
+.sidebar-brand-row .bell-button {
+  width: 36px;
+  min-height: 36px;
+  height: 36px;
+  border-radius: 999px;
+}
+.sidebar-brand-row .bell-count {
+  top: 1px;
+  right: -2px;
+}
+.sidebar-brand-row .bell-panel {
+  top: 0;
+  right: auto;
+  left: calc(100% + 12px);
+  z-index: 40;
+  width: min(392px, calc(100vw - 280px));
+  max-height: min(600px, calc(100dvh - 48px));
+}
+@media (pointer: coarse) {
+  .sidebar-brand-row .bell-button {
+    width: 44px;
+    min-height: 44px;
+    height: 44px;
+  }
+}
+
+/* Zil ana içerikle aynı ızgara hücresinde; görev paneli kendi sütununda kalır. */
+@media (min-width: 768px) {
+  .workspace-columns > .workspace-header {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    justify-self: end;
+    position: relative;
+    z-index: 6;
+    min-height: 44px;
+    margin: var(--workspace-page-top) var(--workspace-page-inline) 0 0;
+    padding: 0;
+  }
+  .workspace-columns > .workspace-main {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .workspace-columns > .docked-surface {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .workspace-header .bell {
+    position: relative;
+  }
+  .workspace-header .bell-panel {
+    right: 0;
+    left: auto;
+    width: min(420px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+  }
+  /* Açık görev paneli yanında bildirim listesi ekranın solundan taşmaz. */
+  .workspace-columns.has-task-panel .workspace-header .bell-panel {
+    width: min(420px, calc(100vw - 380px - var(--workspace-page-inline) - var(--workspace-page-inline)));
+  }
+  .workspace-header .quick-open {
+    display: none;
+  }
+  /* Bağlantı uyarısı görünürse başlığın üstünde ayrı satır açılır. */
+  .workspace-columns:has(> .workspace-header .sync-status:not(.quiet)) > .workspace-header {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    margin: 0;
+    padding: 8px var(--workspace-page-inline);
+  }
+  .workspace-columns:has(> .workspace-header .sync-status:not(.quiet)) > :is(.workspace-main, .docked-surface) {
+    grid-row: 2;
+  }
+}
+@media (max-width: 767px) {
+  .workspace-columns > .workspace-header {
+    position: relative;
+    z-index: 6;
+  }
+  .workspace-header .mobile-brand {
+    margin-right: auto;
+  }
+  .workspace-header .bell-button {
+    min-height: 44px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .workspace-sidebar .sidebar-quick-add {
+    gap: 3px;
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  .sidebar-quick-add kbd {
+    padding-inline: 3px;
+  }
+  .sidebar-links a {
+    position: relative;
+  }
+  .sidebar-links .sidebar-link-count {
+    position: absolute;
+    top: 8px;
+    right: 4px;
+  }
+}
+
+@media (pointer: coarse) {
+  .workspace-sidebar .sidebar-quick-add {
+    min-height: 44px;
+    height: 44px;
+  }
+}

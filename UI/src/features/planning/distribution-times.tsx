@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "../../lib/api/query-client";
 import { useSession } from "../auth/provider";
+import { useVisibleReadError } from "../work/coordinator";
 import { duration, readTime } from "../tasks/work/model";
 export function DistributionTimes({ selected }: { selected: ReadonlyMap<string, string> }) {
   const [open, setOpen] = useState(false),
@@ -47,6 +48,7 @@ function TaskTime({ id, title }: { id: string; title: string }) {
     queryFn: async ({ signal }) =>
       readTime(await session.api.read("/api/tasks/{id}/time", { path: { id }, signal }), id),
   });
+  const resultError = useVisibleReadError(result.isError, result.error);
   return (
     <>
       <strong>{title}</strong>
@@ -56,8 +58,8 @@ function TaskTime({ id, title }: { id: string; title: string }) {
           {result.data.remainingSeconds === null ? "Bilinmiyor" : duration(result.data.remainingSeconds)}
         </p>
       )}
-      {result.isPending && <p role="status">Süreler okunuyor…</p>}
-      {result.isError && (
+      {(result.isPending || (!result.data && !resultError)) && <p role="status">Süreler okunuyor…</p>}
+      {resultError && (
         <p role="alert">
           Güncel süreler okunamadı.<button onClick={() => void result.refetch()}>Süreyi yeniden oku</button>
         </p>

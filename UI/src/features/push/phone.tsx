@@ -2,6 +2,7 @@
 import { useId, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "../auth/provider";
+import { useVisibleReadError } from "../work/coordinator";
 import { queryKeys } from "../../lib/api/query-client";
 import { useNotificationPreferences } from "../notifications/queries";
 import { mobileFailure, readMobilePreferences } from "./model";
@@ -21,6 +22,7 @@ export function PhoneNotifications() {
     queryFn: async ({ signal }) =>
       readMobilePreferences(await session.api.read("/api/mobile/push/preferences", { signal })),
   });
+  const mobileError = useVisibleReadError(mobile.isError, mobile.error);
   const [pending, setPending] = useState(false),
     [message, setMessage] = useState(""),
     [issue, setIssue] = useState("");
@@ -82,7 +84,7 @@ export function PhoneNotifications() {
           Bu seçim yalnız bu hesabın telefon bildirimlerini etkiler. Sağ üstteki zil her zaman çalışır.
         </p>
       </div>
-      {(mobile.isError || issue) && (
+      {(mobileError || issue) && (
         <div className="form-error">
           <p role="alert">{issue || "Telefon bildirim durumu okunamadı. Yenileyip tekrar dene."}</p>
           <button type="button" disabled={pending} onClick={() => void mobile.refetch()}>

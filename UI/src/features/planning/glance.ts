@@ -27,7 +27,9 @@ export function readGlance(v: Glance, date: string): Glance {
     if (
       !h ||
       typeof h.taskId !== "string" ||
-      (h.nextStep && (typeof h.nextStep.text !== "string" || !h.nextStep.noteId))
+      [h.nextStep, h.followUpStep, h.note].some(
+        note => note != null && (typeof note.text !== "string" || typeof note.noteId !== "string" || !note.noteId),
+      )
     )
       throw new ApiError("protocol", "Gün özeti okunamadı.");
   return v;
@@ -59,6 +61,17 @@ export function useDayHints(date: string) {
 }
 export const hintsByTask = (glance: Pick<Glance, "hints"> | undefined) =>
   new Map((glance?.hints ?? []).map(h => [h.taskId, h]));
+export type HintNote = NonNullable<Hint["nextStep"]>;
+/** Kaydedilen adım veya not, sunucu özeti yeniden okunana kadar ilgili görevin ipucunda hemen görünür. */
+export function withHintNote(
+  glance: Glance,
+  taskId: string,
+  field: "nextStep" | "followUpStep" | "note",
+  value: HintNote,
+): Glance {
+  if (!glance.hints.some(h => h.taskId === taskId)) return glance;
+  return { ...glance, hints: glance.hints.map(h => (h.taskId === taskId ? { ...h, [field]: value } : h)) };
+}
 
 /** 4 sa 20 dk veya 35 dk biçimi. Tam dakikaya aşağı yuvarlanır. */
 export function span(value: number | string) {

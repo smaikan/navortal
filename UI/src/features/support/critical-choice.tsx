@@ -5,7 +5,8 @@ import { useSession } from "../auth/provider";
 import { queryKeys } from "../../lib/api/query-client";
 import { useTasks } from "../tasks/queries";
 import { readTask } from "../tasks/model";
-import { ApiError } from "../../lib/api/errors";
+import { ApiError, isConnectivityError } from "../../lib/api/errors";
+import { useVisibleReadError } from "../work/coordinator";
 export function CriticalNames({
   ids,
   remove,
@@ -32,7 +33,8 @@ export function CriticalNames({
       {ids.map((id, i) => (
         <li key={id}>
           <span>
-            {rows[i]?.data?.title ?? `Kritik iş ${i + 1}${rows[i]?.isError ? " · Okunamadı" : " · Okunuyor…"}`}
+            {rows[i]?.data?.title ??
+              `Kritik iş ${i + 1}${rows[i]?.isError && !isConnectivityError(rows[i]?.error) ? " · Okunamadı" : " · Okunuyor…"}`}
           </span>
           {remove && (
             <button type="button" onClick={() => remove(id)} aria-label={`${i + 1}. kritik işi çıkar`}>
@@ -61,6 +63,7 @@ export function CriticalChoice({ ids, change }: { ids: string[]; change: (ids: s
     includeCompleted: false,
     orderBy: "Title",
   });
+  const qError = useVisibleReadError(q.isError, q.error);
   return (
     <section aria-label="Kritik iş seçimi">
       <p>En fazla 3 önemli iş seçebilirsin. Seçmemek de mümkün; bu seçim çalışma başlatmaz.</p>
@@ -87,7 +90,7 @@ export function CriticalChoice({ ids, change }: { ids: string[]; change: (ids: s
         İş ara
       </button>
       {q.isPending && <p role="status">İşler okunuyor…</p>}
-      {q.isError && (
+      {qError && (
         <p role="alert">
           İşler okunamadı.
           <button type="button" onClick={() => void q.refetch()}>

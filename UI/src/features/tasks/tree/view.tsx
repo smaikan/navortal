@@ -15,11 +15,13 @@ import {
 } from "@dnd-kit/core";
 import { Check, ChevronRight } from "lucide-react";
 import { useCurrentTask, useTaskPanel } from "../../../components/layout/task-panel";
+import { DragGuard } from "../../../components/ui/drag-guard";
 import type { Task } from "../model";
 import { moveTarget, placementAt, type Placement } from "./model";
 import { useBranch } from "./queries";
 import { useTreeActions } from "./actions";
 import { Branch } from "./branch";
+import { listenTaskAdd } from "./add-request";
 import "./styles.css";
 
 type Over = { id: string; placement: Placement | "root-end" } | null;
@@ -106,6 +108,8 @@ export function TaskTree() {
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
   );
+  // Sayfa başlığındaki "Görev ekle" kök ekleme satırını açar.
+  useEffect(() => listenTaskAdd(() => setAdding("root")), []);
   useEffect(() => {
     if (!dragging) return;
     // Escape yalnız sürüklemeyi iptal etsin, alttaki görev panelini de kapatmasın.
@@ -140,6 +144,10 @@ export function TaskTree() {
   }
   const hit = (collisions: DragMoveEvent["collisions"]) =>
     collisions?.[0]?.data?.droppableContainer?.data.current as RowData | undefined;
+  const endDrag = useCallback(() => {
+    setDragging(null);
+    setOver(null);
+  }, []);
   function moved(event: DragMoveEvent) {
     const next = locate(hit(event.collisions));
     if (next?.id !== over?.id || next?.placement !== over?.placement) setOver(next);
@@ -148,8 +156,7 @@ export function TaskTree() {
     const source = event.active.data.current?.task as Task | undefined;
     const data = hit(event.collisions) ?? (event.over?.data.current as RowData | undefined);
     const at = locate(data);
-    setDragging(null);
-    setOver(null);
+    endDrag();
     if (!source || !data || !at) return;
     const target =
       data.kind === "root-end"
@@ -225,11 +232,9 @@ export function TaskTree() {
         }}
         onDragMove={moved}
         onDragEnd={dropped}
-        onDragCancel={() => {
-          setDragging(null);
-          setOver(null);
-        }}
+        onDragCancel={endDrag}
       >
+        <DragGuard dragging={!!dragging} reset={endDrag} />
         <p id={helpId} className="sr-only">
           Görevi açmak için Enter. Taşımak için Alt ile yukarı ve aşağı ok; alt görev yapmak için Alt ile sağ ok, bir
           üst düzeye çıkarmak için Alt ile sol ok.

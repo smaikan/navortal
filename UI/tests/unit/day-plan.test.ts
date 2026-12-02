@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { ApiError } from "../../src/lib/api/errors";
 import { dayFailure } from "../../src/features/planning/day-actions";
 import { partialTimeRange, timeRange } from "../../src/features/planning/time-range";
-import { entryFacts, orderEntries } from "../../src/features/planning/day-plan";
+import { entryFacts, entryPhase, nextTimedEntry, orderEntries } from "../../src/features/planning/day-plan";
 import {
   readDayItem,
   readDayItems,
@@ -76,6 +76,28 @@ const block = (n: number, start: string, end: string, extra: Partial<Schedule> =
 });
 
 describe("UI-R2 day list", () => {
+  test("current and next selection skips past and finished work and includes timed day items", () => {
+    const now = Date.parse("2026-10-22T09:30:00Z");
+    const { timed } = orderEntries(
+      [
+        block(1, "2026-10-22T07:00:00Z", "2026-10-22T08:00:00Z"),
+        block(2, "2026-10-22T09:00:00Z", "2026-10-22T10:00:00Z", { completedAt: "2026-10-22T09:20:00Z" }),
+        block(3, "2026-10-22T11:00:00Z", "2026-10-22T12:00:00Z"),
+      ],
+      [item(4, { startsAt: "2026-10-22T09:15:00Z", endsAt: "2026-10-22T09:45:00Z" })],
+    );
+    expect(entryPhase(timed[0], now)).toBe("past");
+    expect(nextTimedEntry(timed, now)).toBe(timed[2]);
+    expect(entryPhase(timed[2], now)).toBe("current");
+    expect(nextTimedEntry(timed, Date.parse("2026-10-22T10:00:00Z"))).toBe(timed[3]);
+    expect(nextTimedEntry(timed, Date.parse("2026-10-22T12:00:00Z"))).toBeUndefined();
+  });
+  test("an open-ended start is next only before its start, with no invented ongoing duration", () => {
+    const entry = { kind: "item" as const, item: item(1, { startsAt: "2026-10-22T09:00:00Z", endsAt: null }) };
+    expect(entryPhase(entry, Date.parse("2026-10-22T08:59:00Z"))).toBe("next");
+    expect(entryPhase(entry, Date.parse("2026-10-22T09:00:00Z"))).toBeNull();
+    expect(nextTimedEntry([entry], Date.parse("2026-10-22T09:30:00Z"))).toBeUndefined();
+  });
   test("timed entries sort by start, untimed by the order they were added; the parent name comes from the plan snapshot", () => {
     const { timed, untimed } = orderEntries(
       [

@@ -1,12 +1,14 @@
 "use client";
 import { useState } from "react";
 import { useResources } from "../collections/queries";
+import { useVisibleReadError } from "../work/coordinator";
 export function NotePoolChoice({ id, select }: { id: string; select: (id: string) => void }) {
   const [offset, setOffset] = useState(0);
   const q = useResources("pools", { offset, limit: 25, includeArchived: false });
+  const qError = useVisibleReadError(q.isError, q.error);
   return (
     <div className="note-choice">
-      {q.isError && (
+      {qError && (
         <p role="alert">
           Havuzlar okunamadı.
           <button type="button" onClick={() => void q.refetch()}>

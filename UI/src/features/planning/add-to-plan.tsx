@@ -5,20 +5,32 @@ import { TaskPicker, PickerLabel, pickerRows, useTaskPicker } from "../tasks/pic
 import type { DayActions } from "./day-actions";
 import "./styles.css";
 
+/** Başlıktaki ve boş durumdaki eylemler aynı satır içi seçiciyi açar. */
+export function focusPlanAdd() {
+  const input = document.getElementById("plana-ekle");
+  input?.scrollIntoView({ block: "center", behavior: "instant" });
+  input?.focus({ preventScroll: true });
+}
+
 export function AddToPlan({
   date,
   planned,
   plannedTitles,
   actions,
   large = false,
+  focusRequest = 0,
 }: {
   date: string;
   planned: ReadonlySet<string>;
   plannedTitles: ReadonlySet<string>;
   actions: DayActions;
   large?: boolean;
+  focusRequest?: number;
 }) {
   const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (focusRequest > 0) focusPlanAdd();
+  }, [focusRequest]);
   useEffect(() => {
     const focus = () => {
       if (window.location.hash !== "#plana-ekle") return;

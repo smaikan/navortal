@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Plus } from "lucide-react";
+import { Folder, Inbox, Search, Shapes } from "lucide-react";
+import { EmptyState } from "../../components/ui/empty-state";
 import { subscribeTraversal } from "../../lib/navigation/traversal";
 import { changedFilters } from "../tasks/model";
 import { duration } from "../tasks/work/model";
@@ -17,11 +18,13 @@ import {
 } from "./model";
 import { useResources } from "./queries";
 import { useTasks } from "../tasks/queries";
+import { useVisibleReadError } from "../work/coordinator";
 import { ResourceTile } from "./resource-tile";
 import "./styles.css";
 
 const summaryText = (value: ResourceSummary) =>
   !value.taskCount ? "Görev yok" : `${value.open} açık · ${value.known ? duration(value.known) : "süre belirsiz"}`;
+const emptyIcons = { projects: Folder, pools: Inbox, categories: Shapes, tags: Shapes };
 const leave = "Kaydedilmemiş değişiklikler silinecek. Devam edilsin mi?";
 const lead = {
   projects: "Bir hedefe bağlı, bitişi olan işler. Bitişi olmayan fikirleri Havuz’da tut.",
@@ -58,6 +61,7 @@ export function ResourcePage({ kind }: { kind: ResourceKind }) {
   const params = new URLSearchParams(urlState.value);
   const filters = resourceFilters(params);
   const list = useResources(kind, filters.query, !filters.issue, true);
+  const listError = useVisibleReadError(list.isError, list.error);
   const guard = useRef({ dirty: false, pending: false });
   const [term, setTerm] = useState<string | null>(null);
   const restore = useRef<string | null>(null);
@@ -179,23 +183,33 @@ export function ResourcePage({ kind }: { kind: ResourceKind }) {
     }, 400);
     return () => clearTimeout(timer);
   });
-  const focusCreate = () => document.getElementById(`${kind}-name`)?.focus();
   const offset = filters.query.offset;
   const count = data?.items.length ?? 0;
   const filtered = !!filters.query.search || filters.query.includeArchived;
+  const blank = !!data && !count && !filtered && !offset;
   return (
     <main id="main" className="workspace-main resource-page" tabIndex={-1}>
-      <header className="resource-head">
+      <header className="page-header resource-head">
         <div className="resource-heading">
           <h1 tabIndex={-1}>{meta.title}</h1>
           {kind in lead && <p>{lead[kind as keyof typeof lead]}</p>}
         </div>
-        {kind === "categories" && (
-          <button type="button" className="primary resource-add" onClick={focusCreate}>
-            <Plus aria-hidden="true" size={16} />
-            Yeni {meta.lower}
-          </button>
-        )}
+        <div className="resource-head-tools">
+          <form role="search" onSubmit={find} className="resource-find">
+            <label htmlFor={`${kind}-search`} className="sr-only">
+              {meta.singular} ara
+            </label>
+            <Search aria-hidden="true" size={16} />
+            <input
+              id={`${kind}-search`}
+              type="search"
+              maxLength={200}
+              placeholder={`${meta.singular} ara`}
+              value={term ?? params.get("search") ?? ""}
+              onChange={event => setTerm(event.target.value)}
+            />
+          </form>
+        </div>
       </header>
       <div className="resource-shell">
         <div className={`resource-layout${filters.id ? " has-detail" : ""}`}>
@@ -204,19 +218,6 @@ export function ResourcePage({ kind }: { kind: ResourceKind }) {
               Kayıtlı {meta.plural}
             </h2>
             <div className="resource-tools">
-              <form role="search" onSubmit={find} className="resource-search r2-search">
-                <label htmlFor={`${kind}-search`} className="sr-only">
-                  {meta.singular} ara
-                </label>
-                <input
-                  id={`${kind}-search`}
-                  type="search"
-                  maxLength={200}
-                  placeholder={`${meta.singular} ara`}
-                  value={term ?? params.get("search") ?? ""}
-                  onChange={event => setTerm(event.target.value)}
-                />
-              </form>
               {data && (
                 <p role="status" className="task-count">
                   {count ? `${offset + count} / ${data.total} ${meta.lower}` : `${data.total} ${meta.lower}`}
@@ -249,7 +250,7 @@ export function ResourcePage({ kind }: { kind: ResourceKind }) {
               </div>
             ) : data ? (
               <>
-                {list.isError && (
+                {listError && (
                   <div role="alert" className="form-error">
                     <p>Liste yenilenemedi. Gösterilen kayıtlar son alınan durumdur.</p>
                     <button type="button" onClick={() => void list.refetch()}>
@@ -302,29 +303,37 @@ export function ResourcePage({ kind }: { kind: ResourceKind }) {
                         </li>
                       );
                     })}
-                    {kind !== "categories" && (
-                      <li>
-                        <button type="button" className="resource-new-tile" onClick={focusCreate}>
-                          <Plus aria-hidden="true" size={16} />
-                          Yeni {meta.lower}
-                        </button>
-                      </li>
-                    )}
                   </ul>
                 ) : (
-                  <div className="empty-state resource-empty">
-                    <ResourceTile kind={kind} size={30} />
-                    <h3>
-                      {filtered
-                        ? `Bu filtrelerle ${meta.lower} yok`
-                        : offset
-                          ? "Bu sayfada kayıt yok"
-                          : `Henüz ${meta.lower} yok`}
-                    </h3>
-                    <p className="muted">
-                      {filtered || offset ? "Aramayı veya filtreleri değiştirebilirsin." : meta.empty}
-                    </p>
-                  </div>
+                  <EmptyState
+                    icon={emptyIcons[kind]}
+                    title={
+                      filters.query.search
+                        ? `“${filters.query.search}” için sonuç yok`
+                        : filtered
+                          ? `Bu filtrelerle ${meta.lower} yok`
+                          : offset
+                            ? "Bu sayfada kayıt yok"
+                            : `Henüz ${meta.lower} yok`
+                    }
+                    tone={blank ? "primary" : "neutral"}
+                    className="resource-empty"
+                    actions={
+                      filters.query.search ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTerm(null);
+                            change({ search: null });
+                          }}
+                        >
+                          Aramayı temizle
+                        </button>
+                      ) : undefined
+                    }
+                  >
+                    {filtered || offset ? "Aramayı veya filtreleri değiştirebilirsin." : meta.empty}
+                  </EmptyState>
                 )}
                 <CreateResource
                   kind={kind}
@@ -354,7 +363,7 @@ export function ResourcePage({ kind }: { kind: ResourceKind }) {
                   </nav>
                 )}
               </>
-            ) : list.isPending ? (
+            ) : list.isPending || !listError ? (
               <p role="status">{meta.title} okunuyor…</p>
             ) : (
               <div role="alert" className="form-error">

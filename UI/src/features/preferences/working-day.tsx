@@ -3,6 +3,7 @@ import { TemporalInput } from "../../components/ui/temporal-input";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "../auth/provider";
+import { useVisibleReadError } from "../work/coordinator";
 import { queryKeys } from "../../lib/api/query-client";
 import { clock, localToday, validDate } from "./model";
 
@@ -16,6 +17,7 @@ export function WorkingDay({ zone, version, dirty }: { zone: string; version: nu
     enabled: validDate(date),
     networkMode: "always",
   });
+  const dayError = useVisibleReadError(day.isError, day.error);
   return (
     <section className="preferences-section saved-hours" aria-labelledby="saved-hours-title">
       <h2 id="saved-hours-title">Kaydedilmiş bir günü kontrol et</h2>
@@ -38,15 +40,15 @@ export function WorkingDay({ zone, version, dirty }: { zone: string; version: nu
       </div>
       {!validDate(date) ? (
         <p className="field-error">Geçerli bir tarih seç.</p>
-      ) : day.isPending ? (
-        <p role="status">Çalışma saatleri okunuyor…</p>
-      ) : day.isError ? (
+      ) : dayError ? (
         <div role="alert">
           <p>Kaydedilmiş saatler alınamadı. Bağlantını kontrol et.</p>
           <button type="button" onClick={() => void day.refetch()}>
             Saatleri yeniden yükle
           </button>
         </div>
+      ) : !day.data ? (
+        <p role="status">Çalışma saatleri okunuyor…</p>
       ) : (
         <div aria-live="polite">
           <p>{date}</p>

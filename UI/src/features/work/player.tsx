@@ -155,11 +155,6 @@ export function WorkPlayer() {
               <span aria-hidden="true">·</span>
               <WorkTimer work={session} receivedAt={work.receivedAt} />
             </p>
-            {!work.online && (
-              <p className="work-player-note">
-                Bağlantı yok. Süre son sunucu kaydına göre gösteriliyor; komutlar gönderilmez.
-              </p>
-            )}
           </div>
           <div className="work-player-actions">
             {session.state === "Running" ? (

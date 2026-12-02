@@ -5,6 +5,7 @@ import { subscribeTraversal } from "../../../lib/navigation/traversal";
 import { resourceFailure, resourceKinds, resourcePageSize } from "../../collections/model";
 import { useTaskRead } from "../read-context";
 import { useResource, useResources } from "../../collections/queries";
+import { useVisibleReadError } from "../../work/coordinator";
 import { fieldKinds, fieldLabels, maxTags, type ClassificationDraft, type ClassificationField } from "./model";
 
 /** Uygula denene kadar seçim yerelde. Kapat veya Vazgeç görev taslağını değiştirmez. */
@@ -36,6 +37,7 @@ export function ClassificationPicker({
     includeArchived: false,
     search: search || undefined,
   });
+  const pageError = useVisibleReadError(page.isError, page.error);
   const full = tags.length >= maxTags;
   function done() {
     close();
@@ -90,7 +92,7 @@ export function ClassificationPicker({
             <button>Ara</button>
           </div>
         </form>
-        {page.isError && (
+        {pageError && (
           <div role="alert" className="form-error">
             <p>{resourceFailure(page.error)}</p>
             <button type="button" onClick={() => void page.refetch()}>
@@ -98,7 +100,7 @@ export function ClassificationPicker({
             </button>
           </div>
         )}
-        {!page.data && !page.isError && <p role="status">{meta.title} okunuyor…</p>}
+        {!page.data && !pageError && <p role="status">{meta.title} okunuyor…</p>}
         {page.data && (
           <>
             <p className="muted relation-count" role="status">
@@ -199,6 +201,7 @@ export function ResourceName({ kind, id }: { kind: (typeof fieldKinds)[Classific
   const context = useTaskRead();
   const label = context?.view.labels.find(x => x.kind === kind && x.id === id);
   const resource = useResource(kind, id, !label);
+  const resourceError = useVisibleReadError(resource.isError, resource.error);
   if (label && (!resource.data || BigInt(label.version) >= BigInt(resource.data.version)))
     return (
       <>
@@ -213,5 +216,5 @@ export function ResourceName({ kind, id }: { kind: (typeof fieldKinds)[Classific
         {resource.data.archivedAt && " (arşivlendi)"}
       </>
     );
-  return <>{resource.isError ? "Erişilemeyen kayıt" : "Okunuyor…"}</>;
+  return <>{resourceError ? "Erişilemeyen kayıt" : "Okunuyor…"}</>;
 }

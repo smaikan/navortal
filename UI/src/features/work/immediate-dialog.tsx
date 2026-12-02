@@ -10,7 +10,7 @@ import { useTasks } from "../tasks/queries";
 import { readTime } from "../tasks/work/model";
 import { minutes } from "../planning/model";
 import { RemainingPlan } from "../planning/remaining-plan";
-import { useWork } from "./coordinator";
+import { useVisibleReadError, useWork } from "./coordinator";
 import { WorkFeedback } from "./player";
 import { useDialogGuard } from "./draft-guard";
 import { prepareImmediate } from "./immediate-model";
@@ -24,8 +24,9 @@ function WorkAmounts({ id }: { id: string }) {
     queryFn: async ({ signal }) =>
       readTime(await session.api.read("/api/tasks/{id}/time", { path: { id }, signal }), id),
   });
+  const resultError = useVisibleReadError(result.isError, result.error);
   if (!result.data)
-    return result.isError ? (
+    return resultError ? (
       <p role="alert">
         Süre özeti alınamadı.<button onClick={() => void result.refetch()}>Süreleri yeniden oku</button>
       </p>
@@ -82,6 +83,7 @@ export function ImmediateDialog({
     includeArchived: false,
     orderBy: "Title",
   });
+  const tasksError = useVisibleReadError(tasks.isError, tasks.error);
   const receipt = review ? null : work.immediate?.receipt;
   const locked = pending || work.busy || !!work.uncertain || planLocked;
   const guard = useDialogGuard({
@@ -198,7 +200,7 @@ export function ImmediateDialog({
                 <button disabled={locked}>Ara</button>
               </div>
             </form>
-            {tasks.isError && (
+            {tasksError && (
               <p role="alert">
                 Görevler okunamadı.
                 <button disabled={locked} onClick={() => void tasks.refetch()}>
@@ -206,7 +208,7 @@ export function ImmediateDialog({
                 </button>
               </p>
             )}
-            {tasks.isPending && <p role="status">Görevler okunuyor…</p>}
+            {(tasks.isPending || (!tasks.data && !tasksError)) && <p role="status">Görevler okunuyor…</p>}
             <div role="radiogroup" aria-label="Şimdi başlanacak iş" className="proposal-choices">
               {tasks.data?.items.map(t => (
                 <label key={t.id}>

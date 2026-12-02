@@ -5,6 +5,7 @@ import { Surface } from "../../components/ui/surface";
 import { ApiError } from "../../lib/api/errors";
 import { queryKeys } from "../../lib/api/query-client";
 import { useSession } from "../auth/provider";
+import { useVisibleReadError } from "../work/coordinator";
 import { useDialogGuard } from "../work/draft-guard";
 import { useResources } from "../collections/queries";
 import { readTask, type Task } from "../tasks/model";
@@ -56,6 +57,8 @@ export function PoolDialog({
     queryFn: async ({ signal }) =>
       readTime(await session.api.read("/api/tasks/{id}/time", { path: { id: task.id }, signal }), task.id),
   });
+  const poolsError = useVisibleReadError(pools.isError, pools.error);
+  const timeError = useVisibleReadError(time.isError, time.error);
   async function refresh() {
     setRefreshFailed(false);
     try {
@@ -166,7 +169,7 @@ export function PoolDialog({
             {time.data.remainingSeconds === null ? "Bilinmiyor" : duration(time.data.remainingSeconds)}
           </p>
         )}
-        {time.isError && (
+        {timeError && (
           <p role="alert">
             Güncel süreler okunamadı.<button onClick={() => void time.refetch()}>Süreleri yeniden oku</button>
           </p>
@@ -194,7 +197,7 @@ export function PoolDialog({
                 Seçilen havuz: <code>{pool}</code>
               </p>
             )}
-            {pools.isError && (
+            {poolsError && (
               <p role="alert">
                 Havuzlar okunamadı.
                 <button disabled={locked} onClick={() => void pools.refetch()}>
@@ -202,7 +205,7 @@ export function PoolDialog({
                 </button>
               </p>
             )}
-            {pools.isPending && <p role="status">Havuzlar okunuyor…</p>}
+            {(pools.isPending || (!pools.data && !poolsError)) && <p role="status">Havuzlar okunuyor…</p>}
             {pools.data && (
               <>
                 <ul className="proposal-list">

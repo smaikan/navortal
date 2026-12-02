@@ -65,7 +65,7 @@ const chapters = [
     title: "Görevleri ertele ve günü gözden geçir",
     path: "/planning",
     action: "Gün planını aç",
-    text: "Plan menüsündeki Görev Ertele ile bitmemiş görevlerini seç. Her görevin tarihi başlangıçta yarındır; istediğin sonraki günü seçip Ertele’ye bas. Gün sonunu gözden geçir aynı menüde seçili günün çalışma süresini, tamamlanan görevlerini ve plan ayrıntısını gösterir. Sakin görünüm de bu menüdedir; sayıları ve hareketi azaltır.",
+    text: "Plan menüsündeki Görev Ertele ile bitmemiş görevlerini seç. Her görevin tarihi başlangıçta yarındır; istediğin sonraki günü seçip Ertele’ye bas. Gün sonunu gözden geçir aynı menüde seçili günün çalışma süresini, tamamlanan görevlerini ve plan ayrıntısını gösterir. Zamansız görünüm de bu menüdedir; sayıları ve hareketi azaltır.",
   },
   {
     id: "hesap",

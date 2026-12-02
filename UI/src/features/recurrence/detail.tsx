@@ -5,6 +5,7 @@ import { Check, Circle, Minus, X } from "lucide-react";
 import { Temporal } from "temporal-polyfill";
 import { Menu } from "../../components/ui/menu";
 import { useTreeActions } from "../tasks/tree/actions";
+import { useVisibleReadError } from "../work/coordinator";
 import type { Task } from "../tasks/model";
 import { useRecurrenceCache } from "./queries";
 import type { Intent } from "./dialog";
@@ -24,10 +25,11 @@ import "./styles.css";
 
 export function Detail({ id, open, locked }: { id: string; open: (i: Intent) => void; locked: boolean }) {
   const q = useTemplate(id);
+  const qError = useVisibleReadError(q.isError, q.error);
   return (
     <section className="recurrence-detail" aria-label="Seçili seri">
-      {q.isPending && <p role="status">Seri okunuyor…</p>}
-      {q.isError && (
+      {(q.isPending || (!q.data && !qError)) && <p role="status">Seri okunuyor…</p>}
+      {qError && (
         <p role="alert">
           {recurrenceFailure(q.error)}
           <button onClick={() => void q.refetch()}>Seriyi yeniden oku</button>
@@ -65,6 +67,7 @@ function TemplateDetail({
   const floor = [t.rule.startDate, t.effectiveFrom, t.createdAt.slice(0, 10)].sort()[0]!;
   const hasOlder = historyWindow(today, windows - 1).from > floor;
   const first = useOccurrences(t.id, historyWindow(today, 0).from, today, 0);
+  const firstError = useVisibleReadError(first.isError, first.error);
   const noneYet = first.isSuccess && windows === 1 && !first.data.items.length && !hasOlder;
   return (
     <>
@@ -130,7 +133,7 @@ function TemplateDetail({
       </div>
       <section aria-labelledby={`${t.id}-history`} className="recurrence-history">
         <h3 id={`${t.id}-history`}>Görevler</h3>
-        {first.isError && <p role="alert">{recurrenceFailure(first.error)}</p>}
+        {firstError && <p role="alert">{recurrenceFailure(first.error)}</p>}
         {noneYet ? (
           <p className="recurrence-none">Henüz görev oluşmadı.</p>
         ) : (
@@ -173,17 +176,18 @@ function HistoryWindow({
 }) {
   const w = historyWindow(today, k);
   const q = useOccurrences(t.id, w.from, k === 0 ? today : w.to, 0);
-  if (q.isPending)
-    return (
-      <li className="recurrence-history-note" role="status">
-        Görevler okunuyor…
-      </li>
-    );
-  if (q.isError)
+  const qError = useVisibleReadError(q.isError, q.error);
+  if (qError)
     return (
       <li className="recurrence-history-note" role="alert">
         {recurrenceFailure(q.error)}
         <button onClick={() => void q.refetch()}>Yeniden oku</button>
+      </li>
+    );
+  if (!q.data)
+    return (
+      <li className="recurrence-history-note" role="status">
+        Görevler okunuyor…
       </li>
     );
   return (
@@ -266,11 +270,12 @@ function Row({
 function Definitions({ id, locked }: { id: string; locked: boolean }) {
   const [offset, setOffset] = useState(0);
   const q = useDefinitions(id, offset, true);
+  const qError = useVisibleReadError(q.isError, q.error);
   return (
     <section aria-label="Değişmez tanım geçmişi" className="recurrence-defs">
       <h3>Tanım geçmişi</h3>
-      {q.isPending && <p role="status">Tanımlar okunuyor…</p>}
-      {q.isError && (
+      {(q.isPending || (!q.data && !qError)) && <p role="status">Tanımlar okunuyor…</p>}
+      {qError && (
         <p role="alert">
           {recurrenceFailure(q.error)}
           <button onClick={() => void q.refetch()}>Tanımları yeniden oku</button>

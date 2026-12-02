@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { pickerRows, useTaskPicker } from "../tasks/picker";
 import { localToday } from "../preferences/model";
 import { usePreferences } from "../preferences/queries";
+import { useVisibleReadError } from "../work/coordinator";
 
 /** Sınırlı sunucu sayfalarına kaydırarak ulaşılıyor. Arama veya sayfa düğmesi yok. */
 export function TaskChoice({
@@ -18,6 +19,7 @@ export function TaskChoice({
   const preferences = usePreferences();
   const zone = preferences.data?.values.timeZoneId;
   const query = useTaskPicker(zone ? localToday(zone) : undefined, "", !!zone);
+  const queryError = useVisibleReadError(query.isError, query.error);
   const rows = [...pickerRows(query.data?.pages, "assigned"), ...pickerRows(query.data?.pages, "other")];
   const list = useRef<HTMLDivElement>(null),
     end = useRef<HTMLDivElement>(null);
@@ -68,7 +70,7 @@ export function TaskChoice({
         {query.isFetchingNextPage && <p role="status">Diğer görevler okunuyor…</p>}
         <div ref={end} aria-hidden="true" />
       </div>
-      {query.isError && (
+      {queryError && (
         <p role="alert">
           Görevler okunamadı.{" "}
           <button type="button" onClick={() => void query.refetch()}>

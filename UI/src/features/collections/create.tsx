@@ -21,6 +21,7 @@ export function CreateResource({ kind, created }: { kind: ResourceKind; created:
   const { session } = useSession();
   const cache = useCollectionCache(kind);
   const [name, setName] = useState("");
+  const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState("");
   const [field, setField] = useState("");
@@ -60,6 +61,7 @@ export function CreateResource({ kind, created }: { kind: ResourceKind; created:
       }
       if (!cache.current()) return;
       setName("");
+      setOpen(false);
       setDone(`${meta.singular} oluşturuldu: ${resource.name}`);
       void cache.update(resource);
       created(resource);
@@ -85,37 +87,49 @@ export function CreateResource({ kind, created }: { kind: ResourceKind; created:
       setPending(false);
     }
   }
-  // Listenin altında tek ekleme satırı var. Açıklama daha sonra ayrıntıdan ekleniyor.
   return (
     <section className="resource-create r2-create-line" aria-label={meta.create}>
-      <form onSubmit={event => void submit(event)} noValidate>
-        <fieldset disabled={pending || unknown}>
-          <Plus aria-hidden="true" size={14} />
-          <label htmlFor={`${kind}-name`} className="sr-only">
-            Yeni {meta.lower} adı
-          </label>
-          <input
-            id={`${kind}-name`}
-            ref={input}
-            maxLength={nameLimit}
-            placeholder={`Yeni ${meta.lower}`}
-            value={name}
-            aria-invalid={field ? true : undefined}
-            aria-describedby={field ? `${kind}-name-error` : undefined}
-            onChange={event => {
-              setName(event.target.value);
-              setField("");
-              setDone("");
-            }}
-          />
-          {name.trim() && <button className="r2-soft">{pending ? "Oluşturuluyor…" : meta.create}</button>}
-        </fieldset>
-        {field && (
-          <p id={`${kind}-name-error`} className="field-error">
-            {field}
-          </p>
-        )}
-      </form>
+      {!open ? (
+        <button
+          type="button"
+          className="resource-new-tile"
+          onClick={() => {
+            setOpen(true);
+            requestAnimationFrame(() => input.current?.focus());
+          }}
+        >
+          <Plus aria-hidden="true" size={16} /> Yeni {meta.lower}
+        </button>
+      ) : (
+        <form onSubmit={event => void submit(event)} noValidate>
+          <fieldset disabled={pending || unknown}>
+            <Plus aria-hidden="true" size={14} />
+            <label htmlFor={`${kind}-name`} className="sr-only">
+              Yeni {meta.lower} adı
+            </label>
+            <input
+              id={`${kind}-name`}
+              ref={input}
+              maxLength={nameLimit}
+              placeholder={`Yeni ${meta.lower}`}
+              value={name}
+              aria-invalid={field ? true : undefined}
+              aria-describedby={field ? `${kind}-name-error` : undefined}
+              onChange={event => {
+                setName(event.target.value);
+                setField("");
+                setDone("");
+              }}
+            />
+            {name.trim() && <button className="r2-soft">{pending ? "Oluşturuluyor…" : meta.create}</button>}
+          </fieldset>
+          {field && (
+            <p id={`${kind}-name-error`} className="field-error">
+              {field}
+            </p>
+          )}
+        </form>
+      )}
       {failure && (
         <div ref={errorBox} role="alert" tabIndex={-1} className="form-error">
           <p>{failure}</p>

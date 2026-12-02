@@ -22,11 +22,7 @@ export function WorkStartControl({ task }: { task: Task }) {
       </>
     );
   const otherRunning = session?.state === "Running";
-  const blocked = otherRunning
-    ? "Başka bir görevde çalışma sürüyor; önce onu duraklat veya bitir."
-    : !work.online
-      ? "Bağlantı yok; çalışma başlatılamaz."
-      : "";
+  const blocked = otherRunning ? "Başka bir görevde çalışma sürüyor; önce onu duraklat veya bitir." : "";
   return (
     <>
       <button

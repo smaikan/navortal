@@ -1,5 +1,5 @@
 "use client";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -14,6 +14,7 @@ import {
   type CollisionDetection,
 } from "@dnd-kit/core";
 import { CalendarDays, GripVertical, Inbox, Leaf, Plus, Users, Zap, type LucideIcon } from "lucide-react";
+import { DragGuard } from "../../components/ui/drag-guard";
 import { FeatureInfo } from "../../components/ui/feature-info";
 import { Menu, openRowMenu } from "../../components/ui/menu";
 import { useTaskPanel } from "../../components/layout/task-panel";
@@ -21,6 +22,7 @@ import { priorities, estimateText } from "../tasks/model";
 import { energies } from "../support/model";
 import { areas, type Column, type Quadrant, type Row } from "./model";
 import { useMatrix, type Offsets } from "./queries";
+import { useVisibleReadError } from "../work/coordinator";
 import { addSelection } from "./selection";
 import "./styles.css";
 import { ListSkeleton } from "../../components/ui/skeleton";
@@ -41,6 +43,7 @@ const collision: CollisionDetection = args => {
 export function MatrixPage() {
   const [offsets, setOffsets] = useState<Offsets>({ Inbox: 0, Do: 0, Schedule: 0, Delegate: 0, Eliminate: 0 });
   const matrix = useMatrix(offsets);
+  const matrixError = useVisibleReadError(matrix.q.isError, matrix.q.error);
   const openTask = useTaskPanel();
   const [picker, setPicker] = useState<{ area: Quadrant; trigger: HTMLElement } | null>(null);
   const [drag, setDrag] = useState<Row | null>(null),
@@ -94,17 +97,20 @@ export function MatrixPage() {
     });
     await written;
   }
+  const endDrag = useCallback(() => {
+    setDrag(null);
+    setOver(null);
+  }, []);
   function dropped(event: DragEndEvent) {
     const to = pointedTarget(),
       row = event.active.data.current?.task as Row | undefined;
-    setDrag(null);
-    setOver(null);
+    endDrag();
     if (to && row && to.beforeTaskId !== row.id)
       void move(row.id, to.quadrant, to.beforeTaskId ?? null, dragVersion.current);
   }
   return (
     <main id="main" className="workspace-main matrix-page" tabIndex={-1}>
-      <header className="matrix-page-header">
+      <header className="page-header matrix-page-header">
         <div>
           <h1 tabIndex={-1}>Eisenhower Matrisi</h1>
           <p>İşlerini önem ve aciliyete göre ayır.</p>
@@ -141,8 +147,10 @@ export function MatrixPage() {
           </button>
         </div>
       </header>
-      {matrix.q.isPending && <ListSkeleton label="Matris hazırlanıyor…" rows={4} />}
-      {matrix.q.isError && (
+      {(matrix.q.isPending || (!matrix.q.data && !matrixError)) && (
+        <ListSkeleton label="Matris hazırlanıyor…" rows={4} />
+      )}
+      {matrixError && (
         <p role="alert">
           Matris okunamadı. <button onClick={() => void matrix.refresh()}>Yeniden yükle</button>
         </p>
@@ -182,11 +190,9 @@ export function MatrixPage() {
             setOver(old => (old?.quadrant === next?.quadrant && old?.beforeTaskId === next?.beforeTaskId ? old : next));
           }}
           onDragEnd={dropped}
-          onDragCancel={() => {
-            setDrag(null);
-            setOver(null);
-          }}
+          onDragCancel={endDrag}
         >
+          <DragGuard dragging={!!drag} reset={endDrag} />
           <div className="matrix-grid">
             {areas.map(area => {
               const col = matrix.q.data!.columns.find(x => x.quadrant === area.id)!;

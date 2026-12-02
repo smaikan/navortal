@@ -22,6 +22,45 @@ import type { DayOverview } from "./overview-model";
 import type { Glance } from "./glance";
 import { patchGlance, removeEntry, replaceRows, restoreEntry, setEntryDone, type RemovedRow } from "./optimistic";
 
+/** Plan öğesi bitirip açmak görev durumunu da değiştirdiği için bütün görev, ağaç, ayrıntı ve koleksiyon önbellekleri yenilenir. */
+export const dayActionRefreshResources = [
+  "day-overview",
+  "day-overview-page",
+  "day-signals",
+  "plan-day",
+  "plan-blocks",
+  "day-items",
+  "plan-allocation",
+  "tasks",
+  "task",
+  "task-detail",
+  "task-tree",
+  "task-work",
+  "task-components",
+  "task-lifecycle-progress",
+  "task-relations",
+  "task-start",
+  "task-ancestors",
+  "task-classification",
+  "task-time",
+  "collections",
+  "collection-task-tree",
+  "collection-workload",
+  "analytics",
+  "task-picker",
+  "matrix",
+  "matrix-candidates",
+  "plan-glance",
+  "return-context",
+  "support-end",
+  "recurrence-occurrences",
+  "task-recurrence",
+  "calendar-day",
+  "calendar-range",
+  "calendar-items",
+  "calendar-overview",
+] as const;
+
 export type Entry = { kind: "block"; block: Schedule } | { kind: "item"; item: DayItem };
 export const entryId = (entry: Entry) => (entry.kind === "block" ? entry.block.id : entry.item.id);
 
@@ -56,6 +95,7 @@ export function useDayActions(date: string, zone: string) {
   // Bütün yazılar tek sırada, arka planda gider. Ekran önce değişir; sıra boşalınca bir kez yenilenir.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const waiting = useRef(0);
+  const refreshing = useRef(0);
   const inFlight = useRef(new Set<string>());
   const versions = useRef(new Map<string, DayItem["version"]>());
   const [uncertainCreate, setUncertainCreate] = useState<{
@@ -64,32 +104,16 @@ export function useDayActions(date: string, zone: string) {
   const owner = state.user!.id,
     epoch = session.getIdentity().epoch;
   const current = () => session.getSnapshot().user?.id === owner && session.getIdentity().epoch === epoch;
-  const refresh = () =>
-    Promise.all(
-      [
-        "day-overview",
-        "day-overview-page",
-        "plan-day",
-        "plan-blocks",
-        "day-items",
-        "plan-allocation",
-        "tasks",
-        "task",
-        "task-detail",
-        "task-tree",
-        "collection-task-tree",
-        "collection-workload",
-        "analytics",
-        "task-picker",
-        "matrix",
-        "matrix-candidates",
-        "plan-glance",
-        "calendar-day",
-        "calendar-range",
-        "calendar-items",
-        "calendar-overview",
-      ].map(resource => client.invalidateQueries({ queryKey: queryKeys.resource(owner, resource).slice(0, 3) })),
-    );
+  const refresh = () => {
+    refreshing.current++;
+    return Promise.all(
+      dayActionRefreshResources.map(resource =>
+        client.invalidateQueries({ queryKey: queryKeys.resource(owner, resource).slice(0, 3) }),
+      ),
+    ).finally(() => {
+      refreshing.current--;
+    });
+  };
   function enqueue<T>(task: () => Promise<T>): Promise<T> {
     waiting.current++;
     const job = queue.current.then(task).finally(() => {
@@ -253,7 +277,8 @@ export function useDayActions(date: string, zone: string) {
       }
       // Satır, ekranda gördüğü durumun tersini ister; önbellek henüz çizilmediyse bile yön doğru kalır.
       const done = wantDone ?? !(entry.kind === "item" ? entry.item.completedAt : entry.block.completedAt);
-      const queued = waiting.current > 0;
+      // Önceki yazı henüz kuyruktaysa veya sonrası yenilemesi bitmediyse (ör. üst görev alt satır sürümünü artırdıysa) güncel satır okunur.
+      const queued = waiting.current > 0 || refreshing.current > 0;
       holdRefetch();
       setFailure(null);
       patchDay(old => setEntryDone(old, id, done, new Date().toISOString()), done ? 1 : -1);

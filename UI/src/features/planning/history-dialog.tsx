@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Surface } from "../../components/ui/surface";
 import { queryKeys } from "../../lib/api/query-client";
 import { useSession } from "../auth/provider";
+import { useVisibleReadError } from "../work/coordinator";
 import { useDialogGuard } from "../work/draft-guard";
 import {
   historyPageSize,
@@ -51,6 +52,7 @@ export function HistoryDialog({
         day.id,
       ),
   });
+  const revisionsError = useVisibleReadError(revisions.isError, revisions.error);
   const guard = useDialogGuard({
     dirty: false,
     pending: locked,
@@ -88,8 +90,8 @@ export function HistoryDialog({
           İlk iş planı: {day.baselineRevisionId ? "saklanıyor" : "henüz yok"} · Güncel kabul:{" "}
           {day.currentRevisionId ? "revizyon kaydı var" : "henüz yok"}
         </p>
-        {revisions.isPending && <p role="status">Revizyonlar okunuyor…</p>}
-        {revisions.isError && <div role="alert">{undoFailure(revisions.error)}</div>}
+        {(revisions.isPending || (!revisions.data && !revisionsError)) && <p role="status">Revizyonlar okunuyor…</p>}
+        {revisionsError && <div role="alert">{undoFailure(revisions.error)}</div>}
         {revisions.data && (
           <section aria-label="Revizyon listesi">
             <h3>Revizyonlar</h3>
@@ -169,8 +171,9 @@ function RevisionDetail({
     queryFn: async ({ signal }) =>
       readRevision(await session.api.read("/api/plan-revisions/{id}", { path: { id }, signal }), id, day.id),
   });
+  const queryError = useVisibleReadError(query.isError, query.error);
   if (!query.data)
-    return query.isError ? (
+    return queryError ? (
       <div role="alert">
         {undoFailure(query.error)}
         <button disabled={locked} onClick={() => void query.refetch()}>
@@ -194,7 +197,7 @@ function RevisionDetail({
         {id === day.baselineRevisionId && " · İlk iş planı"}
         {id === day.currentRevisionId && " · Güncel"}
       </h3>
-      {query.isError && (
+      {queryError && (
         <div role="alert">
           Revizyon yeniden okunamadı; son doğrulanan kayıt korunuyor.
           <button disabled={locked} onClick={() => void query.refetch()}>

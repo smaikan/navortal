@@ -4,15 +4,51 @@
 }
 .resource-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 12px 16px;
   padding-bottom: 20px;
 }
+.resource-head-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
 .resource-add {
-  margin-left: auto;
   gap: 6px;
-  min-height: 38px;
+  min-height: 40px;
   padding: 0 14px;
+}
+/* Arama alanı Notlar'daki gibi: solda simge, 40px yükseklik, 8px köşe. */
+.resource-find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 260px;
+  min-width: 180px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+}
+.resource-find:focus-within {
+  border-color: var(--primary);
+}
+.resource-find input {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+}
+.resource-find input:focus-visible {
+  outline: none;
 }
 .resource-page .resource-shell {
   margin-top: 0;
@@ -26,12 +62,8 @@
   gap: 8px 16px;
   margin-bottom: 16px;
 }
-.resource-page .resource-search {
-  flex: 0 1 280px;
-  margin: 0;
-}
 .resource-page .resource-tools .task-count {
-  margin: 0 0 0 auto;
+  margin: 0;
 }
 .resource-page .r2-archived-toggle {
   margin: 0;
@@ -143,21 +175,7 @@
   padding-top: 12px;
 }
 .resource-page .resource-empty {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  max-width: none;
-  margin: 64px 0 24px;
-  text-align: center;
-}
-.resource-page .resource-empty .resource-tile {
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-}
-.resource-page .resource-empty p {
-  max-width: 38ch;
-  margin: 0;
+  margin: 48px 0 24px;
 }
 .resource-title {
   display: flex;
@@ -213,16 +231,21 @@
   font-weight: 700;
 }
 @media (max-width: 640px) {
-  .resource-page .resource-search {
-    flex-basis: 100%;
+  .resource-head-tools {
+    width: 100%;
   }
-  .resource-page .resource-tools .task-count {
-    margin-left: 0;
+  .resource-find {
+    flex: 1 1 100%;
+  }
+  .resource-find input {
+    min-height: 42px;
+    font-size: 16px;
   }
   .resource-page .resource-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .resource-add {
+    flex: 1 1 100%;
     min-height: 44px;
   }
 }
@@ -400,4 +423,39 @@
   color: var(--primary-text);
   font-weight: 600;
   box-shadow: none;
+}
+
+.resource-archive-button {
+  background: var(--danger-soft);
+  color: var(--danger);
+  min-height: 44px;
+}
+
+/* Koleksiyon görev satırındaki oynat ve menü düğmeleri yumuşak yuvarlak vurgu kullanır. */
+.resource-task-line > .resource-tree-start,
+.resource-task-line > .menu > .menu-trigger {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+}
+.resource-task-line > .resource-tree-start:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+.resource-task-line > .menu > .menu-trigger:hover,
+.resource-task-line > .menu > .menu-trigger[aria-expanded="true"] {
+  background: var(--hover);
+  color: var(--text);
+}
+@media (pointer: coarse) {
+  .resource-task-line > .resource-tree-start,
+  .resource-task-line > .menu > .menu-trigger {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
 }

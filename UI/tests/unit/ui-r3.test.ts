@@ -247,6 +247,16 @@ describe("UI-R3 day glance", () => {
     expect(() => readGlance({ ...(glance as object), overCapacity: "yes" } as never, "2026-10-24")).toThrow();
     expect(() => readGlance({ ...(glance as object), openItemCount: -1 } as never, "2026-10-24")).toThrow();
   });
+  test.each(["followUpStep", "note"])("validates the new %s hint without requiring it in older payloads", field => {
+    const good = {
+      ...(glance as object),
+      hints: [{ taskId: "t", nextStep: null, [field]: { noteId: "n", text: "Metin" } }],
+    };
+    expect(readGlance(good as never, "2026-10-24")).toBe(good);
+    expect(() =>
+      readGlance({ ...good, hints: [{ taskId: "t", [field]: { noteId: "n", text: 42 } }] } as never, "2026-10-24"),
+    ).toThrow();
+  });
   test("spans are whole minutes", () => {
     expect(span(3600 * 4 + 20 * 60 + 59)).toBe("4 sa 20 dk");
     expect(span(35 * 60)).toBe("35 dk");

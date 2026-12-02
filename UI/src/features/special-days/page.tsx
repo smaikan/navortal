@@ -1,5 +1,6 @@
 "use client";
 import { useDisplayPreferences } from "../workspace/queries";
+import { useVisibleReadError } from "../work/coordinator";
 import { localToday } from "../preferences/model";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -60,6 +61,8 @@ export function SpecialDaysPage() {
   const toast = useToast();
   const [edit, setEdit] = useState<{ day?: SpecialDay; trigger: HTMLElement } | null>(null);
   const preferences = useDisplayPreferences();
+  const listError = useVisibleReadError(list.isError, list.error);
+  const prefsError = useVisibleReadError(preferences.isError, preferences.error);
   async function remove(day: SpecialDay) {
     try {
       const deleted = await session.api
@@ -117,14 +120,16 @@ export function SpecialDaysPage() {
         </button>
       }
     >
-      {(list.isPending || (list.data && preferences.isPending)) && <p role="status">Özel günler okunuyor…</p>}
-      {list.isError && (
+      {(list.isPending || (!list.data && !listError) || (list.data && preferences.isPending)) && (
+        <p role="status">Özel günler okunuyor…</p>
+      )}
+      {listError && (
         <div role="alert" className="form-error">
           Özel günler okunamadı.
           <button onClick={() => void list.refetch()}>Yeniden oku</button>
         </div>
       )}
-      {preferences.isError && !preferences.data && (
+      {prefsError && !preferences.data && (
         <div role="alert" className="form-error">
           Gün bilgisi alınamadı.
           <button onClick={() => void preferences.refetch()}>Yeniden dene</button>
@@ -342,6 +347,7 @@ export function SpecialDayForm({
 }) {
   const { session } = useSession();
   const preferences = useDisplayPreferences();
+  const prefsError = useVisibleReadError(preferences.isError, preferences.error);
   const currentYear = preferences.data ? Number(localToday(preferences.data.values.timeZoneId).slice(0, 4)) : null;
   const refresh = useRefresh();
   const [draft, setDraft] = useState<Draft>(() => toDraft(day, date));
@@ -480,7 +486,7 @@ export function SpecialDayForm({
         {draft.yearly && draft.month === "2" && draft.day === "29" && (
           <p className="muted form-hint">29 Şubat olmayan yıllarda 28 Şubat’ta gösterilir.</p>
         )}
-        {preferences.isError && !preferences.data && (
+        {prefsError && !preferences.data && (
           <p role="alert">
             Gün bilgisi alınamadı.{" "}
             <button type="button" onClick={() => void preferences.refetch()}>

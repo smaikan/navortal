@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "../auth/provider";
 import { queryKeys } from "../../lib/api/query-client";
-import { ApiError } from "../../lib/api/errors";
+import { ApiError, isConnectivityError } from "../../lib/api/errors";
 import { isAlertSound } from "./alert-tones";
 import { alertAudio } from "./alert-audio";
 import { claimAlertSound } from "./alert-claims";
@@ -48,9 +48,11 @@ export function AlertFeed() {
   });
   useEffect(() => {
     alertHealth.report(
-      query.isError ? "Hazır hatırlatmalar okunamadı. Bağlantı geldiğinde yeniden kontrol edilecek." : "",
+      query.isError && !isConnectivityError(query.error)
+        ? "Hazır hatırlatmalar okunamadı. Bağlantı geldiğinde yeniden kontrol edilecek."
+        : "",
     );
-  }, [query.isError]);
+  }, [query.isError, query.error]);
   useEffect(() => {
     const epoch = session.getIdentity().epoch;
     let disposed = false;
