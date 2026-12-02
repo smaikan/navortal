@@ -3,7 +3,7 @@ using Adhd.Domain.Tasks;
 namespace Adhd.Domain.Support;
 
 public enum EnergyLevel { Low = 1, Medium = 2, High = 3 }
-public enum NoteKind { Task, Distraction, NextStep, Daily, General }
+public enum NoteKind { Task, Distraction, NextStep, Daily, General, FollowUpStep }
 public enum NoteDisplay { Short, Detailed, Toggle }
 public enum NoteCategoryColor { Gray, Blue, Teal, Green, Red, Pink, Purple }
 public enum NoteViewMode { Cards, List }

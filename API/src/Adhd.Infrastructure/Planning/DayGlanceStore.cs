@@ -58,10 +58,16 @@ public sealed class DayGlanceStore(PlannerDbContext db, IPreferencesStore prefer
         var taskIds = blocks.Where(x => x.CompletedAt is null && x.TaskId.HasValue).Select(x => x.TaskId!.Value)
             .Concat(items.Where(x => x.CompletedAt is null).Select(x => x.Id)).Distinct().ToArray();
         var energy = await db.Tasks.AsNoTracking().Where(x => x.UserId == userId && taskIds.Contains(x.Id)).Select(x => new { x.Id, x.EnergyDemand, x.Priority }).ToDictionaryAsync(x => x.Id, ct);
-        var steps = (await db.Notes.AsNoTracking().Where(x => x.UserId == userId && x.Kind == NoteKind.NextStep && x.DeletedAt == null && x.TaskId != null && taskIds.Contains(x.TaskId.Value))
-                .Select(x => new { TaskId = x.TaskId!.Value, x.Id, x.Text, x.CreatedAt }).ToArrayAsync(ct))
-            .GroupBy(x => x.TaskId).ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id).First());
-        var hints = taskIds.Order().Select(id => new DayGlanceHint(id, energy.GetValueOrDefault(id)?.EnergyDemand, steps.TryGetValue(id, out var s) ? new DayGlanceNextStep(s.Id, s.Text) : null, energy.GetValueOrDefault(id)?.Priority)).ToArray();
+        // Üç not türünü tüm görevler için tek sorguda oku; ilk adımın oluşturulma sırası korunur.
+        var notes = (await db.Notes.AsNoTracking().Where(x => x.UserId == userId
+                && (x.Kind == NoteKind.NextStep || x.Kind == NoteKind.FollowUpStep || x.Kind == NoteKind.Task)
+                && x.DeletedAt == null && x.TaskId != null && taskIds.Contains(x.TaskId.Value))
+                .Select(x => new { TaskId = x.TaskId!.Value, x.Kind, x.Id, x.Text, x.Version, x.DueAt, x.CreatedAt }).ToArrayAsync(ct))
+            .GroupBy(x => (x.TaskId, x.Kind)).ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id).First());
+        DayGlanceNextStep? HintNote(Guid id, NoteKind kind) => notes.TryGetValue((id, kind), out var note) ? new(note.Id, note.Text, note.Version, note.DueAt) : null;
+        // Görev notunun metni kırpılmaz; kayıtlı tam içerik döner (en çok 10000 karakter).
+        var hints = taskIds.Order().Select(id => new DayGlanceHint(id, energy.GetValueOrDefault(id)?.EnergyDemand,
+            HintNote(id, NoteKind.NextStep), energy.GetValueOrDefault(id)?.Priority, HintNote(id, NoteKind.FollowUpStep), HintNote(id, NoteKind.Task))).ToArray();
         return new(date, working, planned, unknown, completed, open, actual, planned > working, hints, version, now, unbounded);
     }
 

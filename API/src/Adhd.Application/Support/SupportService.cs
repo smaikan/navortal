@@ -34,7 +34,7 @@ public sealed record SupportDayView(DateOnly LocalDate, string TimeZoneId, Energ
 public sealed record SupportDayChange(long Version, EnergyLevel? AvailableEnergy, Guid[] CriticalTaskIds);
 public sealed record LastWorkContext(Guid WorkSessionId, Guid TaskId, Guid SegmentId, DateTimeOffset StartedAt, DateTimeOffset? EndedAt);
 public sealed record LastCompletionContext(Guid TaskId, DateTimeOffset CompletedAt, long EventSequence);
-public sealed record ReturnContext(Guid TaskId, long PlanningVersion, LastWorkContext? LastWork, NoteView? LastNote, NoteView? NextStepNote, LastCompletionContext? LastCompletion, TaskView? SuggestedStep, int OpenDirectTaskCount, DateTimeOffset ServerNow);
+public sealed record ReturnContext(Guid TaskId, long PlanningVersion, LastWorkContext? LastWork, NoteView? LastNote, NoteView? NextStepNote, NoteView? FollowUpStepNote, LastCompletionContext? LastCompletion, TaskView? SuggestedStep, int OpenDirectTaskCount, DateTimeOffset ServerNow);
 public sealed record DayEndCandidates(DateOnly LocalDate, TaskView[] Items, int Offset, int Limit, int Total, long PlanningVersion);
 public sealed record DayEndPreparation(CalendarDayView Day, DayEndCandidates OpenWork, string[] AvailableActions);
 public interface ISupportStore

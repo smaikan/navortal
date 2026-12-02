@@ -16,7 +16,7 @@ internal static class SupportPersistence
             b.ToTable("user_notes", t =>
             {
                 t.HasCheckConstraint("CK_note_text", "length(btrim(\"Text\"))>0 AND \"Version\">0");
-                t.HasCheckConstraint("CK_note_kind", "\"Kind\" IN ('Task','Distraction','NextStep','Daily','General') AND (\"Kind\" NOT IN ('Task','NextStep') OR \"TaskId\" IS NOT NULL) AND ((\"Kind\"='Daily')=(\"LocalDate\" IS NOT NULL))");
+                t.HasCheckConstraint("CK_note_kind", "\"Kind\" IN ('Task','Distraction','NextStep','Daily','General','FollowUpStep') AND (\"Kind\" NOT IN ('Task','NextStep','FollowUpStep') OR \"TaskId\" IS NOT NULL) AND ((\"Kind\"='Daily')=(\"LocalDate\" IS NOT NULL))");
                 t.HasCheckConstraint("CK_note_conversion", "(\"ConvertedTaskId\" IS NULL)=(\"ConversionHash\" IS NULL)");
                 t.HasCheckConstraint("CK_note_display", "\"Display\" IN ('Short','Detailed','Toggle') AND ((\"Display\"='Short')=(\"Title\" IS NULL)) AND (\"Title\" IS NULL OR length(btrim(\"Title\")) BETWEEN 1 AND 200)");
             });

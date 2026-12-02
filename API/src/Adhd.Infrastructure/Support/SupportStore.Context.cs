@@ -25,6 +25,7 @@ public sealed partial class SupportStore
         var notes = db.Notes.AsNoTracking().Where(x => x.UserId == userId && x.DeletedAt == null && x.TaskId.HasValue && ids.Contains(x.TaskId.Value));
         var lastNote = await notes.OrderByDescending(x => x.UpdatedAt).ThenByDescending(x => x.Id).FirstOrDefaultAsync(ct);
         var nextNote = await notes.Where(x => x.Kind == NoteKind.NextStep).OrderByDescending(x => x.UpdatedAt).ThenByDescending(x => x.Id).FirstOrDefaultAsync(ct);
+        var followUpNote = await notes.Where(x => x.Kind == NoteKind.FollowUpStep).OrderByDescending(x => x.UpdatedAt).ThenByDescending(x => x.Id).FirstOrDefaultAsync(ct);
         var completion = await db.Database.SqlQuery<CompletionContextRow>($"""
             SELECT "TaskId","EffectiveAt","Sequence" FROM task_events
             WHERE "UserId"={userId} AND "TaskId"=ANY({ids}) AND "EffectiveAt"<={now}
@@ -35,7 +36,7 @@ public sealed partial class SupportStore
         var all = await db.Tasks.AsNoTracking().Where(x => x.UserId == userId).ToArrayAsync(ct); var deps = await db.TaskDependencies.AsNoTracking().Where(x => x.UserId == userId).ToArrayAsync(ct);
         var open = subtree.Where(SupportRules.Open).ToArray(); var suggested = open.OrderByDescending(x => x.Id == lastWork?.TaskId)
             .ThenBy(x => x.DirectEstimatedSeconds ?? long.MaxValue).ThenBy(x => x.SortOrder).ThenBy(x => x.Id).FirstOrDefault(x => TaskGraphRules.CanStart(x, all, deps).CanStart);
-        return new(taskId, version, lastWork, lastNote is null ? null : await ViewAsync(userId, lastNote, ct), nextNote is null ? null : await ViewAsync(userId, nextNote, ct), completion is null ? null : new(completion.TaskId, completion.EffectiveAt, completion.Sequence), suggested is null ? null : TaskStore.View(suggested), open.Length, now);
+        return new(taskId, version, lastWork, lastNote is null ? null : await ViewAsync(userId, lastNote, ct), nextNote is null ? null : await ViewAsync(userId, nextNote, ct), followUpNote is null ? null : await ViewAsync(userId, followUpNote, ct), completion is null ? null : new(completion.TaskId, completion.EffectiveAt, completion.Sequence), suggested is null ? null : TaskStore.View(suggested), open.Length, now);
     }
     public async Task<DayEndCandidates> CandidatesAsync(Guid userId, DateOnly date, int offset, int limit, CancellationToken ct)
     {

@@ -121,10 +121,11 @@ public sealed class SupportTests(DatabaseFixture fixture) : IClassFixture<Databa
     [Fact]
     public async Task ReturnContextUsesActualSubtaskSegmentNotesAndCompletionAndEmptyContextStaysNull()
     {
-        await using var app = new PlannerFactory(fixture.ConnectionString); app.Clock.Now = Morning; var s = await TaskScenario.User(app); var root = await s.Root(); var empty = await Ok<ReturnContext>(await s.Client.GetAsync($"/api/tasks/{root.Id}/return-context")); Assert.Null(empty.LastWork); Assert.Null(empty.LastNote); Assert.Null(empty.LastCompletion);
+        await using var app = new PlannerFactory(fixture.ConnectionString); app.Clock.Now = Morning; var s = await TaskScenario.User(app); var root = await s.Root(); var empty = await Ok<ReturnContext>(await s.Client.GetAsync($"/api/tasks/{root.Id}/return-context")); Assert.Null(empty.LastWork); Assert.Null(empty.LastNote); Assert.Null(empty.LastCompletion); Assert.Null(empty.NextStepNote); Assert.Null(empty.FollowUpStepNote);
         var a = await s.Child(root.Id, "İlk"); var b = await s.Child(root.Id, "Sonraki"); await s.Define(a.Id, true, 600); await s.Define(b.Id, true, 300); var w = await WorkSessionTests.Started(s, a.Id);
         app.Clock.Now = Morning.AddMinutes(5); await s.State(a.Id, TaskAction.Complete); var note = await Note(s, "İkinci adımda örneği aç", NoteKind.NextStep, b.Id);
-        var context = await Ok<ReturnContext>(await s.Client.GetAsync($"/api/tasks/{root.Id}/return-context")); Assert.Equal(w.Id, context.LastWork!.WorkSessionId); Assert.Equal(a.Id, context.LastWork.TaskId); Assert.Equal(a.Id, context.LastCompletion!.TaskId); Assert.Equal(note.Id, context.NextStepNote!.Id); Assert.Equal(b.Id, context.SuggestedStep!.Id); Assert.Equal(1, context.OpenDirectTaskCount);
+        var followUp = await Note(s, "Sonucu kontrol et", NoteKind.FollowUpStep, b.Id);
+        var context = await Ok<ReturnContext>(await s.Client.GetAsync($"/api/tasks/{root.Id}/return-context")); Assert.Equal(w.Id, context.LastWork!.WorkSessionId); Assert.Equal(a.Id, context.LastWork.TaskId); Assert.Equal(a.Id, context.LastCompletion!.TaskId); Assert.Equal(note.Id, context.NextStepNote!.Id); Assert.Equal(followUp.Id, context.FollowUpStepNote!.Id); Assert.Equal(b.Id, context.SuggestedStep!.Id); Assert.Equal(1, context.OpenDirectTaskCount);
         var other = await TaskScenario.User(app); Assert.Equal(HttpStatusCode.NotFound, (await other.Client.GetAsync($"/api/tasks/{root.Id}/return-context")).StatusCode);
     }
     [Fact]

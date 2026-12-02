@@ -34,7 +34,7 @@ public sealed partial class SupportStore(PlannerDbContext db, IPreferencesStore 
             if (fields.TaskId.HasValue && work.TaskId != fields.TaskId) throw Invalid("note_context_mismatch", "Çalışma ve görev bağlamları eşleşmiyor.");
             taskId ??= work.TaskId;
         }
-        if (fields.Kind is NoteKind.Task or NoteKind.NextStep && taskId is null) throw Invalid("note_task_required", "Bu not türü gerçek bir görev bağlamı gerektirir.");
+        if (fields.Kind is NoteKind.Task or NoteKind.NextStep or NoteKind.FollowUpStep && taskId is null) throw Invalid("note_task_required", "Bu not türü gerçek bir görev bağlamı gerektirir.");
         var categoryId = fields.CategoryId;
         if (categoryId.HasValue) await ActiveCategory(userId, categoryId.Value, ct);
         else if (daily) categoryId = await DailyCategoryId(userId, ct);
@@ -72,7 +72,7 @@ public sealed partial class SupportStore(PlannerDbContext db, IPreferencesStore 
         await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, ct); if (query.TaskId.HasValue) _ = await Task(userId, query.TaskId.Value, ct);
         if (query.CategoryId.HasValue && !await db.NoteCategories.AnyAsync(x => x.UserId == userId && x.Id == query.CategoryId, ct)) throw Missing("note_category_not_found");
         var q = db.Notes.AsNoTracking().Where(x => x.UserId == userId && x.DeletedAt == null && (!query.TaskId.HasValue || x.TaskId == query.TaskId) && (!query.Date.HasValue || x.LocalDate == query.Date)
-            && (query.Kind.HasValue ? x.Kind == query.Kind : x.Kind != NoteKind.NextStep) && (!query.CategoryId.HasValue || x.CategoryId == query.CategoryId) && (!query.TaskLinked || x.TaskId != null));
+            && (query.Kind.HasValue ? x.Kind == query.Kind : (x.Kind != NoteKind.NextStep && x.Kind != NoteKind.FollowUpStep)) && (!query.CategoryId.HasValue || x.CategoryId == query.CategoryId) && (!query.TaskLinked || x.TaskId != null));
         if (query.ExcludePinned) q = q.Where(x => x.CategoryId == null || !db.NoteCategories.Any(c => c.UserId == userId && c.Id == x.CategoryId && c.PinInAll && c.RemovedAt == null));
         if (term != "") q = q.Where(x => EF.Functions.Collate(x.Text, "adhd_search").ToLower().Contains(EF.Functions.Collate(term, "adhd_search").ToLower())
             || (x.Title != null && EF.Functions.Collate(x.Title, "adhd_search").ToLower().Contains(EF.Functions.Collate(term, "adhd_search").ToLower())));
@@ -130,11 +130,12 @@ public sealed partial class SupportStore(PlannerDbContext db, IPreferencesStore 
         n.Title, n.CategoryId, n.Display, taskTitle);
     private async Task<NoteView> ViewAsync(Guid userId, UserNote n, CancellationToken ct) =>
         View(n, n.TaskId is { } taskId ? await db.Tasks.AsNoTracking().Where(x => x.UserId == userId && x.Id == taskId).Select(x => x.Title).SingleOrDefaultAsync(ct) : null);
-    // Kısa not başlıksız, ayrıntılı ve toggle başlık ister. NextStep sade, kategorisiz kısa not kalır.
+    // Kısa not başlıksız, ayrıntılı ve toggle başlık ister. Adım notları sade, kategorisiz kısa not kalır.
     private static string? Shape(NoteKind kind, NoteDisplay display, string? title, Guid? categoryId)
     {
         if (!Enum.IsDefined(display)) throw Invalid("note_display_invalid", "Not gösterimi geçersiz.");
         if (kind == NoteKind.NextStep && (display != NoteDisplay.Short || categoryId.HasValue)) throw Invalid("note_next_step_shape", "Sonraki adım notu kısa ve kategorisiz olmalı.");
+        if (kind == NoteKind.FollowUpStep && (display != NoteDisplay.Short || categoryId.HasValue)) throw Invalid("note_follow_up_step_shape", "Sonraki adım notu kısa ve kategorisiz olmalı.");
         if (display == NoteDisplay.Short)
             return string.IsNullOrWhiteSpace(title) ? null : throw Invalid("note_title_invalid", "Kısa notta başlık olmaz; ayrıntılı notu seçin.");
         return !string.IsNullOrWhiteSpace(title) && title.Trim().Length <= 200 ? title.Trim() : throw Invalid("note_title_invalid", "Ayrıntılı not başlığı 1–200 karakter olmalı.");

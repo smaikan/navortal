@@ -7,6 +7,13 @@ namespace Adhd.UnitTests;
 public sealed class SupportRulesTests
 {
     [Fact]
+    public void FollowUpStepIsAppendedWithoutChangingExistingNoteKindValues()
+    {
+        Assert.Equal(new[] { "Task", "Distraction", "NextStep", "Daily", "General", "FollowUpStep" }, Enum.GetNames<NoteKind>());
+        Assert.Equal(Enumerable.Range(0, 6), Enum.GetValues<NoteKind>().Select(x => (int)x));
+    }
+
+    [Fact]
     public void EnergyIsOptionalSoftPreferenceAndDoesNotOverrideDeadlineOrPrerequisite()
     {
         var high = Work(1) with { EnergyDemand = EnergyLevel.High }; var low = Work(2) with { EnergyDemand = EnergyLevel.Low };

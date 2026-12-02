@@ -89,29 +89,38 @@ public sealed class DayOverviewTests(DatabaseFixture fixture) : IClassFixture<Da
         Assert.Equal(task.Id, Assert.Single(view.Untimed.Items).TaskId);
     }
 
-    [Fact]
-    public async Task NextStepCreatesEditsAndDeletesAdvanceOnlyTheOwnerNotesStampAndRefreshTheHint()
+    [Theory]
+    [InlineData("NextStep")]
+    [InlineData("FollowUpStep")]
+    [InlineData("Task")]
+    public async Task HintNoteCreatesEditsAndDeletesAdvanceOnlyTheOwnerNotesStampAndRefreshTheHint(string kind)
     {
         await using var app = new PlannerFactory(fixture.ConnectionString); app.Clock.Now = Morning;
         var user = await TaskScenario.User(app); var other = await TaskScenario.User(app);
         var task = await user.Root(); await user.Define(task.Id, true, 60); await Add(user, task.Id);
         var before = await Workspace(user);
-        var create = await user.Client.PostAsJsonAsync("/api/notes", new { kind = "NextStep", text = "First step", taskId = task.Id });
+        var create = await user.Client.PostAsJsonAsync("/api/notes", new { kind, text = "First step", taskId = task.Id });
         Assert.Equal(HttpStatusCode.Created, create.StatusCode); var note = await TaskScenario.Read<NoteView>(create);
         var added = await Read(user);
         Assert.Equal(before.Versions.Notes + 1, added.Versions.Notes);
         Assert.Equal(before.PlanningVersion, added.Versions.Planning);
-        Assert.Equal("First step", Assert.Single(added.Glance.Hints).NextStep!.Text);
+        DayGlanceNextStep? Hint(DayOverviewView view)
+        {
+            var hint = Assert.Single(view.Glance.Hints);
+            return kind switch { "NextStep" => hint.NextStep, "FollowUpStep" => hint.FollowUpStep, _ => hint.Note };
+        }
+        Assert.Equal("First step", Hint(added)!.Text);
         var edit = await user.Client.PutAsJsonAsync($"/api/notes/{note.Id}", new { version = note.Version, text = "Changed step" });
         Assert.Equal(HttpStatusCode.OK, edit.StatusCode); note = await TaskScenario.Read<NoteView>(edit);
         var changed = await Read(user);
         Assert.Equal(added.Versions.Notes + 1, changed.Versions.Notes);
-        Assert.Equal("Changed step", Assert.Single(changed.Glance.Hints).NextStep!.Text);
+        Assert.Equal("Changed step", Hint(changed)!.Text);
+        Assert.Equal(note.Version, Hint(changed)!.Version);
         var remove = await user.Client.PostAsJsonAsync($"/api/notes/{note.Id}/delete", new { version = note.Version });
         Assert.Equal(HttpStatusCode.OK, remove.StatusCode);
         var deleted = await Read(user);
         Assert.Equal(changed.Versions.Notes + 1, deleted.Versions.Notes);
-        Assert.Null(Assert.Single(deleted.Glance.Hints).NextStep);
+        Assert.Null(Hint(deleted));
         Assert.Equal(0, (await Workspace(other)).Versions.Notes);
         await using var db = fixture.CreateContext();
         var events = await db.Outbox.Where(x => x.UserId == user.UserId && x.Kind == "NotesChanged").OrderBy(x => x.SourceVersion).ToArrayAsync();

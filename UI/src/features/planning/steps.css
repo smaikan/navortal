@@ -1,0 +1,183 @@
+/* Adım düzenleyicisi: etiketiyle aynı yumuşak tonda sakin bir kutu. Renkler yalnız tema değişkenlerinden gelir. */
+.step-editor {
+  --step-soft: var(--primary-soft);
+  --step-ink: var(--primary-text);
+  --step-ring: var(--primary);
+}
+.step-editor.step-editor-teal {
+  --step-soft: var(--teal-soft);
+  --step-ink: var(--teal);
+  --step-ring: var(--teal);
+}
+.step-editor.step-editor-amber {
+  --step-soft: var(--amber-soft);
+  --step-ink: var(--amber);
+  --step-ring: var(--amber);
+}
+/* Eski düz satır düzeninin yerine ızgara; satır içi girinti planlama satırından gelir. */
+.first-step-editor.step-editor {
+  display: grid;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  min-width: 0;
+  margin: 2px 0 10px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--step-ring) 30%, var(--divider));
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 6%, transparent);
+}
+/* Planlama satırının eski girintisi (styles.css) yerine kutu, görev başlığıyla hizalanır. */
+.r2-plan-row .first-step-editor.step-editor {
+  width: calc(100% - 36px);
+  margin-left: 36px;
+  padding: 10px 12px;
+}
+.first-step-editor.step-editor .step-editor-label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-self: start;
+  gap: 5px;
+  min-height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--step-soft);
+  color: var(--step-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.step-editor-label > svg {
+  flex-shrink: 0;
+}
+.step-editor-field {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.45;
+  transition:
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
+}
+textarea.step-editor-field {
+  min-height: 76px;
+  max-height: 240px;
+  resize: vertical;
+  field-sizing: content;
+}
+.step-editor-field::placeholder {
+  color: var(--muted);
+}
+.step-editor-field:hover:not(:focus) {
+  border-color: var(--control);
+}
+/* Odak halkası türün tonunda; klavye ve fare için aynı belirginlikte. */
+.step-editor-field:focus,
+.step-editor-field:focus-visible {
+  outline: none;
+  border-color: var(--step-ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--step-ring) 22%, transparent);
+}
+.step-editor-field[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.step-editor-field[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 20%, transparent);
+}
+.step-editor-field[readonly] {
+  opacity: 0.7;
+}
+.step-editor-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.step-editor-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+}
+.step-editor-keys,
+.step-editor-count {
+  color: var(--muted);
+  font-size: 12px;
+}
+.step-editor-count {
+  font-variant-numeric: tabular-nums;
+}
+.step-editor-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.step-editor-actions button {
+  min-height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.step-editor-actions .step-editor-cancel {
+  background: transparent;
+  color: var(--muted);
+}
+.step-editor-actions .step-editor-cancel:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}
+.step-editor-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+/* Dokunmatik ekranda tuş ipucu gereksiz; düğmeler 44px ve alan yakınlaştırma yapmaz. */
+@media (pointer: coarse) {
+  .step-editor-keys {
+    display: none;
+  }
+  .step-editor-field {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .step-editor-actions button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 560px) {
+  .r2-plan-row .first-step-editor.step-editor {
+    width: 100%;
+    margin-left: 0;
+  }
+  .step-editor-actions {
+    flex: 1 1 100%;
+  }
+  .step-editor-actions button {
+    flex: 1 1 0;
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step-editor-field {
+    transition: none;
+  }
+}
+/* Satırda düzenleyici etiket sütununun içinde açılır; girinti sütundan gelir. */
+.r2-plan-row .r2-plan-chips > .first-step-editor.step-editor {
+  align-self: stretch;
+  width: auto;
+  margin: 2px 0 4px;
+}
+/* Uzun yapıştırılmış not tek satırda kısalır; etiket sütunu plan ızgarasını genişletip sayfayı yatay kaydırmaz. */
+.r2-plan-row .r2-plan-chips {
+  contain: inline-size;
+}
