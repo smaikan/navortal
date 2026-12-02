@@ -25,8 +25,11 @@ import { readResource } from "../../features/collections/model";
 import { readPage } from "../../features/tasks/model";
 import { ApiError } from "../../lib/api/errors";
 import { queryKeys } from "../../lib/api/query-client";
+import { readGlance } from "../../features/planning/glance";
+import { useDisplayPreferences } from "../../features/workspace/queries";
+import { localToday } from "../../features/preferences/model";
 
-type NavCounts = { tasks?: number; pools?: number };
+type NavCounts = { plan?: number; tasks?: number; pools?: number; projects?: number };
 
 function useSidebarCounts(): NavCounts {
   const { session, state } = useSession();
@@ -67,13 +70,13 @@ function useSidebarCounts(): NavCounts {
     queryKey: queryKeys.resource(state.user!.id, "tasks", taskQuery),
     queryFn: async ({ signal }) => readPage(await session.api.read("/api/tasks", { query: taskQuery, signal })),
   });
-  const poolQuery = { offset: 0, limit: 1, includeArchived: false };
-  const pools = useQuery({
+  const resourceQuery = { offset: 0, limit: 1, includeArchived: false };
+  const resourceCount = (kind: "pools" | "projects", label: string) => ({
     ...options,
-    queryKey: queryKeys.resource(state.user!.id, "collections", { kind: "pools", ...poolQuery }),
-    queryFn: async ({ signal }) => {
+    queryKey: queryKeys.resource(state.user!.id, "collections", { kind, ...resourceQuery }),
+    queryFn: async ({ signal }: { signal: AbortSignal }) => {
       // useResources/readResourcePage sabit 25 kayıt bekliyor; sayaç yalnız bir kayıt ister.
-      const page = await resourceApi.list(session.api, "pools", poolQuery, signal);
+      const page = await resourceApi.list(session.api, kind, resourceQuery, signal);
       if (
         !page ||
         Number(page.offset) !== 0 ||
@@ -85,16 +88,38 @@ function useSidebarCounts(): NavCounts {
         !Number.isSafeInteger(Number(page.total)) ||
         Number(page.total) < page.items.length
       )
-        throw new ApiError("protocol", "Havuz sayısı eksik veya geçersiz.");
+        throw new ApiError("protocol", `${label} sayısı eksik veya geçersiz.`);
       page.items.forEach(readResource);
       return { total: Number(page.total) };
     },
   });
+  const pools = useQuery(resourceCount("pools", "Havuz"));
+  const projects = useQuery(resourceCount("projects", "Proje"));
+  // Gün Planlama sayacı bugünün açık plan öğeleri; planlama sayfasının gün özetiyle aynı önbelleği paylaşır.
+  const zone = useDisplayPreferences().data?.values.timeZoneId;
+  const today = zone ? localToday(zone) : "";
+  const plan = useQuery({
+    ...options,
+    enabled: enabled && !!today,
+    queryKey: queryKeys.resource(state.user!.id, "plan-glance", { date: today }),
+    queryFn: async ({ signal }) =>
+      readGlance(await session.api.read("/api/daily-plans/{date}/glance", { path: { date: today }, signal }), today),
+  });
   return {
+    plan: enabled ? Number(plan.data?.openItemCount) || undefined : undefined,
     tasks: enabled ? Number(tasks.data?.total) || undefined : undefined,
     pools: enabled ? pools.data?.total : undefined,
+    projects: enabled ? projects.data?.total : undefined,
   };
 }
+
+/** Sayaç taşıyan menü öğeleri ve ekran okuyucu açıklamaları. */
+const countOf: Record<string, { key: keyof NavCounts; noun: string }> = {
+  "/planning": { key: "plan", noun: "açık plan öğesi" },
+  "/tasks": { key: "tasks", noun: "açık görev" },
+  "/pool": { key: "pools", noun: "havuz" },
+  "/projects": { key: "projects", noun: "aktif proje" },
+};
 
 // Biten görevler yan menüde yok, Görevler başlığından açılıyor.
 type Group = "main" | "organize" | "soon";
@@ -127,7 +152,8 @@ function Links({
   const pathname = usePathname();
   const countId = useId();
   return links.map(({ path, label, icon: Icon, group }) => {
-    const count = path === "/tasks" ? counts?.tasks : path === "/pool" ? counts?.pools : undefined;
+    const counted = countOf[path];
+    const count = counted ? counts?.[counted.key] : undefined;
     const descriptionId = count !== undefined && count > 0 ? `${countId}-${path.slice(1)}` : undefined;
     return (
       <Link
@@ -151,7 +177,7 @@ function Links({
               {count}
             </span>
             <span className="sr-only" id={descriptionId} aria-hidden="true">
-              {count} {path === "/tasks" ? "açık görev" : "havuz"}
+              {count} {counted?.noun}
             </span>
           </>
         )}
