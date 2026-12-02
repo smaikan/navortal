@@ -1,6 +1,6 @@
 # Bütün HTTP yolları
 
-235 OpenAPI controller işlemi, focus komutunun altı yolu ayrı gösterildiğinde240 somut işlem. Her satırın modülünde aynı method/path başlığını bulun. Mobil push yalnız oturum çerezi, diğer auth evet uçları mevcut JWT/cookie sözleşmesini kullanır; başka owner kaynakları404. Health/OpenAPI/SignalR taşıma uçları [ana rehberde](../Frontend%20API%20Rehberi.md) ayrıca açıklanır.
+236 OpenAPI controller işlemi, focus komutunun altı yolu ayrı gösterildiğinde241 somut işlem. Her satırın modülünde aynı method/path başlığını bulun. Mobil push yalnız oturum çerezi, diğer auth evet uçları mevcut JWT/cookie sözleşmesini kullanır; başka owner kaynakları404. Health/OpenAPI/SignalR taşıma uçları [ana rehberde](../Frontend%20API%20Rehberi.md) ayrıca açıklanır.
 
 | Method | Yol | Auth | Referans |
 | --- | --- | --- | --- |
@@ -15,6 +15,7 @@
 | GET | `/api/account/profile/photo` | evet | [Profile](auth.md) |
 | PUT | `/api/account/profile/photo` | evet | [Profile](auth.md) |
 | POST | `/api/auth/change-password` | evet | [Auth](auth.md) |
+| POST | `/api/auth/delete-account` | evet | [Auth](auth.md) |
 | POST | `/api/auth/forgot-password` | hayır | [PasswordReset](auth.md) |
 | POST | `/api/auth/google` | hayır | [Auth](auth.md) |
 | GET | `/api/auth/google/config` | hayır | [Auth](auth.md) |

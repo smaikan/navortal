@@ -863,7 +863,7 @@ Authorization: Bearer <APPLICATION_JWT>
 
 ```json
 {
-  "items": [{ "id": "00000000-0000-0000-0000-000000000001", "snoozeCount": 0 }]
+  "items": []
 }
 ```
 

@@ -114,6 +114,7 @@ export const operationPolicies = {
   "GET /api/work-sessions/current": policy2,
   "GET /api/workspace/snapshot": policy2,
   "POST /api/auth/change-password": policy0,
+  "POST /api/auth/delete-account": policy0,
   "POST /api/auth/forgot-password": policy5,
   "POST /api/auth/google": policy5,
   "POST /api/auth/google/link": policy0,

@@ -1,6 +1,6 @@
 # İşlem bazında tekrar, sürüm ve key politikası
 
-Bu tablo 240 somut işlemi kapsar; kaynak OpenAPI235operationdır. 36 OpenAPI operation key ister (focus altı komut açıldığında41 somut key işlemi). Diğer199operationda header tanımlı değildir. GET sayıları yazım sayısı değildir. Sınırlar, koşullu sürümler ve no-store için [entegrasyon kuralları](Entegrasyon-Kurallari.md). Replay özgün snapshotı döndürebilir; güncel state ayrıca okunur.
+Bu tablo 241 somut işlemi kapsar; kaynak OpenAPI236operationdır. 36 OpenAPI operation key ister (focus altı komut açıldığında41 somut key işlemi). Diğer200operationda header tanımlı değildir. GET sayıları yazım sayısı değildir. Sınırlar, koşullu sürümler ve no-store için [entegrasyon kuralları](Entegrasyon-Kurallari.md). Replay özgün snapshotı döndürebilir; güncel state ayrıca okunur.
 
 | HTTP işlemi | Key / üst sınır | Body sürüm alanları | Tekrar / toparlanma |
 | --- | --- | --- | --- |
@@ -15,6 +15,7 @@ Bu tablo 240 somut işlemi kapsar; kaynak OpenAPI235operationdır. 36 OpenAPI op
 | `GET /api/account/profile/photo` | Tanımlı değil | — | Sınırlı okuma; focus gözlemi ayrı |
 | `PUT /api/account/profile/photo` | Tanımlı değil | `version` | Otomatik yazım retry yok; güncel GET |
 | `POST /api/auth/change-password` | Tanımlı değil | — | Otomatik yazım retry yok; güncel GET |
+| `POST /api/auth/delete-account` | Tanımlı değil | — | Otomatik yazım retry yok; güncel GET |
 | `POST /api/auth/forgot-password` | Tanımlı değil | — | Otomatik yazım retry yok; güncel GET |
 | `POST /api/auth/google` | Tanımlı değil | — | Otomatik yazım retry yok; güncel GET |
 | `GET /api/auth/google/config` | Tanımlı değil | — | Sınırlı okuma; focus gözlemi ayrı |

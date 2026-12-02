@@ -315,6 +315,36 @@
   },
   {
     "method": "POST",
+    "path": "/api/auth/delete-account",
+    "controller": "Auth",
+    "action": "DeleteAccount",
+    "authRequired": true,
+    "bodyType": "DeleteAccountRequest",
+    "fields": [
+      {
+        "name": "expectedUserId",
+        "type": "Guid",
+        "rules": [
+          "required"
+        ]
+      },
+      {
+        "name": "password",
+        "type": "String",
+        "rules": [
+          "required"
+        ]
+      }
+    ],
+    "success": [
+      {
+        "status": 204,
+        "type": "Void"
+      }
+    ]
+  },
+  {
+    "method": "POST",
     "path": "/api/auth/forgot-password",
     "controller": "PasswordReset",
     "action": "Forgot",

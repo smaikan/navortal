@@ -35,7 +35,8 @@ Authorization: Bearer <APPLICATION_JWT>
     "displayName": "örnek",
     "profileVersion": 1,
     "photoVersion": "11111111-1111-4111-8111-111111111111",
-    "googlePictureUrl": "https://lh3.googleusercontent.com/a/example"
+    "googlePictureUrl": "https://lh3.googleusercontent.com/a/example",
+    "createdAt": "2026-10-16T06:00:00Z"
   },
   "photoUploadEnabled": false,
   "firstName": "örnek",
@@ -99,7 +100,8 @@ Content-Type: application/json
     "displayName": "örnek",
     "profileVersion": 1,
     "photoVersion": "11111111-1111-4111-8111-111111111111",
-    "googlePictureUrl": "https://lh3.googleusercontent.com/a/example"
+    "googlePictureUrl": "https://lh3.googleusercontent.com/a/example",
+    "createdAt": "2026-10-16T06:00:00Z"
   },
   "photoUploadEnabled": false,
   "firstName": "örnek",
@@ -159,7 +161,8 @@ Content-Type: application/json
     "displayName": "örnek",
     "profileVersion": 1,
     "photoVersion": "11111111-1111-4111-8111-111111111111",
-    "googlePictureUrl": "https://lh3.googleusercontent.com/a/example"
+    "googlePictureUrl": "https://lh3.googleusercontent.com/a/example",
+    "createdAt": "2026-10-16T06:00:00Z"
   },
   "photoUploadEnabled": false,
   "firstName": "örnek",
@@ -257,7 +260,8 @@ Content-Type: application/json
     "displayName": "örnek",
     "profileVersion": 1,
     "photoVersion": "11111111-1111-4111-8111-111111111111",
-    "googlePictureUrl": "https://lh3.googleusercontent.com/a/example"
+    "googlePictureUrl": "https://lh3.googleusercontent.com/a/example",
+    "createdAt": "2026-10-16T06:00:00Z"
   },
   "photoUploadEnabled": false,
   "firstName": "örnek",
@@ -318,9 +322,53 @@ Content-Type: application/json
   "displayName": "örnek",
   "profileVersion": 1,
   "photoVersion": "11111111-1111-4111-8111-111111111111",
-  "googlePictureUrl": "https://lh3.googleusercontent.com/a/example"
+  "googlePictureUrl": "https://lh3.googleusercontent.com/a/example",
+  "createdAt": "2026-10-16T06:00:00Z"
 }
 ```
+
+Örnek kaynağı: Şemadan üretilmiş yapısal örnek; bu endpoint için kayıtlı başarılı HTTP örneği bulunmadı. ID/sürüm/koşulları modül akışından tamamlayın.
+
+**Hata yanıtları:** 400 (Alan/domain doğrulama hatası; code/traceId, alan hatalarında errors.), 401 (JWT veya giriş bilgisi gerekli/geçersiz.), 404 (Kaynak yok veya bu kullanıcıya ait değil.), 409 (Sürüm/idempotency/domain çatışması; güncel durumu okuyun.), 503 (Gerekli sağlayıcı/özellik kullanılamıyor.), 500 (Beklenmeyen hata; traceId ile takip edilir.), 429 (Auth istek limiti; boş gövde. Süre sonunda yeniden deneyin.).
+
+## POST /api/auth/delete-account
+
+**Yetki:** JWT Bearer zorunlu; owner doğrulanmış sub.
+
+**Amaç/koşul:** Beklenen sürümleri en son HTTP yanıtından alın; veri ve plan ilişkilerini istemcide ikinci otorite olarak hesaplamayın. Hata yanıtında code/traceId kullanın.
+
+**Tekrar gönderim:** Idempotency-Key tanımlı değil. Yazımda otomatik retry yok; timeout sonucu belirsizse güncel kaynakları okuyun. Header eklemek duplicate koruması sağlamaz.
+
+**Ek entegrasyon kuralı:** Hesabı ve hesaba ait bütün verileri tek transaction içinde kalıcı olarak siler; geri alma yoktur. expectedUserId ve mevcut parola doğrulanır. Yanlış parola400 current_password_invalid, parolasız Google hesabı409 password_required (önce /api/auth/set-password), eşleşmeyen hesap409 account_changed, doğrulama ile silme arasında parola/oturum değişirse409 credentials_changed; hata durumunda hiçbir şey silinmez. Başarı204: oturum cookie silinir, bütün cookie/Bearer kopyaları401 olur, e-posta yeniden kayıt olabilir. Aynı telefonu daha önce kullanan başka hesabın teslim geçmişi korunur; o kurulum kaydı token ve cihaz bilgisi temizlenmiş, pasif olarak o hesaba kalır. Profil fotoğrafı sağlayıcıdan silinmeye çalışılır; sağlayıcı hatası silmeyi geri almaz, sunucu uyarı logu yazar. Cookie CSRF/Origin ve auth rate limit geçerlidir. Key/otomatik retry yok; belirsiz sonuçta GET me401 ise hesap veya oturum artık yoktur, giriş denemesiyle doğrulayın.
+
+| Request alanı | C# tip karşılığı | Ek annotation |
+| --- | --- | --- |
+| `expectedUserId` | Guid | required |
+| `password` | String | required |
+
+**Request şeması:** [DeleteAccountRequest](DTO-Sozlugu.md#deleteaccountrequest).
+
+**Örnek request body:**
+
+```json
+{
+  "expectedUserId": "11111111-1111-4111-8111-111111111111",
+  "password": "123456"
+}
+```
+
+**Örnek HTTP:**
+
+```http
+POST /api/auth/delete-account
+Accept: application/json
+Authorization: Bearer <APPLICATION_JWT>
+Content-Type: application/json
+```
+
+**Başarılı response:** HTTP 204.
+
+Response body yok; JSON parse etmeyin.
 
 Örnek kaynağı: Şemadan üretilmiş yapısal örnek; bu endpoint için kayıtlı başarılı HTTP örneği bulunmadı. ID/sürüm/koşulları modül akışından tamamlayın.
 
@@ -416,7 +464,8 @@ Content-Type: application/json
     "displayName": "örnek",
     "profileVersion": 1,
     "photoVersion": "11111111-1111-4111-8111-111111111111",
-    "googlePictureUrl": "https://lh3.googleusercontent.com/a/example"
+    "googlePictureUrl": "https://lh3.googleusercontent.com/a/example",
+    "createdAt": "2026-10-16T06:00:00Z"
   }
 }
 ```
@@ -547,7 +596,8 @@ Content-Type: application/json
     "displayName": "örnek",
     "profileVersion": 1,
     "photoVersion": "11111111-1111-4111-8111-111111111111",
-    "googlePictureUrl": "https://lh3.googleusercontent.com/a/example"
+    "googlePictureUrl": "https://lh3.googleusercontent.com/a/example",
+    "createdAt": "2026-10-16T06:00:00Z"
   }
 }
 ```
@@ -636,7 +686,8 @@ Authorization: Bearer <APPLICATION_JWT>
   "displayName": "örnek",
   "profileVersion": 1,
   "photoVersion": "11111111-1111-4111-8111-111111111111",
-  "googlePictureUrl": "https://lh3.googleusercontent.com/a/example"
+  "googlePictureUrl": "https://lh3.googleusercontent.com/a/example",
+  "createdAt": "2026-10-16T06:00:00Z"
 }
 ```
 
@@ -691,7 +742,8 @@ Content-Type: application/json
     "displayName": "örnek",
     "profileVersion": 1,
     "photoVersion": "11111111-1111-4111-8111-111111111111",
-    "googlePictureUrl": "https://lh3.googleusercontent.com/a/example"
+    "googlePictureUrl": "https://lh3.googleusercontent.com/a/example",
+    "createdAt": "2026-10-16T06:00:00Z"
   }
 }
 ```
@@ -768,7 +820,8 @@ Authorization: Bearer <APPLICATION_JWT>
   "displayName": "örnek",
   "profileVersion": 1,
   "photoVersion": "11111111-1111-4111-8111-111111111111",
-  "googlePictureUrl": "https://lh3.googleusercontent.com/a/example"
+  "googlePictureUrl": "https://lh3.googleusercontent.com/a/example",
+  "createdAt": "2026-10-16T06:00:00Z"
 }
 ```
 
@@ -820,7 +873,8 @@ Content-Type: application/json
   "displayName": "örnek",
   "profileVersion": 1,
   "photoVersion": "11111111-1111-4111-8111-111111111111",
-  "googlePictureUrl": "https://lh3.googleusercontent.com/a/example"
+  "googlePictureUrl": "https://lh3.googleusercontent.com/a/example",
+  "createdAt": "2026-10-16T06:00:00Z"
 }
 ```
 
@@ -870,7 +924,8 @@ Content-Type: application/json
   "displayName": "örnek",
   "profileVersion": 1,
   "photoVersion": "11111111-1111-4111-8111-111111111111",
-  "googlePictureUrl": "https://lh3.googleusercontent.com/a/example"
+  "googlePictureUrl": "https://lh3.googleusercontent.com/a/example",
+  "createdAt": "2026-10-16T06:00:00Z"
 }
 ```
 
@@ -922,7 +977,8 @@ Content-Type: application/json
   "displayName": "örnek",
   "profileVersion": 1,
   "photoVersion": "11111111-1111-4111-8111-111111111111",
-  "googlePictureUrl": "https://lh3.googleusercontent.com/a/example"
+  "googlePictureUrl": "https://lh3.googleusercontent.com/a/example",
+  "createdAt": "2026-10-16T06:00:00Z"
 }
 ```
 
@@ -977,7 +1033,8 @@ Content-Type: application/json
   "displayName": "örnek",
   "profileVersion": 1,
   "photoVersion": "11111111-1111-4111-8111-111111111111",
-  "googlePictureUrl": "https://lh3.googleusercontent.com/a/example"
+  "googlePictureUrl": "https://lh3.googleusercontent.com/a/example",
+  "createdAt": "2026-10-16T06:00:00Z"
 }
 ```
 

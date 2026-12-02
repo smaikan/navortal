@@ -534,8 +534,10 @@ Değerler: `Manual`, `Automatic`, `null`.
 | --- | --- | --- | --- | --- |
 | `taskId` | string (uuid) | evet | — | İlgili görev kimliği (owner kapsamında). |
 | `energyDemand` | null / [EnergyLevel](DTO-Sozlugu.md#energylevel) | evet | — | Görevin isteğe bağlı efor ihtiyacı; null tercih yok. |
-| `nextStep` | null / [DayGlanceNextStep](DTO-Sozlugu.md#dayglancenextstep) | evet | — | Görevin en son silinmemiş NextStep notu (id + metin) veya null. |
+| `nextStep` | null / [DayGlanceNextStep](DTO-Sozlugu.md#dayglancenextstep) | evet | — | İlk adım: görevin oluşturulma zamanı ve kimliğe göre en son silinmemiş NextStep notu (noteId + tam metin) veya null. |
 | `priority` | object: Low, Normal, High, Urgent, null | hayır | — | Low/Normal/High/Urgent; sayısal enum sırasıyla sıralama yapmayın. |
+| `followUpStep` | null / [DayGlanceNextStep](DTO-Sozlugu.md#dayglancenextstep) | hayır | — | Sonraki adım: görevin CreatedAt/Id sırasıyla en son silinmemiş FollowUpStep notu; {noteId, text, version, dueAt} veya null. Tam metin döner. |
+| `note` | null / [DayGlanceNextStep](DTO-Sozlugu.md#dayglancenextstep) | hayır | — | Görevin CreatedAt/Id sırasıyla en son silinmemiş Task türü notu; {noteId, text, version, dueAt} veya null. Metin kırpılmaz, kayıtlı tam içerik döner (en çok 10000 karakter). |
 
 ## DayGlanceNextStep
 
@@ -543,6 +545,8 @@ Değerler: `Manual`, `Automatic`, `null`.
 | --- | --- | --- | --- | --- |
 | `noteId` | string (uuid) | evet | — | Dönüştürülen veya bağlamda kullanılan not kimliği. |
 | `text` | string | evet | — | Not metni; trim sonrası1..10000karakter. |
+| `version` | integer (int64) | evet | — | Notun güncel sürümü; aynı notu `PUT /api/notes/{id}` ile düzenlerken gönderilir. |
+| `dueAt` | null / string (date-time) | evet | — | Notun hatırlatma zamanı; düzenlerken aynen geri gönderilir, yoksa hatırlatma silinir. |
 
 ## DayGlanceView
 
@@ -556,7 +560,7 @@ Değerler: `Manual`, `Automatic`, `null`.
 | `openItemCount` | integer\|string (int32) | evet | pattern="^-?(?:0\|[1-9]\\d*)$" | Günün açık plan öğesi sayısı (saatli + saatsiz). |
 | `actualSeconds` | number\|string (double) | evet | pattern="^-?(?:0\|[1-9]\\d*)(?:\\.\\d+)?$" | Rapor/kesişim bağlamındaki effective gerçek çalışma saniyesi. |
 | `overCapacity` | boolean | evet | — | Planın kalanı günün kalan çalışma süresini aşıyor mu; sunucu hesaplar. |
-| `hints` | [DayGlanceHint](DTO-Sozlugu.md#dayglancehint)[] | evet | — | Plandaki açık görev başına efor ihtiyacı ve en son silinmemiş ilk adım notu. |
+| `hints` | [DayGlanceHint](DTO-Sozlugu.md#dayglancehint)[] | evet | — | Plandaki açık görev başına efor, öncelik, ilk adım, sonraki adım ve görev notu; bütün notlar tek toplu sorguda okunur. |
 | `planningVersion` | integer\|string (int64) | evet | pattern="^-?(?:0\|[1-9]\\d*)$" | Sunucu planlama/oturum/görev görünümünün koordinasyon sürümü. |
 | `serverNow` | string (date-time) | evet | — | UTC server instant; sayaç ekranı bu referansla hesaplanır. |
 | `unboundedItemCount` | integer\|string (int32) | hayır | pattern="^-?(?:0\|[1-9]\\d*)$"; default=0 | Uyumluluk alanı; süre artık görev tahmininden geldiği için 0 döner. Tahmini olmayan görevler unknownEstimateCount içindedir. |
@@ -742,6 +746,13 @@ Değerler: `Planned`, `Removed`, `Scheduled`.
 | `onTimeCount` | integer\|string (int32) | evet | pattern="^-?(?:0\|[1-9]\\d*)$" | StartToleranceSeconds içinde başlayan karşılaştırılabilir örnekler. |
 | `averageSignedDelaySeconds` | null\|number\|string (double) | evet | pattern="^-?(?:0\|[1-9]\\d*)(?:\\.\\d+)?$" | Erken başlangıç negatif olacak şekilde imzalı başlangıç farkı ortalaması. |
 | `averageLateSeconds` | null\|number\|string (double) | evet | pattern="^-?(?:0\|[1-9]\\d*)(?:\\.\\d+)?$" | Yalnız geç başlayan karşılaştırılabilir örneklerin ortalama pozitif gecikmesi. |
+
+## DeleteAccountRequest
+
+| Alan | Tip / null | Required | Şema sınırı / default | Anlam |
+| --- | --- | --- | --- | --- |
+| `expectedUserId` | string (uuid) | evet | — | me ile doğrulanmış hesap kimliği; oturum sahibiyle eşleşmezse409 account_changed. Yazı hedefini seçmez. |
+| `password` | string | evet | — | Silme onayı olan hesap parolası; sunucudaki hash ile doğrulanır, hatalıysa400 current_password_invalid. Trim edilmez. Sırdır, log/URL/storage alanına yazılmaz. |
 
 ## DependencyRequest
 
@@ -1381,11 +1392,11 @@ Değerler: `Short`, `Detailed`, `Toggle`.
 | `dueAt` | null\|string (date-time) | hayır | — | Reminder/not/occurrence deadline instantı; plan bloğu bitişi değildir. Reminder future kuralı nottan farklı. |
 | `title` | null\|string | hayır | — | Yalnız Detailed/Toggle notta zorunlu, 1–200 karakter, trim edilir; Short notta null olmalıdır. |
 | `categoryId` | null\|string (uuid) | hayır | — | Owner not kategorisi; null kategorisiz. Yazmada etkin kategori gerekir; kaldırılmış kategorideki notlar bağını korur. |
-| `display` | [NoteDisplay](DTO-Sozlugu.md#notedisplay) | hayır | — | Short tek metin; Detailed listede başlık + pencere; Toggle listede başlık + yerinde açılan içerik. NextStep yalnız Short. |
+| `display` | [NoteDisplay](DTO-Sozlugu.md#notedisplay) | hayır | — | Short tek metin; Detailed listede başlık + pencere; Toggle listede başlık + yerinde açılan içerik. NextStep ve FollowUpStep yalnız Short ve kategorisiz; ikisi de görev bağlamı gerektirir. |
 
 ## NoteKind
 
-Değerler: `Task`, `Distraction`, `NextStep`, `Daily`, `General`.
+Değerler: `Task`, `Distraction`, `NextStep`, `Daily`, `General`, `FollowUpStep`.
 
 ## NotePage
 
@@ -1422,7 +1433,7 @@ Değerler: `Task`, `Distraction`, `NextStep`, `Daily`, `General`.
 | `version` | integer\|string (int64) | evet | pattern="^-?(?:0\|[1-9]\\d*)$" | Eşzamanlılık sürümü; yazmada aynen gönderilir, farklıysa 409. |
 | `title` | null\|string | evet | — | Yalnız Detailed/Toggle notta zorunlu, 1–200 karakter, trim edilir; Short notta null olmalıdır. |
 | `categoryId` | null\|string (uuid) | evet | — | Owner not kategorisi; null kategorisiz. Yazmada etkin kategori gerekir; kaldırılmış kategorideki notlar bağını korur. |
-| `display` | [NoteDisplay](DTO-Sozlugu.md#notedisplay) | evet | — | Short tek metin; Detailed listede başlık + pencere; Toggle listede başlık + yerinde açılan içerik. NextStep yalnız Short. |
+| `display` | [NoteDisplay](DTO-Sozlugu.md#notedisplay) | evet | — | Short tek metin; Detailed listede başlık + pencere; Toggle listede başlık + yerinde açılan içerik. NextStep ve FollowUpStep yalnız Short ve kategorisiz; ikisi de görev bağlamı gerektirir. |
 | `taskTitle` | null\|string | evet | — | Bağlı görevin güncel başlığı aynı okumada; görev yoksa null. Görev kopyası değildir. |
 
 ## NoteViewMode
@@ -2208,6 +2219,7 @@ Değerler: `Pending`, `Ready`, `Obsolete`, `Expired`.
 | `lastWork` | null / [LastWorkContext](DTO-Sozlugu.md#lastworkcontext) | evet | — | Gerçekte son çalışılan görev/segment bağlamı; nullsa veri yok. |
 | `lastNote` | null / [NoteView](DTO-Sozlugu.md#noteview) | evet | — | Geri dönüş bağlamındaki son not; yoksa null. |
 | `nextStepNote` | null / [NoteView](DTO-Sozlugu.md#noteview) | evet | — | İşe dönüş için seçilmiş NextStep notu; yoksa null. |
+| `followUpStepNote` | null / [NoteView](DTO-Sozlugu.md#noteview) | evet | — | İşe dönüş için görev ve alt görevlerinde UpdatedAt/Id sırasıyla seçilmiş en son silinmemiş FollowUpStep notu; yoksa null. |
 | `lastCompletion` | null / [LastCompletionContext](DTO-Sozlugu.md#lastcompletioncontext) | evet | — | Gerçek en son tamamlanan alt adım ve olay sırası. |
 | `suggestedStep` | null / [TaskView](DTO-Sozlugu.md#taskview) | evet | — | Backendin önerdiği uygun küçük görev; kendiliğinden başlatılmaz. |
 | `openDirectTaskCount` | integer\|string (int32) | evet | pattern="^-?(?:0\|[1-9]\\d*)$" | Dönüş bağlamındaki açık bağımsız iş sayısı. |
@@ -2926,7 +2938,7 @@ Değerler: `Pending`, `InProgress`, `Paused`, `Completed`, `Deferred`, `Skipped`
 
 | Alan | Tip / null | Required | Şema sınırı / default | Anlam |
 | --- | --- | --- | --- | --- |
-| `calmView` | boolean | hayır | default=false | UI-R3 sakin görünüm: sayılar, süre farkları ve animasyon gizlenir; işlevler sürer (varsayılan kapalı). |
+| `calmView` | boolean | hayır | default=false | UI-R3 zamansız görünüm: sayılar, süre farkları ve animasyon gizlenir; işlevler sürer (varsayılan kapalı). |
 | `dayBar` | boolean | hayır | default=true | UI-R3 gün çubuğu gösterilsin mi (varsayılan açık). |
 | `calibrationHints` | boolean | hayır | default=true | UI-R3: tahmin kalibrasyon ipuçları gösterilsin mi (varsayılan açık). |
 | `nudges` | boolean | hayır | default=true | UI-R3 uygulama içi dürtmeler (geçiş ve hiperodak) gösterilsin mi (varsayılan açık). |
@@ -3075,6 +3087,7 @@ Değerler: `NoEstimate`, `NeedsEstimateExtension`, `TaskInactive`, `DependencyBl
 | `profileVersion` | integer\|string (int64) | hayır | pattern="^-?(?:0\|[1-9]\\d*)$"; default=1 | Profil yazılarının beklenen users sürümü; ad/fotoğraf değişiminde artar. Geç eski me yanıtı daha yeni sürümü ezmez. |
 | `photoVersion` | null\|string (uuid) | hayır | — | Fotoğraf yoksa null; varsa fotoğraf yükleme niyetinin opak UUID sürümü. Yalnız aynı owner /api/account/profile/photo?version= üzerinden okunur; Cloudinary adresi veya asset kimliği değildir. |
 | `googlePictureUrl` | null\|string | hayır | — | İsteğe bağlı harici profil fotoğrafı URL’si; yalnız HTTPS googleusercontent kökenlidir. Özel yüklenen fotoğraf (photoVersion) önceliklidir, kullanıcı fotoğrafı sildiğinde Google fallback de kalıcı olarak temizlenir. |
+| `createdAt` | null\|string (date-time) | hayır | — | Hesabın açılış anı. İstemci yeni üye karşılamasını yalnız açılıştan sonraki 7 gün gösterir; null/eksikse hesap yeni sayılmaz. |
 
 ## UtcWindow
 

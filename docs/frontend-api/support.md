@@ -1,6 +1,6 @@
 # Notlar ve DEHB destekleri
 
-Notlar kütüphanesi: kullanıcı kategorileri (renk, sıra, çubuk/sabit, kaldır/geri getir), Short/Detailed/Toggle gösterimi ve başlık. Notlar ekranı General, gün notu alanı Daily oluşturur. Task/NextStep gerçek görev gerektirir. NextStep not listelerine girmez. Work bağlamı owner ve task ile uyuşmalıdır; genel focus’a uydurma task atanmaz. Convert key + version ile aynı notu ikinci task’a çoğaltmaz. Return-context gerçek son segment/not/completion ve uygun küçük adımdan gelir, veri yoksa null’dır. Critical1..3/energy isteğe bağlı yumuşak desteklerdir; SupportEnabled false quick-start/rescue’yu kapatabilir. Quick-start gerçek focus altyapısında5dk hedeftir. Rescue Preview/Auto tercihini izler. End-preparation salt okur; carry/pool seçimini ayrı komut yapın. [Ayrıntı](../support-tools.md).
+Notlar kütüphanesi: kullanıcı kategorileri (renk, sıra, çubuk/sabit, kaldır/geri getir), Short/Detailed/Toggle gösterimi ve başlık. Notlar ekranı General, gün notu alanı Daily oluşturur. Task/NextStep/FollowUpStep gerçek görev gerektirir. NextStep (İlk adım) ve FollowUpStep (Sonraki adım) varsayılan not listelerine girmez; kind ile açıkça istenir. Gün Planlama glance ipuçları ilk adım, sonraki adım ve Task notunu ayrı alanlarda döndürür. Work bağlamı owner ve task ile uyuşmalıdır; genel focus’a uydurma task atanmaz. Convert key + version ile aynı notu ikinci task’a çoğaltmaz. Return-context gerçek son segment/not/completion ve uygun küçük adımdan gelir, veri yoksa null’dır. Critical1..3/energy isteğe bağlı yumuşak desteklerdir; SupportEnabled false quick-start/rescue’yu kapatabilir. Quick-start gerçek focus altyapısında5dk hedeftir. Rescue Preview/Auto tercihini izler. End-preparation salt okur; carry/pool seçimini ayrı komut yapın. [Ayrıntı](../support-tools.md).
 
 [Ana rehber](../Frontend%20API%20Rehberi.md) · [DTO sözlüğü](DTO-Sozlugu.md) · [Hata kodları](Hata-Kodlari.md) · [Koşullar ve state akışları](Entegrasyon-Kurallari.md) · [Plan mesajları](Plan-Mesajlari.md) · [İşlem bazlı tekrar politikası](Islem-Politikalari.md)
 
@@ -406,7 +406,7 @@ Content-Type: application/json
 
 **Tekrar gönderim:** Okuma çağrısı; sınırlı ağ retry yapılabilir. Focus current/detail hedef/mola değerlendirmesi yapabilir; no-store kullanın.
 
-**Ek entegrasyon kuralı:** NextStep notları kind=NextStep istenmedikçe sayım/sayfalama öncesinde dışlanır (Gün Planlama sonraki adımı ayrı okur). categoryId tek kategori (kaldırılmış dahil), taskLinked=true göreve bağlı notlar (görev başlığına göre sıralı), excludePinned=true etkin ve Tümü'nde sabit kategorilerin notlarını dışlar. search başlık+metinde Türkçe büyük/küçük harf duyarsız, en çok200karakter. Takvim ve Gün Planlama gün notlarını kind=Daily ve date ile aynı kaynaktan okur.
+**Ek entegrasyon kuralı:** NextStep (İlk adım) ve FollowUpStep (Sonraki adım) notları açıkça kind=NextStep veya kind=FollowUpStep istenmedikçe sayım/sayfalama öncesinde dışlanır. Gün Planlama bu iki adımı ve Task türü görev notunu glance hints içinde ayrı okur. categoryId tek kategori (kaldırılmış dahil), taskLinked=true göreve bağlı notlar (görev başlığına göre sıralı), excludePinned=true etkin ve Tümü'nde sabit kategorilerin notlarını dışlar. search başlık+metinde Türkçe büyük/küçük harf duyarsız, en çok200karakter. Takvim ve Gün Planlama gün notlarını kind=Daily ve date ile aynı kaynaktan okur.
 
 | Parametre | Yer | Zorunlu | Tip / sınır |
 | --- | --- | --- | --- |
@@ -1336,6 +1336,25 @@ Authorization: Bearer <APPLICATION_JWT>
     "taskTitle": "örnek"
   },
   "nextStepNote": {
+    "id": "11111111-1111-4111-8111-111111111111",
+    "kind": "Task",
+    "text": "Bir sonraki küçük adım",
+    "taskId": "11111111-1111-4111-8111-111111111111",
+    "workSessionId": "11111111-1111-4111-8111-111111111111",
+    "localDate": "2026-10-16",
+    "timeZoneId": "Europe/Istanbul",
+    "dueAt": "2026-10-16T06:00:00Z",
+    "createdAt": "2026-10-16T06:00:00Z",
+    "updatedAt": "2026-10-16T06:00:00Z",
+    "deletedAt": "2026-10-16T06:00:00Z",
+    "convertedTaskId": "11111111-1111-4111-8111-111111111111",
+    "version": 1,
+    "title": "Raporu yaz",
+    "categoryId": "11111111-1111-4111-8111-111111111111",
+    "display": "Short",
+    "taskTitle": "örnek"
+  },
+  "followUpStepNote": {
     "id": "11111111-1111-4111-8111-111111111111",
     "kind": "Task",
     "text": "Bir sonraki küçük adım",

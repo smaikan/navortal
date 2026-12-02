@@ -14,7 +14,7 @@ Yalnız title ile task oluşturulur; tahmin null kalabilir. PUT task alan belges
 
 **Ek entegrasyon kuralı:** excludeRecurring varsayılan false; true olduğunda aynı owner recurrence occurrence kaydına bağlı görevler sayım/sayfalama öncesinde dışlanır. Şablon kapalı veya görev tamamlanmış olsa da köken bağı sürer. Görevler ekranı true kullanır; gün planı, rutin, görev ayrıntısı ve seçicilerin varsayılan okumaları değişmez. Çocuk özetleri tüm domain alt ağacını anlatmayı sürdürür.
 
-**Ek entegrasyon kuralı:** orderBy: CreatedDesc/Title/Priority/Deadline/CompletedDesc (UI-R2: tamamlananlar en yeni önce). Silinmiş görevler includeArchived ile de dönmez. assignedOn=YYYY-MM-DD kendi atanmış aralığı o günü kapsayan görevleri döndürür (kapsayıcılar dahil; çocuklardan türeyen aralık bu filtreye girmez). Search literal case-insensitive başlık alt dizisi, en çok200karakter; %/_ joker değildir. isPlanned verilirse from/to pozitif ve en çok366gün zorunlu; yalnız now sonrası Planned Work kesişimi aranır. from/to tek başına deadline veya create filtresi değildir.
+**Ek entegrasyon kuralı:** orderBy: CreatedDesc/Title/Priority/Deadline/CompletedDesc (UI-R2: tamamlananlar en yeni önce). Silinmiş görevler includeArchived ile de dönmez. excludeParents varsayılan false; true olduğunda aktif (silinmemiş ve arşivlenmemiş) alt görevi bulunan ana görevler sayım ve sayfalama öncesinde dışlanır, yalnız yaprak ve tekil görevler kalır. assignedOn=YYYY-MM-DD kendi atanmış aralığı o günü kapsayan görevleri döndürür (kapsayıcılar dahil; çocuklardan türeyen aralık bu filtreye girmez). Search literal case-insensitive başlık alt dizisi, en çok200karakter; %/_ joker değildir. isPlanned verilirse from/to pozitif ve en çok366gün zorunlu; yalnız now sonrası Planned Work kesişimi aranır. from/to tek başına deadline veya create filtresi değildir.
 
 | Parametre | Yer | Zorunlu | Tip / sınır |
 | --- | --- | --- | --- |
@@ -40,6 +40,7 @@ Yalnız title ile task oluşturulur; tahmin null kalabilir. PUT task alan belges
 | `maxEstimateSeconds` | query | hayır | integer\|string (int64); pattern="^-?(?:0\|[1-9]\\d*)$" |
 | `dateFrom` | query | hayır | string (date); — |
 | `dateTo` | query | hayır | string (date); — |
+| `excludeParents` | query | hayır | boolean; default=false |
 
 **Request body:** yok.
 

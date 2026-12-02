@@ -1,8 +1,8 @@
 {
-  "openApiOperations": 235,
-  "concreteOperations": 240,
-  "schemas": 327,
-  "sourceSha256": "411adffe7468feb720bc449e96a6ea8f8e2fb0c997790583f3003c78c2d32b33",
+  "openApiOperations": 236,
+  "concreteOperations": 241,
+  "schemas": 328,
+  "sourceSha256": "39b5ec8c62f69e2e748f63e5687ed6a25cd6c5b70df2e242fe315997611b1112",
   "operations": [
     {
       "method": "GET",
@@ -128,6 +128,17 @@
       "method": "POST",
       "openApiPath": "/api/auth/change-password",
       "path": "/api/auth/change-password",
+      "authRequired": true,
+      "idempotencyKeyRequired": false,
+      "maxKeyLength": null,
+      "bodyVersionFields": [],
+      "retryPolicy": "no-automatic-write-retry",
+      "contract": "frontend-api/auth.md"
+    },
+    {
+      "method": "POST",
+      "openApiPath": "/api/auth/delete-account",
+      "path": "/api/auth/delete-account",
       "authRequired": true,
       "idempotencyKeyRequired": false,
       "maxKeyLength": null,

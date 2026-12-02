@@ -140,6 +140,8 @@ Content-Type: application/json
 
 **Tekrar gönderim:** Okuma çağrısı; sınırlı ağ retry yapılabilir. Focus current/detail hedef/mola değerlendirmesi yapabilir; no-store kullanın.
 
+**Ek entegrasyon kuralı:** Glance hints içindeki nextStep İlk adım (NextStep), followUpStep Sonraki adım (FollowUpStep), note görev notudur (Task). Her alan {noteId, text} veya null; en son silinmemiş not CreatedAt/Id ile seçilir. Görev notu metni kırpılmaz (en çok 10000 karakter). Notlar görev sayısından bağımsız tek sorguda toplu okunur.
+
 | Parametre | Yer | Zorunlu | Tip / sınır |
 | --- | --- | --- | --- |
 | `date` | path | evet | string (date); — |
@@ -357,6 +359,8 @@ Content-Type: application/json
 **Amaç/koşul:** Owner kapsamı JWT sub’tan gelir. Sayfalı yanıtta Total bütün sorgudur, Items yalnız bu sayfadır. Kaynağın null/boş durumunu DTO ve modül sözleşmesine göre gösterin.
 
 **Tekrar gönderim:** Okuma çağrısı; sınırlı ağ retry yapılabilir. Focus current/detail hedef/mola değerlendirmesi yapabilir; no-store kullanın.
+
+**Ek entegrasyon kuralı:** Glance hints içindeki nextStep İlk adım (NextStep), followUpStep Sonraki adım (FollowUpStep), note görev notudur (Task). Her alan {noteId, text} veya null; en son silinmemiş not CreatedAt/Id ile seçilir. Görev notu metni kırpılmaz (en çok 10000 karakter). Notlar görev sayısından bağımsız tek sorguda toplu okunur.
 
 **Ek entegrasyon kuralı:** DayOverview aynı owner snapshot içinde gün metadata, bağımsız saatli/saatsiz ilk sayfalar, bütün gün glance toplamları ve küçük destek durumunu döndürür. Limitler1..100, offset0..100000; eksik sayfa tam gün toplamı yerine kullanılamaz. WindowStartsAt/EndsAt frozen zone içindir; read günlük plan yaratmaz. Versions yalnız planning/notes/specialDays kapsamındadır. Standart mutation id/version alanları korunur; yeni yazma endpointi değildir.
 

@@ -42,20 +42,20 @@ EXTRA_FIELD_NOTES = {
     'browserFamily': 'Kaba tarayıcı ailesi (Chrome/Firefox/Safari/Edge/Other); ham User-Agent saklanmaz.',
     'buildId': 'Hatanın görüldüğü UI derleme kimliği; sır içermez, sunucuda maskelenir.',
     'calibrationHints': 'UI-R3: tahmin kalibrasyon ipuçları gösterilsin mi (varsayılan açık).',
-    'calmView': 'UI-R3 sakin görünüm: sayılar, süre farkları ve animasyon gizlenir; işlevler sürer (varsayılan kapalı).',
+    'calmView': 'UI-R3 zamansız görünüm: sayılar, süre farkları ve animasyon gizlenir; işlevler sürer (varsayılan kapalı).',
     'completedItemCount': 'Günün biten plan öğesi sayısı; gece yarısını geçen bloğun parçaları tek öğe sayılır.',
     'dayBar': 'UI-R3 gün çubuğu gösterilsin mi (varsayılan açık).',
     'dayItemAfter': 'Saatsiz gün öğesinin değişiklik sonrası anlık görüntüsü; saatli değişiklikte null.',
     'dayItemBefore': 'Saatsiz gün öğesinin değişiklik öncesi anlık görüntüsü; ekleme veya saatli değişiklikte null.',
     'dayItemId': 'Değişikliğin hedefi olan saatsiz gün öğesi; saatli blok değişikliğinde null (tam olarak biri dolu).',
     'detail': 'Problem ayrıntısı; kullanıcıya gösterilecek sakin metin değildir.',
-    'hints': 'Plandaki açık görev başına efor ihtiyacı ve en son silinmemiş ilk adım notu.',
+    'hints': 'Plandaki açık görev başına efor, öncelik, ilk adım, sonraki adım ve görev notu; bütün notlar tek toplu sorguda okunur.',
     'instance': 'Problem örneğinin yolu; kimlik veya sır içermez.',
     'medianRatio': 'Gerçek ÷ tahmin oranlarının medyanı; 5 örnekten az ise null.',
     'minimumSamples': 'Oranların gösterilmesi için gereken en az örnek (5).',
     'month': 'Ay 1–12.',
     'nextOccurrence': 'Bugünden itibaren bir yıl içindeki ilk oluşum; geçmiş tek seferlik günde null.',
-    'nextStep': 'Görevin en son silinmemiş NextStep notu (id + metin) veya null.',
+    'nextStep': 'İlk adım: görevin oluşturulma zamanı ve kimliğe göre en son silinmemiş NextStep notu (noteId + tam metin) veya null.',
     'nonWorking': 'Çalışma dışı: o günün çalışma saatleri boşalır, açık tarih istisnası kazanır; plan değişmez.',
     'nudges': 'UI-R3 uygulama içi dürtmeler (geçiş ve hiperodak) gösterilsin mi (varsayılan açık).',
     'openItemCount': 'Günün açık plan öğesi sayısı (saatli + saatsiz).',
@@ -267,6 +267,7 @@ EXTRA_FIELD_NOTES = {
     'lastWork': 'Gerçekte son çalışılan görev/segment bağlamı; nullsa veri yok.',
     'lastCompletion': 'Gerçek en son tamamlanan alt adım ve olay sırası.',
     'lastNote': 'Geri dönüş bağlamındaki son not; yoksa null.',
+    'followUpStepNote': 'İşe dönüş için görev ve alt görevlerinde UpdatedAt/Id sırasıyla seçilmiş en son silinmemiş FollowUpStep notu; yoksa null.',
     'nextStepNote': 'İşe dönüş için seçilmiş NextStep notu; yoksa null.',
     'suggestedStep': 'Backendin önerdiği uygun küçük görev; kendiliğinden başlatılmaz.',
     'openDirectTaskCount': 'Dönüş bağlamındaki açık bağımsız iş sayısı.',
@@ -442,6 +443,10 @@ SCHEMA_FIELD_NOTES = {
         'idToken': 'Aynı hesaba bağlı Google sub için taze doğrulama kanıtı; tarayıcıda Google challenge cookie/nonce ile eşleşir. URL, log veya storage alanına yazılmaz.',
         'newPassword': 'Hesabın ilk parolası; en az6 karakter, trim veya ek karmaşıklık yoktur. Mevcut parola varsa409; eski oturumlar/reset bağlantıları iptal edilip yeni HttpOnly cookie verilir.',
     },
+    'DeleteAccountRequest': {
+        'expectedUserId': 'me ile doğrulanmış hesap kimliği; oturum sahibiyle eşleşmezse409 account_changed. Yazı hedefini seçmez.',
+        'password': 'Silme onayı olan hesap parolası; sunucudaki hash ile doğrulanır, hatalıysa400 current_password_invalid. Trim edilmez. Sırdır, log/URL/storage alanına yazılmaz.',
+    },
     'ChangePasswordRequest': {
         'expectedUserId': 'me ile doğrulanmış hesap kimliği; oturum sahibiyle eşleşmezse409 account_changed. Yazı hedefini seçmez.',
         'currentPassword': 'Mevcut parola; sunucudaki hash ile doğrulanır, hatalıysa400 current_password_invalid. Sırdır, log/URL/storage alanına yazılmaz.',
@@ -463,13 +468,14 @@ SCHEMA_FIELD_NOTES = {
     'ProfileVersionRequest': {'expectedUserId': 'İstemcinin me ile doğruladığı hesap kimliği; JWT sahibiyle eşleşmezse404. Yazı hedefini seçmez, cookie değişimi yarışını engeller.'},
     'UpdateProfileRequest': {'expectedUserId': 'İstemcinin me ile doğruladığı hesap kimliği; JWT sahibiyle eşleşmezse404.'},
     'UploadProfilePhotoRequest': {'uploadId': 'Her yeni kullanıcı niyeti için rastgele UUID; belirsiz yanıt GET user.photoVersion ile uzlaştırılır. Cloudinary asset kimliği değildir.', 'contentBase64': 'En fazla2MiB JPEG/PNG/WebP dosyasının saf base64 içeriği; data URL öneki yok. Azami2796204 karakter; gerçek byte imzası da denetlenir.'},
-    'UserSummary': {'profileVersion': 'Profil yazılarının beklenen users sürümü; ad/fotoğraf değişiminde artar. Geç eski me yanıtı daha yeni sürümü ezmez.', 'photoVersion': 'Fotoğraf yoksa null; varsa fotoğraf yükleme niyetinin opak UUID sürümü. Yalnız aynı owner /api/account/profile/photo?version= üzerinden okunur; Cloudinary adresi veya asset kimliği değildir.', 'googlePictureUrl': 'İsteğe bağlı harici profil fotoğrafı URL’si; yalnız HTTPS googleusercontent kökenlidir. Özel yüklenen fotoğraf (photoVersion) önceliklidir, kullanıcı fotoğrafı sildiğinde Google fallback de kalıcı olarak temizlenir.'},
+    'UserSummary': {'createdAt': 'Hesabın açılış anı. İstemci yeni üye karşılamasını yalnız açılıştan sonraki 7 gün gösterir; null/eksikse hesap yeni sayılmaz.', 'profileVersion': 'Profil yazılarının beklenen users sürümü; ad/fotoğraf değişiminde artar. Geç eski me yanıtı daha yeni sürümü ezmez.', 'photoVersion': 'Fotoğraf yoksa null; varsa fotoğraf yükleme niyetinin opak UUID sürümü. Yalnız aynı owner /api/account/profile/photo?version= üzerinden okunur; Cloudinary adresi veya asset kimliği değildir.', 'googlePictureUrl': 'İsteğe bağlı harici profil fotoğrafı URL’si; yalnız HTTPS googleusercontent kökenlidir. Özel yüklenen fotoğraf (photoVersion) önceliklidir, kullanıcı fotoğrafı sildiğinde Google fallback de kalıcı olarak temizlenir.'},
     'GoogleAuthConfigView': {'enabled': 'Sunucuda Google kimlik doğrulamasının açık olup olmadığı (Google.Enabled).', 'clientId': 'Google Identity Services Web istemci kimliği (Google.ClientId); kapalıysa boş.', 'nonce': 'Kısa ömürlü tarayıcı doğrulama nonce değeri; etkin olduğunda HttpOnly challenge cookie ile eşleşir.'},
     'GoogleRequest': {'idToken': 'Google Identity Services tarafından sağlanan doğrulanmış ID token kanıtı.'},
     'GoogleLoginRequest': {'idToken': 'Google Identity Services tarafından sağlanan doğrulanmış ID token kanıtı.'},
     'GoogleLinkRequest': {'idToken': 'Mevcut oturuma bağlanacak Google hesabına ait doğrulanmış ID token.', 'expectedUserId': 'me ile doğrulanmış hesap kimliği; oturum sahibiyle eşleşmezse 404/409, başka kullanıcı bağlanamaz.'},
-    'NoteView': {'title': 'Yalnız Detailed/Toggle notta zorunlu, 1–200 karakter, trim edilir; Short notta null olmalıdır.', 'categoryId': 'Owner not kategorisi; null kategorisiz. Yazmada etkin kategori gerekir; kaldırılmış kategorideki notlar bağını korur.', 'display': 'Short tek metin; Detailed listede başlık + pencere; Toggle listede başlık + yerinde açılan içerik. NextStep yalnız Short.', 'taskTitle': 'Bağlı görevin güncel başlığı aynı okumada; görev yoksa null. Görev kopyası değildir.'},
-    'NoteFields': {'title': 'Yalnız Detailed/Toggle notta zorunlu, 1–200 karakter, trim edilir; Short notta null olmalıdır.', 'categoryId': 'Owner not kategorisi; null kategorisiz. Yazmada etkin kategori gerekir; kaldırılmış kategorideki notlar bağını korur.', 'display': 'Short tek metin; Detailed listede başlık + pencere; Toggle listede başlık + yerinde açılan içerik. NextStep yalnız Short.'},
+    'DayGlanceHint': {'followUpStep': 'Sonraki adım: görevin CreatedAt/Id sırasıyla en son silinmemiş FollowUpStep notu; {noteId, text} veya null. Tam metin döner.', 'note': 'Görevin CreatedAt/Id sırasıyla en son silinmemiş Task türü notu; {noteId, text} veya null. Metin kırpılmaz, kayıtlı tam içerik döner (en çok 10000 karakter).'},
+    'NoteView': {'title': 'Yalnız Detailed/Toggle notta zorunlu, 1–200 karakter, trim edilir; Short notta null olmalıdır.', 'categoryId': 'Owner not kategorisi; null kategorisiz. Yazmada etkin kategori gerekir; kaldırılmış kategorideki notlar bağını korur.', 'display': 'Short tek metin; Detailed listede başlık + pencere; Toggle listede başlık + yerinde açılan içerik. NextStep ve FollowUpStep yalnız Short ve kategorisiz; ikisi de görev bağlamı gerektirir.', 'taskTitle': 'Bağlı görevin güncel başlığı aynı okumada; görev yoksa null. Görev kopyası değildir.'},
+    'NoteFields': {'title': 'Yalnız Detailed/Toggle notta zorunlu, 1–200 karakter, trim edilir; Short notta null olmalıdır.', 'categoryId': 'Owner not kategorisi; null kategorisiz. Yazmada etkin kategori gerekir; kaldırılmış kategorideki notlar bağını korur.', 'display': 'Short tek metin; Detailed listede başlık + pencere; Toggle listede başlık + yerinde açılan içerik. NextStep ve FollowUpStep yalnız Short ve kategorisiz; ikisi de görev bağlamı gerektirir.'},
     'EditNoteRequest': {'display': 'Null/verilmezse başlık, kategori ve gösterim aynen kalır (yalnız metin/tarih düzenleme). Değer verilirse title ve categoryId birlikte yeniden yazılır.', 'title': 'display verildiğinde: Detailed/Toggle için 1–200, Short için null.', 'categoryId': 'display verildiğinde yeni değerdir; null kategoriyi kaldırır. Değişmeyen kaldırılmış kategori kabul edilir, yeni kategori etkin olmalıdır.'},
     'NoteCategoryView': {'name': 'Owner içinde etkin kategoriler arasında Türkçe büyük/küçük harf duyarsız benzersiz, 1–40 karakter.', 'color': 'Yedi renk anahtarından biri (Gri, Mavi, Turkuaz, Yeşil, Kırmızı, Pembe, Mor); gerçek renk istemcinin tema tokenıdır.', 'showInBar': 'Notlar üst çubuğunda düğme olarak gösterilir; false olanlar Diğer menüsündedir.', 'pinInAll': 'Tümü görünümünde bu kategorinin notları en üstte ayrı bölümdedir.', 'viewMode': 'Kategori görünümünün kayıtlı Kartlar/Liste tercihi.', 'removedAt': 'Doluysa kategori kaldırılmıştır: seçicide ve çubukta yoktur, notları bağını korur; restore ile döner.'},
     'NoteCategoryFields': {'name': '1–40 karakter, trim edilir; etkin kategoriler arasında benzersiz.', 'color': 'Yedi renk anahtarından biri (Gri, Mavi, Turkuaz, Yeşil, Kırmızı, Pembe, Mor).', 'showInBar': 'Varsayılan true.', 'pinInAll': 'Varsayılan false.'},
@@ -578,6 +584,8 @@ def operation_notes(method, path):
         return ['Harici ve mobil istemciler için Bearer uyumluluk ucu. Doğrulanmış idToken ile JWT AccessToken ve UserSummary döner; tarayıcı /api/auth/session/google kullanır. Google kapalıysa 503 döner.']
     if method == 'POST' and path == '/api/auth/set-password':
         return ['Google ile açılmış, henüz parolası olmayan hesap için ilk parola oluşturur. expectedUserId oturum sahibiyle eşleşir; idToken sub aynı hesaba önceden bağlı Google kimliği olmalıdır, e-posta eşleşmesi yeterli değildir. Tarayıcıda taze Google challenge cookie/nonce zorunludur. Geçersiz kanıt 400 döner ve mevcut oturumu kapatmaz. Google kapalıysa 503, parola varsa 409 password_already_set döner. En az6 karakter parola trim edilmez. Hash/version, reset kodu iptali, eski oturumların kapanması ve yeni oturum tek transaction içindedir. Yanıt yalnız UserSummary; yeni JWT HttpOnly cookie içindedir. Google bağlantısı korunur; artık iki giriş yöntemi kullanılabilir. Cookie CSRF/Origin ve auth rate limit uygulanır. Otomatik yazım retry yok; belirsiz sonuçta yeni parolayla giriş yap.']
+    if method == 'POST' and path == '/api/auth/delete-account':
+        return ['Hesabı ve hesaba ait bütün verileri tek transaction içinde kalıcı olarak siler; geri alma yoktur. expectedUserId ve mevcut parola doğrulanır. Yanlış parola400 current_password_invalid, parolasız Google hesabı409 password_required (önce /api/auth/set-password), eşleşmeyen hesap409 account_changed, doğrulama ile silme arasında parola/oturum değişirse409 credentials_changed; hata durumunda hiçbir şey silinmez. Başarı204: oturum cookie silinir, bütün cookie/Bearer kopyaları401 olur, e-posta yeniden kayıt olabilir. Aynı telefonu daha önce kullanan başka hesabın teslim geçmişi korunur; o kurulum kaydı token ve cihaz bilgisi temizlenmiş, pasif olarak o hesaba kalır. Profil fotoğrafı sağlayıcıdan silinmeye çalışılır; sağlayıcı hatası silmeyi geri almaz, sunucu uyarı logu yazar. Cookie CSRF/Origin ve auth rate limit geçerlidir. Key/otomatik retry yok; belirsiz sonuçta GET me401 ise hesap veya oturum artık yoktur, giriş denemesiyle doğrulayın.']
     if method == 'POST' and path == '/api/auth/change-password':
         return ['Mevcut parola ve expectedUserId doğrulanır. En az6 karakter yeni parola trim edilmez; mevcut paroladan farklıdır. Hash/version, reset bağlantıları, bütün eski sid iptalleri ve yeni sid tek transaction içindedir. Response yalnız UserSummary; yeni JWT HttpOnly cookie içindedir. Eski cookie/Bearer kopyaları ve diğer cihazlar kapanır. Cookie CSRF/Origin ve auth rate limit geçerlidir. Key/otomatik retry yok; belirsiz sonuçta yeni parolayla giriş yap. GET me parola değişikliğini kanıtlamaz.']
     if path.startswith('/api/analytics/recurrences'):
@@ -591,8 +599,10 @@ def operation_notes(method, path):
     if path == '/api/day-items/{id}/time':
         return ['UI-R4: version ve expectedPlanningVersion; start null olabilir, end varsa start gerekli ve pozitif en çok24saat. Başlangıç öğenin kayıtlı gününde; saat dilimi gün planından. Acil day itemda end dolabilir ve overlap reddi yoktur; normal tam aralık mevcut schedules dönüşümünü kullanır. Key yok; belirsiz yazı tekrarlanmaz.']
     notes = []
+    if method == 'GET' and (path.endswith('/glance') or path.endswith('/overview')) and path.startswith('/api/daily-plans/'):
+        notes.append('Glance hints içindeki nextStep İlk adım (NextStep), followUpStep Sonraki adım (FollowUpStep), note görev notudur (Task). Her alan {noteId, text} veya null; en son silinmemiş not CreatedAt/Id ile seçilir. Görev notu metni kırpılmaz (en çok 10000 karakter). Notlar görev sayısından bağımsız tek sorguda toplu okunur.')
     if method == 'GET' and path == '/api/notes':
-        notes.append('NextStep notları kind=NextStep istenmedikçe sayım/sayfalama öncesinde dışlanır (Gün Planlama sonraki adımı ayrı okur). categoryId tek kategori (kaldırılmış dahil), taskLinked=true göreve bağlı notlar (görev başlığına göre sıralı), excludePinned=true etkin ve Tümü\'nde sabit kategorilerin notlarını dışlar. search başlık+metinde Türkçe büyük/küçük harf duyarsız, en çok200karakter. Takvim ve Gün Planlama gün notlarını kind=Daily ve date ile aynı kaynaktan okur.')
+        notes.append('NextStep (İlk adım) ve FollowUpStep (Sonraki adım) notları açıkça kind=NextStep veya kind=FollowUpStep istenmedikçe sayım/sayfalama öncesinde dışlanır. Gün Planlama bu iki adımı ve Task türü görev notunu glance hints içinde ayrı okur. categoryId tek kategori (kaldırılmış dahil), taskLinked=true göreve bağlı notlar (görev başlığına göre sıralı), excludePinned=true etkin ve Tümü\'nde sabit kategorilerin notlarını dışlar. search başlık+metinde Türkçe büyük/küçük harf duyarsız, en çok200karakter. Takvim ve Gün Planlama gün notlarını kind=Daily ve date ile aynı kaynaktan okur.')
     if method == 'POST' and path == '/api/notes':
         notes.append('Daily notta localDate zorunludur, taskId ve workSessionId boş kalır. Diğer türlerde localDate boş kalır. Daily için categoryId boşsa Gün Notları kategorisi kullanılır. Kategori eksikse notla aynı işlemde eklenir. Otomatik ekleme manuel kategori sınırından bağımsızdır. Gün notu eklemek plan oluşturmaz.')
     if path.startswith('/api/note-categories') or path == '/api/notes/view-modes':
@@ -616,7 +626,7 @@ def operation_notes(method, path):
     if method == 'GET' and path == '/api/tasks/{id}/ancestors':
         notes.append('Yakından uzağa üst görev yolu; başlangıç görevi hariç. limit varsayılan16,1..100; sınırsız mantıksal derinliğin açık sayfalı okuması. nextCursor null bitiştir; imleç owner/task/planningVersion/offset ve HMAC ile doğrulanır. Değişmiş planning sürümünde409 ancestor_cursor_stale ile baştan oku; bozuk/yabancı imleç400. Owner filtreli recursive SQL, döngü güvenliği; SQL komut sayısı derinlikle artmaz fakat traversal satır/CPU maliyeti ücretsiz değildir.')
     if method == 'GET' and path == '/api/tasks':
-        notes.append('orderBy: CreatedDesc/Title/Priority/Deadline/CompletedDesc (UI-R2: tamamlananlar en yeni önce). Silinmiş görevler includeArchived ile de dönmez. assignedOn=YYYY-MM-DD kendi atanmış aralığı o günü kapsayan görevleri döndürür (kapsayıcılar dahil; çocuklardan türeyen aralık bu filtreye girmez). Search literal case-insensitive başlık alt dizisi, en çok200karakter; %/_ joker değildir. isPlanned verilirse from/to pozitif ve en çok366gün zorunlu; yalnız now sonrası Planned Work kesişimi aranır. from/to tek başına deadline veya create filtresi değildir.')
+        notes.append('orderBy: CreatedDesc/Title/Priority/Deadline/CompletedDesc (UI-R2: tamamlananlar en yeni önce). Silinmiş görevler includeArchived ile de dönmez. excludeParents varsayılan false; true olduğunda aktif (silinmemiş ve arşivlenmemiş) alt görevi bulunan ana görevler sayım ve sayfalama öncesinde dışlanır, yalnız yaprak ve tekil görevler kalır. assignedOn=YYYY-MM-DD kendi atanmış aralığı o günü kapsayan görevleri döndürür (kapsayıcılar dahil; çocuklardan türeyen aralık bu filtreye girmez). Search literal case-insensitive başlık alt dizisi, en çok200karakter; %/_ joker değildir. isPlanned verilirse from/to pozitif ve en çok366gün zorunlu; yalnız now sonrası Planned Work kesişimi aranır. from/to tek başına deadline veya create filtresi değildir.')
     if path == '/api/work-sessions/current':
         notes.append('ActiveSession yalnız Running kaydıdır. Paused oturum varken null dönebilir; sync.workSessionId veya state=Paused listesi üzerinden geri yükleyin.')
     if path == '/api/work-sessions/start':

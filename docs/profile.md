@@ -13,3 +13,14 @@ Fotoğraf yenilenince/kaldırılınca önce DB bağı CAS ile değiştirilir, so
 Yerel anahtarlar yalnız ignore edilen `API/.local/cloudinary.env` dosyasındadır. Launcher beyaz listeli `Cloudinary__Enabled/CloudName/ApiKey/ApiSecret` alanlarını literal olarak process environment'a alır, dosyayı çalıştırmaz veya loglamaz. Dosya OS erişimi mevcut kullanıcı ve SYSTEM ile sınırlandırılmıştır; `.gitignore`/Docker context dışında kalır. `.env.example` boş yer tutucudur. Production'da secret manager/enjekte edilen environment kullanılmalıdır; `NEXT_PUBLIC_*` veya frontend env alanına kopyalanmaz. Sağlayıcı anahtarı döndürme/yayın yapılmadı.
 
 Gerçek tarayıcı testi için yalnız API hostlarına ignored env aktaran `UI_REAL_PROFILE=1` kullanılır. Next build/server ve Playwright istemcisine provider anahtarları verilmez. Testler yalnız rastgele sahipli DB ve sentetik resimlerle çalışır; gerçek kullanıcı fotoğrafı test fixture'ı değildir.
+
+## Hesap silme
+
+`POST /api/auth/delete-account` (`expectedUserId`, `password`) oturum sahibinin hesabını ve `UserId` taşıyan bütün satırlarını tek veritabanı işleminde kalıcı olarak siler. Parola sunucuda doğrulanır; yanlış parolada hiçbir şey silinmez. Parolasız Google hesabı önce `set-password` ile parola oluşturur. CSRF/Origin ve `auth` hız sınırı geçerlidir. İstek gövdesi loglanmaz.
+
+- Sıra `AccountDeletionStore.OwnedTables` listesindedir. `UserId` taşıyan yeni tablo bu listeye eklenmelidir; entegrasyon testi eksiği yakalar.
+- Kilit sırası diğer yazımlarla aynıdır: önce `user_planning_states`, sonra `users`.
+- `AllowAccountDeletion` migration'ı rutin tanımı tetikleyicisine yalnız işlem içi `navortal.deleting_user` ayarı satır sahibiyle eşleşince `DELETE` izni verir. Bu migration uygulanmadan rutini olan hesap silinemez (istek 500 döner, hiçbir şey silinmez).
+- Aynı telefonu daha önce başka hesap kullandıysa, onun teslim geçmişi bağlı kaldığı için `mobile_push_devices` satırı silinmez; token ve cihaz bilgisi temizlenip pasif olarak o hesaba devredilir.
+- Profil fotoğrafı işlem sonrasında sağlayıcıdan silinmeye çalışılır. Başarısız olursa API, fotoğrafın public kimliğiyle uyarı logu yazar; dosya elle kaldırılır.
+- Veritabanı yedekleri silmeden etkilenmez.

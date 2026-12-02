@@ -46,7 +46,8 @@ public sealed class ApiContractTests(DatabaseFixture fixture) : IClassFixture<Da
         foreach (var (name, values) in new[] {
             ("TaskState", Enum.GetNames<Adhd.Domain.Tasks.TaskState>()), ("TaskPriority", Enum.GetNames<Adhd.Domain.Tasks.TaskPriority>()),
             ("WorkState", Enum.GetNames<Adhd.Domain.Work.WorkState>()), ("FocusState", Enum.GetNames<Adhd.Domain.Focus.FocusState>()),
-            ("CompletionOrigin", Enum.GetNames<Adhd.Domain.Tasks.CompletionOrigin>()) })
+            ("CompletionOrigin", Enum.GetNames<Adhd.Domain.Tasks.CompletionOrigin>()),
+            ("NoteKind", Enum.GetNames<Adhd.Domain.Support.NoteKind>()) })
         {
             // Sadece enum içeren JSON Schema geçerli. Nullable enum için null üye gelebilir
             var members = schemas.GetProperty(name).GetProperty("enum").EnumerateArray().ToArray();

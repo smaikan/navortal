@@ -1,10 +1,10 @@
 {
-  "openApiOperations": 235,
-  "documentedConcreteOperations": 240,
-  "schemas": 327,
+  "openApiOperations": 236,
+  "documentedConcreteOperations": 241,
+  "schemas": 328,
   "httpExampleOperations": 0,
-  "schemaExampleOperations": 240,
-  "openApiSha256": "411adffe7468feb720bc449e96a6ea8f8e2fb0c997790583f3003c78c2d32b33",
+  "schemaExampleOperations": 241,
+  "openApiSha256": "3ad472e5cc9d56e3ddc87b7ebeb9439223047f1c4b30968658f6f3b7389a7461",
   "coverage": [
     {
       "method": "GET",
@@ -122,6 +122,17 @@
       "documentedPath": "/api/auth/change-password",
       "file": "frontend-api/auth.md",
       "successStatus": 200,
+      "exampleSource": "schema",
+      "requestBodyDocumented": true,
+      "responseBodyDocumented": true,
+      "authDocumented": true
+    },
+    {
+      "method": "POST",
+      "openApiPath": "/api/auth/delete-account",
+      "documentedPath": "/api/auth/delete-account",
+      "file": "frontend-api/auth.md",
+      "successStatus": 204,
       "exampleSource": "schema",
       "requestBodyDocumented": true,
       "responseBodyDocumented": true,

@@ -1,4 +1,4 @@
-// Generated from canonical OpenAPI SHA256 411adffe7468feb720bc449e96a6ea8f8e2fb0c997790583f3003c78c2d32b33. Do not edit.
+// Generated from canonical OpenAPI SHA256 39b5ec8c62f69e2e748f63e5687ed6a25cd6c5b70df2e242fe315997611b1112. Do not edit.
 export interface paths {
     "/api/analytics/actual": {
         parameters: {
@@ -330,6 +330,178 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/delete-account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DeleteAccountRequest"];
+                    "text/json": components["schemas"]["DeleteAccountRequest"];
+                    "application/*+json": components["schemas"]["DeleteAccountRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Alan/domain doğrulama hatası; code/traceId, alan hatalarında errors. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number | string;
+                            detail?: null | string;
+                            instance?: null | string;
+                            code: string;
+                            traceId: string;
+                            errors?: null | {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description JWT veya giriş bilgisi gerekli/geçersiz. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number | string;
+                            detail?: null | string;
+                            instance?: null | string;
+                            code: string;
+                            traceId: string;
+                            errors?: null | {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Kaynak yok veya bu kullanıcıya ait değil. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number | string;
+                            detail?: null | string;
+                            instance?: null | string;
+                            code: string;
+                            traceId: string;
+                            errors?: null | {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Sürüm/idempotency/domain çatışması; güncel durumu okuyun. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number | string;
+                            detail?: null | string;
+                            instance?: null | string;
+                            code: string;
+                            traceId: string;
+                            errors?: null | {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Auth istek limiti; boş gövde. Süre sonunda yeniden deneyin. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Beklenmeyen hata; traceId ile takip edilir. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number | string;
+                            detail?: null | string;
+                            instance?: null | string;
+                            code: string;
+                            traceId: string;
+                            errors?: null | {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Gerekli sağlayıcı/özellik kullanılamıyor. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number | string;
+                            detail?: null | string;
+                            instance?: null | string;
+                            code: string;
+                            traceId: string;
+                            errors?: null | {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -34431,6 +34603,7 @@ export interface paths {
                     maxEstimateSeconds?: number | string;
                     dateFrom?: string;
                     dateTo?: string;
+                    excludeParents?: boolean;
                 };
                 header?: never;
                 path?: never;
@@ -40023,11 +40196,17 @@ export interface components {
             nextStep: null | components["schemas"]["DayGlanceNextStep"];
             /** @enum {unknown} */
             priority?: "Low" | "Normal" | "High" | "Urgent" | null;
+            followUpStep?: null | components["schemas"]["DayGlanceNextStep"];
+            note?: null | components["schemas"]["DayGlanceNextStep"];
         };
         DayGlanceNextStep: {
             /** Format: uuid */
             noteId: string;
             text: string;
+            /** Format: int64 */
+            version: number | string;
+            /** Format: date-time */
+            dueAt: null | string;
         };
         DayGlanceView: {
             /** Format: date */
@@ -40245,6 +40424,11 @@ export interface components {
             averageSignedDelaySeconds: null | number | string;
             /** Format: double */
             averageLateSeconds: null | number | string;
+        };
+        DeleteAccountRequest: {
+            /** Format: uuid */
+            expectedUserId: string;
+            password: string;
         };
         DependencyRequest: {
             /** Format: int64 */
@@ -40911,7 +41095,7 @@ export interface components {
             display?: components["schemas"]["NoteDisplay"];
         };
         /** @enum {unknown} */
-        NoteKind: "Task" | "Distraction" | "NextStep" | "Daily" | "General";
+        NoteKind: "Task" | "Distraction" | "NextStep" | "Daily" | "General" | "FollowUpStep";
         NotePage: {
             items: components["schemas"]["NoteView"][];
             /** Format: int32 */
@@ -41774,6 +41958,7 @@ export interface components {
             lastWork: null | components["schemas"]["LastWorkContext"];
             lastNote: null | components["schemas"]["NoteView"];
             nextStepNote: null | components["schemas"]["NoteView"];
+            followUpStepNote: null | components["schemas"]["NoteView"];
             lastCompletion: null | components["schemas"]["LastCompletionContext"];
             suggestedStep: null | components["schemas"]["TaskView"];
             /** Format: int32 */
@@ -42653,6 +42838,8 @@ export interface components {
             /** Format: uuid */
             photoVersion?: null | string;
             googlePictureUrl?: null | string;
+            /** Format: date-time */
+            createdAt?: null | string;
         };
         UtcWindow: {
             /** Format: date-time */
