@@ -77,6 +77,60 @@ public sealed class DayPlanCompletionTests(DatabaseFixture fixture) : IClassFixt
     }
 
     [Fact]
+    public async Task ReopeningCompletedDayItemReopensTaskOnceWithoutDuplicateRevision()
+    {
+        await using var app = new PlannerFactory(fixture.ConnectionString);
+        var s = await TaskScenario.User(app);
+        var task = await s.Root();
+        var item = await Add(s, task.Id, Date);
+        var completedResponse = await s.Client.PostAsJsonAsync($"/api/day-items/{item.Id}/complete", new { item.Version, completeTask = true });
+        Assert.True(completedResponse.IsSuccessStatusCode, await completedResponse.Content.ReadAsStringAsync());
+        var completed = await TaskScenario.Read<DayItemView>(completedResponse);
+        Assert.Equal(2, completed.Version);
+        Assert.Equal(TaskState.Completed, (await s.Get(task.Id)).State);
+        Assert.Contains((await TaskScenario.Read<TreePage>(await s.Client.GetAsync("/api/tasks/children?offset=0&limit=25&excludeRecurring=true&completed=true"))).Items, x => x.Id == task.Id);
+        var revisionsBeforeReopen = (await TaskScenario.Read<RevisionPage>(await s.Client.GetAsync($"/api/daily-plans/{Date:yyyy-MM-dd}/revisions?offset=0&limit=25"))).Total;
+
+        var reopenedResponse = await s.Client.PostAsJsonAsync($"/api/day-items/{completed.Id}/reopen", new { completed.Version, completeTask = true });
+        Assert.True(reopenedResponse.IsSuccessStatusCode, await reopenedResponse.Content.ReadAsStringAsync());
+        var reopened = await TaskScenario.Read<DayItemView>(reopenedResponse);
+
+        Assert.Null(reopened.CompletedAt);
+        Assert.Equal(TaskState.Pending, reopened.TaskState);
+        Assert.Equal(3, reopened.Version);
+        Assert.Equal(TaskState.Pending, (await s.Get(task.Id)).State);
+        Assert.DoesNotContain((await TaskScenario.Read<TreePage>(await s.Client.GetAsync("/api/tasks/children?offset=0&limit=25&excludeRecurring=true&completed=true"))).Items, x => x.Id == task.Id);
+        Assert.Contains((await TaskScenario.Read<TreePage>(await s.Client.GetAsync("/api/tasks/children?offset=0&limit=25&excludeRecurring=true&completed=false"))).Items, x => x.Id == task.Id);
+        Assert.DoesNotContain((await TaskScenario.Read<TaskPage>(await s.Client.GetAsync("/api/tasks?state=Completed&offset=0&limit=25&excludeRecurring=true"))).Items, x => x.Id == task.Id);
+        var revisionsAfterReopen = (await TaskScenario.Read<RevisionPage>(await s.Client.GetAsync($"/api/daily-plans/{Date:yyyy-MM-dd}/revisions?offset=0&limit=25"))).Total;
+        Assert.Equal(revisionsBeforeReopen + 1, revisionsAfterReopen);
+    }
+
+    [Fact]
+    public async Task ReopeningCompletedTimedBlockReopensTaskAndClearsCompletedLists()
+    {
+        await using var app = new PlannerFactory(fixture.ConnectionString);
+        app.Clock.Now = new(2026, 10, 15, 6, 0, 0, TimeSpan.Zero);
+        var s = await TaskScenario.User(app);
+        var task = await s.Root();
+        var block = Assert.Single((await Create(s, task.Id, app.Clock.Now.AddHours(1), app.Clock.Now.AddHours(2))).Schedules);
+        var completedResponse = await s.Client.PostAsJsonAsync($"/api/schedules/{block.Id}/complete", new { block.Version, completeTask = true });
+        Assert.True(completedResponse.IsSuccessStatusCode, await completedResponse.Content.ReadAsStringAsync());
+        var completed = Assert.Single((await TaskScenario.Read<ScheduleCompletion>(completedResponse)).Schedules);
+        Assert.Equal(TaskState.Completed, (await s.Get(task.Id)).State);
+
+        var reopenedResponse = await s.Client.PostAsJsonAsync($"/api/schedules/{completed.Id}/reopen", new { completed.Version, completeTask = true });
+        Assert.True(reopenedResponse.IsSuccessStatusCode, await reopenedResponse.Content.ReadAsStringAsync());
+        var reopened = Assert.Single((await TaskScenario.Read<ScheduleCompletion>(reopenedResponse)).Schedules);
+
+        Assert.Null(reopened.CompletedAt);
+        Assert.Equal(completed.Version + 1, reopened.Version);
+        Assert.Equal(TaskState.Pending, (await s.Get(task.Id)).State);
+        Assert.DoesNotContain((await TaskScenario.Read<TreePage>(await s.Client.GetAsync("/api/tasks/children?offset=0&limit=25&excludeRecurring=true&completed=true"))).Items, x => x.Id == task.Id);
+        Assert.Contains((await TaskScenario.Read<TreePage>(await s.Client.GetAsync("/api/tasks/children?offset=0&limit=25&excludeRecurring=true&completed=false"))).Items, x => x.Id == task.Id);
+    }
+
+    [Fact]
     public async Task LegacyPlanOnlyCompletionDoesNotCompleteTaskOrChangeOnNoOpReopen()
     {
         await using var app = new PlannerFactory(fixture.ConnectionString);

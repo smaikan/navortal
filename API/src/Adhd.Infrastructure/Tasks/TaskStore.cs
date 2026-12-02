@@ -30,6 +30,9 @@ public sealed class TaskStore(PlannerDbContext db, TimeProvider clock, IPreferen
         var tasks = db.Tasks.AsNoTracking().Where(x => x.UserId == userId && x.DeletedAt == null && (query.IncludeArchived || x.ArchivedAt == null));
         if (query.ExcludeRecurring)
             tasks = tasks.Where(x => !db.RecurrenceOccurrences.Any(o => o.UserId == userId && o.TaskId == x.Id));
+        if (query.ExcludeParents)
+            // Aktif (silinmemiş ve arşivlenmemiş) alt görevi olan ana görevleri sayım ve sayfalama öncesinde dışla.
+            tasks = tasks.Where(x => !db.Tasks.Any(c => c.UserId == userId && c.ParentTaskId == x.Id && c.DeletedAt == null && c.ArchivedAt == null));
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
             // LIKE kullanırken yüzde, alt çizgi ve ters eğik çizgiyi joker olarak değil düz metin olarak ara

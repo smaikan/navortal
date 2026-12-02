@@ -57,7 +57,8 @@ public sealed partial class PlanningStore
             var task = await db.Tasks.SingleAsync(x => x.UserId == userId && x.Id == item.TaskId, ct);
             if (action == DayItemAction.Complete) await MarkCurrentPlanBlocks(userId, task.Id, item.LocalDate, now, ct);
             await new Adhd.Infrastructure.Tasks.TaskLifecycleStore(db, preferences, clock).ExecuteInTransaction(userId, task.Id,
-                new(task.Version, action == DayItemAction.Complete ? TaskAction.Complete : TaskAction.Reopen, ParentCompletionChoice.CompleteSubtree), ct);
+                new(task.Version, action == DayItemAction.Complete ? TaskAction.Complete : TaskAction.Reopen, ParentCompletionChoice.CompleteSubtree), ct,
+                excludeDayItemId: action == DayItemAction.Reopen ? item.Id : null);
             if (action == DayItemAction.Complete) {
                 var completed = await db.Tasks.Where(x => x.UserId == userId && x.State == TaskState.Completed).Select(x => x.Id).ToArrayAsync(ct);
                 var related = await db.DayItems.Where(x => x.UserId == userId && x.LocalDate == item.LocalDate && x.State == DayItemState.Planned && x.Id != item.Id && completed.Contains(x.TaskId)).ToArrayAsync(ct);

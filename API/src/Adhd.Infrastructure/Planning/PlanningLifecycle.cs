@@ -9,13 +9,16 @@ namespace Adhd.Infrastructure.Planning;
 internal static class PlanningLifecycle
 {
     internal static async Task ReopenCompletedEntries(PlannerDbContext db, Guid userId, IReadOnlyCollection<TaskItem> tasks,
-        IReadOnlyDictionary<Guid, TaskView> before, DateTimeOffset now, CancellationToken ct)
+        IReadOnlyDictionary<Guid, TaskView> before, DateTimeOffset now, CancellationToken ct, Guid? excludeDayItemId = null)
     {
         var ids = tasks.Where(x => before[x.Id].State == TaskState.Completed && x.State is TaskState.Pending or TaskState.InProgress or TaskState.Paused)
             .Select(x => x.Id).ToArray();
         if (ids.Length == 0) return;
-        var items = await db.DayItems.Where(x => x.UserId == userId && ids.Contains(x.TaskId)
-            && x.State == DayItemState.Planned && x.CompletedAt != null).ToArrayAsync(ct);
+        // Gün öğesi doğrudan yeniden açılıyorsa kendisini burada ikinci kez değiştirmeyelim; çağıran yer tek revizyon yazar.
+        var itemQuery = db.DayItems.Where(x => x.UserId == userId && ids.Contains(x.TaskId)
+            && x.State == DayItemState.Planned && x.CompletedAt != null);
+        if (excludeDayItemId is { } skipItemId) itemQuery = itemQuery.Where(x => x.Id != skipItemId);
+        var items = await itemQuery.ToArrayAsync(ct);
         var blocks = await db.TaskSchedules.Where(x => x.UserId == userId && x.TaskId.HasValue && ids.Contains(x.TaskId.Value)
             && x.State == ScheduleState.Planned && x.CompletedAt != null).ToArrayAsync(ct);
         if (items.Length == 0 && blocks.Length == 0) return;
