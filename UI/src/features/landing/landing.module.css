@@ -755,7 +755,7 @@ button.mockNavActive:hover {
 }
 /* Gerçek sayfanın üst kısmı pencereye sığsın diye sahne takvimdeki gibi oranlı küçülür. */
 .planZoom {
-  zoom: 0.86;
+  zoom: 0.82;
 }
 .planRowNext {
   grid-template-columns: 16px minmax(0, 1fr) 50px auto 20px;
@@ -2230,7 +2230,7 @@ button.mockNavActive:hover {
 /* Önizlemenin yeni parçaları dar pencerede. */
 @media (max-width: 1000px) {
   .planZoom {
-    zoom: 0.8;
+    zoom: 0.76;
   }
 }
 @media (max-width: 760px) {

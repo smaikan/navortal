@@ -17,6 +17,8 @@ type PlanRow = {
 };
 // Gerçek satır gibi: başlık ve saat tek satırda; ilk adım, sonraki adım ve not altta renkli etiket olarak.
 const timed: PlanRow[] = [
+  // Gün özetindeki "Bugün biten 1" bu satır.
+  { time: "09:00–09:20", title: "Gün için üç iş seç", duration: "20 dk", done: true },
   {
     time: "09:30–10:15",
     title: "Sunumun girişini yaz",

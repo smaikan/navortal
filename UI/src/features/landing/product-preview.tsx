@@ -15,9 +15,9 @@ const pages = [
   { label: "Analiz", caption: "Analiz: bütün rutinlerinin haftalar içinde nasıl gittiğini izle." },
 ] as const;
 type NavItem = { label: string; icon: PreviewIconName; page?: number; count?: number };
-// Yan menü sırası ve sayılar gerçek uygulamayla aynı: yalnız Görevler (açık alt görevler) ve Havuz sayılır.
+// Yan menü sırası ve sayılar gerçek uygulamayla aynı: Gün Planlama bugünün açık plan öğeleri, Görevler açık görevler, Havuz ve Projeler kayıt sayısı.
 const sidebar: NavItem[] = [
-  { label: "Gün Planlama", icon: "sun", page: 0 },
+  { label: "Gün Planlama", icon: "sun", page: 0, count: 3 },
   { label: "Görevler", icon: "tasks", count: 12 },
   { label: "Takvim", icon: "calendar", page: 1 },
   { label: "Pomodoro", icon: "timer" },
@@ -25,7 +25,7 @@ const sidebar: NavItem[] = [
 ];
 const organize: NavItem[] = [
   { label: "Havuz", icon: "inbox", count: 3 },
-  { label: "Projeler", icon: "folder", page: 4 },
+  { label: "Projeler", icon: "folder", page: 4, count: 6 },
   { label: "Kategoriler", icon: "shapes" },
   { label: "Notlar", icon: "notes", page: 2 },
   { label: "Rutin", icon: "repeat", page: 3 },
