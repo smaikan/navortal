@@ -35,7 +35,29 @@
     min-height: 44px;
   }
 }
+/* Bugüne dön gri düğme değil, tarihin yanında küçük bağlantı; telefonda sığmazsa altına iner. */
+.r2-day-head .day-nav-today {
+  min-height: 36px;
+  margin-left: 4px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--primary-text);
+  font-size: 13px;
+  font-weight: 500;
+}
+.r2-day-head .day-nav-today:hover {
+  background: var(--hover);
+}
+/* Görünüm seçicinin ikonları yalnız telefonda; masaüstünde yazılar. */
+.day-view-icon {
+  display: none;
+}
 @media (max-width: 767px) {
+  /* Telefonda tarih satırı olduğu gibi kalır. Küçük görünüm seçici ve plan menüsü sayfa başlığının sağına geçer. */
+  .workspace-main:has(> .r2-day-head) {
+    position: relative;
+  }
   .r2-day-head {
     flex-wrap: wrap;
   }
@@ -43,14 +65,34 @@
     flex-basis: 100%;
   }
   .day-head-controls {
-    margin-left: auto;
-  }
-  .day-head-controls .day-view-switch button,
-  .day-head-controls .menu-trigger {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    gap: 2px;
     min-height: 44px;
+  }
+
+  .day-head-controls .day-view-switch button {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    min-height: 36px;
+    padding: 0;
+  }
+  .day-view-icon {
+    display: block;
+  }
+  .day-view-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .day-head-controls .menu-trigger {
     min-width: 44px;
+    min-height: 44px;
   }
   .day-bar-line {
     gap: 4px 12px;

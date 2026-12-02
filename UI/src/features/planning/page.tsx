@@ -15,7 +15,7 @@ import { useVisibleReadError, useWork } from "../work/coordinator";
 import { useSession } from "../auth/provider";
 import { readTask, type Task } from "../tasks/model";
 import { ImmediateSwitch, WorkFeedback } from "../work/player";
-import { Shuffle, Sun, Plus } from "lucide-react";
+import { Crosshair, List, Shuffle, Sun, Plus } from "lucide-react";
 import { EmptyState } from "../../components/ui/empty-state";
 import { energies, quickSettings } from "../support/model";
 import { useSupports } from "../preferences/supports";
@@ -139,9 +139,11 @@ function Agenda({ zone, format, setupDone }: { zone: string; format: string; set
               type="button"
               role="radio"
               aria-checked={!oneThing}
+              aria-label="Liste"
               onClick={() => setParam("gorunum", supports.openTodayAsOneThing ? "liste" : null)}
             >
-              Liste
+              <List className="day-view-icon" size={17} aria-hidden="true" />
+              <span className="day-view-text">Liste</span>
             </button>
             <button
               type="button"
@@ -150,7 +152,10 @@ function Agenda({ zone, format, setupDone }: { zone: string; format: string; set
               aria-label="Tek görev"
               onClick={() => setParam("gorunum", supports.openTodayAsOneThing ? null : "tek")}
             >
-              Tek<span className="day-view-full"> görev</span>
+              <Crosshair className="day-view-icon" size={17} aria-hidden="true" />
+              <span className="day-view-text">
+                Tek<span className="day-view-full"> görev</span>
+              </span>
             </button>
           </div>
           <Menu
