@@ -59,3 +59,6 @@ docs/*Planı.md
 *.pfx
 *.p12
 *.dump
+
+# Sunucuya özel bakım betikleri; yalnız sunucuda durur.
+/ops/
